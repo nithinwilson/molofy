@@ -44,5 +44,8 @@ jobs:
           php artisan key:generate
           touch database/database.sqlite
 
+      - name: Build frontend assets
+        run: npm run build
+
       - name: Run tests
         run: composer test
