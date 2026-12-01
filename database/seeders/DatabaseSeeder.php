@@ -2,6 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Boat\Database\Seeders\BoatModuleSeeder;
+use App\Modules\Catalog\Database\Seeders\CatalogModuleSeeder;
+use App\Modules\Provider\Database\Seeders\ProviderModuleSeeder;
+use App\Modules\Trip\Database\Seeders\TripModuleSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,7 +19,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            UserSeeder::class,
+            CatalogModuleSeeder::class,
+            ProviderModuleSeeder::class,
+            BoatModuleSeeder::class,
+            TripModuleSeeder::class,
         ]);
     }
 }

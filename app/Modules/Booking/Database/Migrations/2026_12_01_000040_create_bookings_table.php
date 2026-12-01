@@ -30,7 +30,7 @@ return new class extends Migration
             $table->string('last_name');
             $table->string('email');
             $table->string('telephone');
-            $table->string('referral_source')->nullable(); // How did you hear about us
+            $table->string('referral_source')->nullable();
             $table->string('street_house_number');
             $table->string('postal_code_city');
             $table->string('country');

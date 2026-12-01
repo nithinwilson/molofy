@@ -10,12 +10,14 @@ return new class extends Migration
     {
         Schema::create('boats', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('provider_id')->constrained('providers');
             $table->foreignId('category_id')->constrained();
             $table->foreignId('boat_type_id')->constrained();
             $table->json('name');
             $table->json('description')->nullable();
-            $table->enum('languages_onboard', ['de', 'en', 'it'])->default('de');
-            $table->boolean('pets_allowed')->default(true);
+            $table->integer('capacity')->default(0);
+            $table->json('languages_onboard');
+            $table->boolean('pets_allowed')->default(false);
             $table->timestamps();
         });
 
@@ -34,8 +36,8 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('boats');
-        Schema::dropIfExists('boat_equipment');
         Schema::dropIfExists('boat_experience');
+        Schema::dropIfExists('boat_equipment');
+        Schema::dropIfExists('boats');
     }
 };
