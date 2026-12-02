@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             ProviderModuleSeeder::class,
             BoatModuleSeeder::class,
             TripModuleSeeder::class,
+            UserSeeder::class,
         ]);
     }
 }
