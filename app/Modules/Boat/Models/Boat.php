@@ -3,7 +3,6 @@
 namespace App\Modules\Boat\Models;
 
 use App\Modules\Catalog\Models\BoatType;
-use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Equipment;
 use App\Modules\Catalog\Models\Experience;
 use App\Modules\Provider\Models\Provider;
@@ -30,6 +29,7 @@ class Boat extends Model
         return [
             'languages_onboard' => 'array',
             'pets_allowed' => 'boolean',
+            'status' => 'boolean',
         ];
     }
 
@@ -39,14 +39,6 @@ class Boat extends Model
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
-    }
-
-    /**
-     * Listing category for this boat.
-     */
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(Category::class);
     }
 
     /**

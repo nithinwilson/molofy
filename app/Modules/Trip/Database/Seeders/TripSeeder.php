@@ -29,13 +29,14 @@ class TripSeeder extends Seeder
             ],
         ];
 
-        foreach (Boat::query()->pluck('id') as $boatId) {
+        foreach (Boat::query()->get(['id', 'capacity']) as $boat) {
             for ($day = 1; $day <= 14; $day++) {
                 $tourDate = now('Europe/Rome')->addDays($day)->toDateString();
 
                 foreach ($slots as $slot) {
                     Trip::create([
-                        'boat_id' => $boatId,
+                        'boat_id' => $boat->id,
+                        'capacity' => $boat->capacity,
                         'name' => $this->tr($slot['name']),
                         'from_date' => $tourDate,
                         'to_date' => $tourDate,

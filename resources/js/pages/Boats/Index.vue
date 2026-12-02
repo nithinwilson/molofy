@@ -12,8 +12,8 @@ defineProps<{
         languages_onboard: string[];
         pets_allowed: boolean;
         provider: string | null;
-        category: string | null;
         boat_type: string | null;
+        status: boolean;
     }>;
 }>();
 
@@ -39,11 +39,11 @@ defineOptions({
             { key: 'id', label: 'ID', class: 'w-16' },
             { key: 'name', label: 'Name' },
             { key: 'provider', label: 'Provider' },
-            { key: 'category', label: 'Category' },
             { key: 'boat_type', label: 'Type' },
             { key: 'capacity', label: 'Capacity' },
             { key: 'languages_onboard', label: 'Languages' },
             { key: 'pets_allowed', label: 'Pets' },
+            { key: 'status', label: 'Active' },
         ]"
         :rows="boats"
     >
@@ -51,6 +51,9 @@ defineOptions({
             {{ Array.isArray(value) ? value.join(', ') : '—' }}
         </template>
         <template #cell-pets_allowed="{ value }">
+            {{ value ? 'Yes' : 'No' }}
+        </template>
+        <template #cell-status="{ value }">
             {{ value ? 'Yes' : 'No' }}
         </template>
     </DataTable>

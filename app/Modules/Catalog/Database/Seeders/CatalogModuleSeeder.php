@@ -15,12 +15,12 @@ class CatalogModuleSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            CategorySeeder::class,
             LocationSeeder::class,
             ExperienceSeeder::class,
             BoatTypeSeeder::class,
             EquipmentSeeder::class,
             PassengerCategorySeeder::class,
+            BookingStatusSeeder::class,
         ]);
     }
 }

@@ -16,7 +16,7 @@ class BoatController extends Controller
     {
         return Inertia::render('Boats/Index', [
             'boats' => Boat::query()
-                ->with(['provider:id,name', 'category:id,name', 'boatType:id,name'])
+                ->with(['provider:id,name', 'boatType:id,name'])
                 ->orderBy('id')
                 ->get()
                 ->map(fn (Boat $boat): array => [
@@ -27,8 +27,8 @@ class BoatController extends Controller
                     'languages_onboard' => $boat->languages_onboard,
                     'pets_allowed' => $boat->pets_allowed,
                     'provider' => $boat->provider?->name,
-                    'category' => $boat->category?->name,
                     'boat_type' => $boat->boatType?->name,
+                    'status' => $boat->status,
                 ]),
         ]);
     }

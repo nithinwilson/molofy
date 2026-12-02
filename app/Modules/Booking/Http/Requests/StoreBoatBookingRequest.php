@@ -2,10 +2,11 @@
 
 namespace App\Modules\Booking\Http\Requests;
 
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateBookingRequest extends FormRequest
+class StoreBoatBookingRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -39,9 +40,11 @@ class UpdateBookingRequest extends FormRequest
                 'integer',
                 Rule::exists('trips', 'id')->where(fn ($query) => $query->where('boat_id', $this->integer('boat_id'))),
             ],
-            'total_amount' => ['required', 'numeric', 'min:0'],
-            'online_deposit' => ['required', 'numeric', 'min:0', 'lte:total_amount'],
-            'passenger_category_id' => ['required', 'integer', 'exists:passenger_categories,id'],
+            'online_deposit' => ['required', 'numeric', 'min:0'],
+            'passengers' => ['required', 'array', 'min:1'],
+            'passengers.*.passenger_category_id' => ['required', 'integer', 'distinct', 'exists:passenger_categories,id'],
+            'passengers.*.booked_count' => ['required', 'integer', 'min:0'],
+            'passengers.*.amount' => ['required', 'numeric', 'min:0'],
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
@@ -52,6 +55,25 @@ class UpdateBookingRequest extends FormRequest
             'country' => ['required', 'string', 'max:255'],
             'special_requests' => ['nullable', 'string'],
             'newsletter_consent' => ['sometimes', 'boolean'],
+        ];
+    }
+
+    /**
+     * Ensure the online deposit does not exceed the calculated total amount.
+     *
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $total = collect($this->input('passengers', []))
+                    ->sum(fn (array $passenger): float => (float) ($passenger['booked_count'] ?? 0) * (float) ($passenger['amount'] ?? 0));
+
+                if ((float) $this->input('online_deposit') > $total) {
+                    $validator->errors()->add('online_deposit', 'The online deposit cannot exceed the total amount.');
+                }
+            },
         ];
     }
 }

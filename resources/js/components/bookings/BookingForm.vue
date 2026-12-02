@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
-import BookingController from '@/actions/App/Modules/Booking/Http/Controllers/BookingController';
+import BoatBookingController from '@/actions/App/Modules/Booking/Http/Controllers/BoatBookingController';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,24 +13,27 @@ type Option = { id: number; name: string };
 type BoatOption = {
     id: number;
     name: string;
-    category_id: number;
     boat_type_id: number;
-    provider_id: number;
 };
 
 type TripOption = {
     id: number;
     boat_id: number;
-    tour_date: string;
-    time: string;
+    from_date: string;
+    from_time: string;
+};
+
+type PassengerRow = {
+    passenger_category_id: number;
+    booked_count: number;
+    amount: string;
 };
 
 type BookingFormData = {
     boat_id: number;
     trip_id: number;
-    total_amount: string;
     online_deposit: string;
-    passenger_category_id: number;
+    passengers: PassengerRow[];
     first_name: string;
     last_name: string;
     email: string;
@@ -45,7 +48,6 @@ type BookingFormData = {
 
 const props = defineProps<{
     boatTypes: Option[];
-    categories: Option[];
     boats: BoatOption[];
     trips: TripOption[];
     passengerCategories: Option[];
@@ -53,15 +55,23 @@ const props = defineProps<{
 }>();
 
 const selectedBoatTypeId = ref<number>(0);
-const selectedCategoryId = ref<number>(0);
 const selectedDate = ref<string>('');
 
 const form = useForm<BookingFormData>({
     boat_id: props.booking?.boat_id ?? 0,
     trip_id: props.booking?.trip_id ?? 0,
-    total_amount: props.booking?.total_amount?.toString() ?? '',
     online_deposit: props.booking?.online_deposit?.toString() ?? '',
-    passenger_category_id: props.booking?.passenger_category_id ?? 0,
+    passengers: props.passengerCategories.map((category) => {
+        const booked = props.booking?.passengers.find(
+            (passenger) => passenger.passenger_category_id === category.id,
+        );
+
+        return {
+            passenger_category_id: category.id,
+            booked_count: booked?.booked_count ?? 0,
+            amount: booked?.amount?.toString() ?? '0',
+        };
+    }),
     first_name: props.booking?.first_name ?? '',
     last_name: props.booking?.last_name ?? '',
     email: props.booking?.email ?? '',
@@ -89,28 +99,22 @@ const initializeFromBooking = (): void => {
     }
 
     selectedBoatTypeId.value = boat.boat_type_id;
-    selectedCategoryId.value = boat.category_id;
 
     const trip = props.trips.find((item) => item.id === props.booking?.trip_id);
 
     if (trip) {
-        selectedDate.value = trip.tour_date;
+        selectedDate.value = trip.from_date;
     }
 };
 
 initializeFromBooking();
 
 const filteredBoats = computed(() =>
-    props.boats.filter((boat) => {
-        const matchesType =
+    props.boats.filter(
+        (boat) =>
             selectedBoatTypeId.value === 0 ||
-            boat.boat_type_id === selectedBoatTypeId.value;
-        const matchesCategory =
-            selectedCategoryId.value === 0 ||
-            boat.category_id === selectedCategoryId.value;
-
-        return matchesType && matchesCategory;
-    }),
+            boat.boat_type_id === selectedBoatTypeId.value,
+    ),
 );
 
 const boatTrips = computed(() =>
@@ -118,37 +122,34 @@ const boatTrips = computed(() =>
 );
 
 const availableDates = computed(() =>
-    [...new Set(boatTrips.value.map((trip) => trip.tour_date))].sort(),
+    [...new Set(boatTrips.value.map((trip) => trip.from_date))].sort(),
 );
 
 const availableTimes = computed(() =>
     boatTrips.value
-        .filter((trip) => trip.tour_date === selectedDate.value)
+        .filter((trip) => trip.from_date === selectedDate.value)
         .map((trip) => ({
             id: trip.id,
-            time: trip.time,
+            time: trip.from_time,
         })),
 );
 
+const totalAmount = computed(() =>
+    form.passengers.reduce(
+        (sum, passenger) =>
+            sum + passenger.booked_count * Number(passenger.amount || 0),
+        0,
+    ),
+);
+
 const balanceToPay = computed(() => {
-    const total = Number(form.total_amount || 0);
+    const total = totalAmount.value;
     const deposit = Number(form.online_deposit || 0);
 
     return Math.max(total - deposit, 0).toFixed(2);
 });
 
 watch(selectedBoatTypeId, () => {
-    if (
-        form.boat_id &&
-        !filteredBoats.value.some((boat) => boat.id === form.boat_id)
-    ) {
-        form.boat_id = 0;
-        form.trip_id = 0;
-        selectedDate.value = '';
-    }
-});
-
-watch(selectedCategoryId, () => {
     if (
         form.boat_id &&
         !filteredBoats.value.some((boat) => boat.id === form.boat_id)
@@ -180,12 +181,12 @@ watch(selectedDate, () => {
  */
 const submit = (): void => {
     if (props.booking?.id) {
-        form.put(BookingController.update.url(props.booking.id));
+        form.put(BoatBookingController.update.url(props.booking.id));
 
         return;
     }
 
-    form.post(BookingController.store.url());
+    form.post(BoatBookingController.store.url());
 };
 
 const selectClass =
@@ -193,10 +194,7 @@ const selectClass =
 </script>
 
 <template>
-    <form
-        class="space-y-8"
-        @submit.prevent="submit"
-    >
+    <form class="space-y-8" @submit.prevent="submit">
         <section class="space-y-4">
             <h2 class="text-base font-medium">Trip selection</h2>
 
@@ -215,24 +213,6 @@ const selectClass =
                             :value="type.id"
                         >
                             {{ type.name }}
-                        </option>
-                    </select>
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="category_id">Category</Label>
-                    <select
-                        id="category_id"
-                        v-model.number="selectedCategoryId"
-                        :class="selectClass"
-                    >
-                        <option :value="0">All categories</option>
-                        <option
-                            v-for="category in categories"
-                            :key="category.id"
-                            :value="category.id"
-                        >
-                            {{ category.name }}
                         </option>
                     </select>
                 </div>
@@ -301,6 +281,63 @@ const selectClass =
         </section>
 
         <section class="space-y-4">
+            <h2 class="text-base font-medium">Passengers</h2>
+
+            <div
+                v-for="(passenger, index) in form.passengers"
+                :key="passenger.passenger_category_id"
+                class="grid items-end gap-4 md:grid-cols-3"
+            >
+                <div class="grid gap-2">
+                    <Label>Passenger category</Label>
+                    <Input
+                        :model-value="
+                            passengerCategories.find(
+                                (category) =>
+                                    category.id ===
+                                    passenger.passenger_category_id,
+                            )?.name
+                        "
+                        disabled
+                    />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label :for="`booked_count_${index}`">Passengers</Label>
+                    <Input
+                        :id="`booked_count_${index}`"
+                        v-model.number="passenger.booked_count"
+                        type="number"
+                        min="0"
+                        step="1"
+                        required
+                    />
+                    <InputError
+                        :message="
+                            form.errors[`passengers.${index}.booked_count`]
+                        "
+                    />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label :for="`amount_${index}`">Amount per passenger</Label>
+                    <Input
+                        :id="`amount_${index}`"
+                        v-model="passenger.amount"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        required
+                    />
+                    <InputError
+                        :message="form.errors[`passengers.${index}.amount`]"
+                    />
+                </div>
+            </div>
+            <InputError :message="form.errors.passengers" />
+        </section>
+
+        <section class="space-y-4">
             <h2 class="text-base font-medium">Amounts</h2>
 
             <div class="grid gap-4 md:grid-cols-3">
@@ -308,13 +345,10 @@ const selectClass =
                     <Label for="total_amount">Total amount</Label>
                     <Input
                         id="total_amount"
-                        v-model="form.total_amount"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        required
+                        :model-value="totalAmount.toFixed(2)"
+                        type="text"
+                        disabled
                     />
-                    <InputError :message="form.errors.total_amount" />
                 </div>
 
                 <div class="grid gap-2">
@@ -347,27 +381,9 @@ const selectClass =
 
             <div class="grid gap-4 md:grid-cols-2">
                 <div class="grid gap-2">
-                    <Label for="passenger_category_id">Passenger category</Label>
-                    <select
-                        id="passenger_category_id"
-                        v-model.number="form.passenger_category_id"
-                        required
-                        :class="selectClass"
+                    <Label for="referral_source"
+                        >How did you hear about us</Label
                     >
-                        <option :value="0">Select category</option>
-                        <option
-                            v-for="category in passengerCategories"
-                            :key="category.id"
-                            :value="category.id"
-                        >
-                            {{ category.name }}
-                        </option>
-                    </select>
-                    <InputError :message="form.errors.passenger_category_id" />
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="referral_source">How did you hear about us</Label>
                     <Input
                         id="referral_source"
                         v-model="form.referral_source"
@@ -377,21 +393,13 @@ const selectClass =
 
                 <div class="grid gap-2">
                     <Label for="first_name">First name</Label>
-                    <Input
-                        id="first_name"
-                        v-model="form.first_name"
-                        required
-                    />
+                    <Input id="first_name" v-model="form.first_name" required />
                     <InputError :message="form.errors.first_name" />
                 </div>
 
                 <div class="grid gap-2">
                     <Label for="last_name">Last name</Label>
-                    <Input
-                        id="last_name"
-                        v-model="form.last_name"
-                        required
-                    />
+                    <Input id="last_name" v-model="form.last_name" required />
                     <InputError :message="form.errors.last_name" />
                 </div>
 
@@ -408,16 +416,14 @@ const selectClass =
 
                 <div class="grid gap-2">
                     <Label for="telephone">Telephone</Label>
-                    <Input
-                        id="telephone"
-                        v-model="form.telephone"
-                        required
-                    />
+                    <Input id="telephone" v-model="form.telephone" required />
                     <InputError :message="form.errors.telephone" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="street_house_number">Street and house number</Label>
+                    <Label for="street_house_number"
+                        >Street and house number</Label
+                    >
                     <Input
                         id="street_house_number"
                         v-model="form.street_house_number"
@@ -438,21 +444,19 @@ const selectClass =
 
                 <div class="grid gap-2">
                     <Label for="country">Country</Label>
-                    <Input
-                        id="country"
-                        v-model="form.country"
-                        required
-                    />
+                    <Input id="country" v-model="form.country" required />
                     <InputError :message="form.errors.country" />
                 </div>
 
                 <div class="grid gap-2 md:col-span-2">
-                    <Label for="special_requests">Special requests / allergies</Label>
+                    <Label for="special_requests"
+                        >Special requests / allergies</Label
+                    >
                     <textarea
                         id="special_requests"
                         v-model="form.special_requests"
                         rows="3"
-                        class="border-input bg-background flex min-h-20 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                        class="flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                     <InputError :message="form.errors.special_requests" />
                 </div>
@@ -471,17 +475,10 @@ const selectClass =
         </section>
 
         <div class="flex items-center gap-3">
-            <Button
-                type="submit"
-                :disabled="form.processing"
-            >
+            <Button type="submit" :disabled="form.processing">
                 {{ booking?.id ? 'Update booking' : 'Create booking' }}
             </Button>
-            <Button
-                type="button"
-                variant="outline"
-                as-child
-            >
+            <Button type="button" variant="outline" as-child>
                 <Link :href="bookingsIndex()">Cancel</Link>
             </Button>
         </div>

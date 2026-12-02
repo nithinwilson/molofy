@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import BookingController from '@/actions/App/Modules/Booking/Http/Controllers/BookingController';
+import BoatBookingController from '@/actions/App/Modules/Booking/Http/Controllers/BoatBookingController';
 import DataTable from '@/components/data-table/DataTable.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,10 +21,10 @@ defineProps<{
         booking_number: string;
         boat: string | null;
         provider: string | null;
-        date: string;
-        time: string;
+        status: string | null;
+        start_date: string;
+        start_time: string;
         total_amount: string;
-        online_deposit: string;
         balance_to_pay: string;
         contact_name: string;
         contact_email: string | null;
@@ -53,8 +53,9 @@ defineOptions({
             { key: 'booking_number', label: 'Number' },
             { key: 'boat', label: 'Boat' },
             { key: 'provider', label: 'Provider' },
-            { key: 'date', label: 'Date' },
-            { key: 'time', label: 'Time' },
+            { key: 'status', label: 'Status' },
+            { key: 'start_date', label: 'Date' },
+            { key: 'start_time', label: 'Time' },
             { key: 'contact_name', label: 'Contact' },
             { key: 'total_amount', label: 'Total' },
             { key: 'balance_to_pay', label: 'Balance' },
@@ -69,26 +70,23 @@ defineOptions({
 
         <template #row-actions="{ row }">
             <div class="flex items-center justify-end gap-2">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    as-child
-                >
+                <Button variant="outline" size="sm" as-child>
                     <Link :href="edit(Number(row.id))">Edit</Link>
                 </Button>
 
                 <Dialog>
                     <DialogTrigger as-child>
-                        <Button
-                            variant="destructive"
-                            size="sm"
-                        >
+                        <Button variant="destructive" size="sm">
                             Delete
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
                         <Form
-                            v-bind="BookingController.destroy.form(Number(row.id))"
+                            v-bind="
+                                BoatBookingController.destroy.form(
+                                    Number(row.id),
+                                )
+                            "
                             class="space-y-6"
                             v-slot="{ processing }"
                         >
@@ -102,10 +100,7 @@ defineOptions({
                             </DialogHeader>
                             <DialogFooter class="gap-2">
                                 <DialogClose as-child>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                    >
+                                    <Button type="button" variant="outline">
                                         Cancel
                                     </Button>
                                 </DialogClose>

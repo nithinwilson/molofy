@@ -11,14 +11,15 @@ return new class extends Migration
         Schema::create('boats', function (Blueprint $table) {
             $table->id();
             $table->foreignId('provider_id')->constrained('providers');
-            $table->foreignId('category_id')->constrained();
-            $table->foreignId('boat_type_id')->constrained();
+            $table->foreignId('boat_type_id')->constrained('boat_types');
+
             $table->json('name');
             $table->json('description')->nullable();
-            $table->integer('capacity')->default(0);
-            $table->decimal('base_price', 10, 2)->default(0);
+            $table->integer('capacity')->default(0)->comment('Maximum number of passengers allowed on the boat');
             $table->json('languages_onboard');
             $table->boolean('pets_allowed')->default(false);
+
+            $table->boolean('status')->default(true)->comment('If the boat is active');
             $table->timestamps();
         });
 

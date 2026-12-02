@@ -3,12 +3,11 @@
 namespace App\Modules\Boat\Database\Seeders;
 
 use App\Modules\Boat\Models\Boat;
-use Database\Seeders\Concerns\SeedsTranslations;
 use App\Modules\Catalog\Models\BoatType;
-use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Equipment;
 use App\Modules\Catalog\Models\Experience;
 use App\Modules\Provider\Models\Provider;
+use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 
@@ -34,13 +33,12 @@ class BoatSeeder extends Seeder
                     'en' => 'Classic sightseeing cruise through the Venetian lagoon.',
                     'it' => 'Classica crociera panoramica nella laguna di Venezia.',
                 ],
-                'category' => 'Sightseeing Cruise',
                 'type' => 'Passenger Ship',
                 'pets_allowed' => false,
                 'experiences' => ['Sightseeing', 'Aperitivo on Board'],
                 'languages_onboard' => ['de', 'en', 'it'],
                 'equipment' => ['Bluetooth Audio', 'Life Jackets', 'Toilet'],
-                'capacity' => '30',
+                'capacity' => 30,
             ],
             [
                 'provider' => 'Garda Boat Charter',
@@ -54,13 +52,12 @@ class BoatSeeder extends Seeder
                     'en' => 'Private motor yacht tour on Lake Garda with swimming stops.',
                     'it' => 'Tour privato in yacht a motore sul Lago di Garda con soste per il bagno.',
                 ],
-                'category' => 'Private Tour',
                 'type' => 'Motor Yacht',
                 'pets_allowed' => true,
                 'experiences' => ['Swimming & Snorkeling', 'Sunset Trip'],
                 'languages_onboard' => ['de', 'en'],
                 'equipment' => ['Snorkels', 'Bluetooth Audio', 'Life Jackets'],
-                'capacity' => '20',
+                'capacity' => 20,
             ],
             [
                 'provider' => 'Costiera Sailing',
@@ -74,23 +71,22 @@ class BoatSeeder extends Seeder
                     'en' => 'Sailing experience along the Amalfi Coast at sunset.',
                     'it' => 'Esperienza di vela lungo la Costiera Amalfitana al tramonto.',
                 ],
-                'category' => 'Sailing',
                 'type' => 'Sailboat',
                 'pets_allowed' => false,
                 'experiences' => ['Sunset Trip', 'Swimming & Snorkeling'],
                 'languages_onboard' => ['en', 'it'],
                 'equipment' => ['Snorkels', 'Life Jackets'],
-                'capacity' => '10',
+                'capacity' => 10,
             ],
         ];
 
         foreach ($boats as $boatData) {
             $boat = Boat::create([
                 'provider_id' => Provider::where('name->en', $boatData['provider'])->value('id'),
-                'category_id' => $this->idByEnglishName(Category::class, $boatData['category']),
                 'boat_type_id' => $this->idByEnglishName(BoatType::class, $boatData['type']),
                 'name' => $this->tr($boatData['name']),
                 'description' => $this->tr($boatData['description']),
+                'capacity' => $boatData['capacity'],
                 'languages_onboard' => $this->filterConfiguredLocales($boatData['languages_onboard']),
                 'pets_allowed' => $boatData['pets_allowed'],
             ]);

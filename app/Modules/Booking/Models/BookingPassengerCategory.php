@@ -6,7 +6,7 @@ use App\Modules\Catalog\Models\PassengerCategory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class BookingContact extends Model
+class BookingPassengerCategory extends Model
 {
     protected $guarded = [];
 
@@ -16,20 +16,20 @@ class BookingContact extends Model
     protected function casts(): array
     {
         return [
-            'newsletter_consent' => 'boolean',
+            'amount' => 'decimal:3',
         ];
     }
 
     /**
-     * Booking this contact belongs to.
+     * Booking these passengers belong to.
      */
     public function booking(): BelongsTo
     {
-        return $this->belongsTo(Booking::class);
+        return $this->belongsTo(BoatBooking::class, 'booking_id');
     }
 
     /**
-     * Passenger category associated with this booking contact.
+     * Passenger category (Adult, Child, ...).
      */
     public function passengerCategory(): BelongsTo
     {

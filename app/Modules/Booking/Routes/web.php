@@ -1,8 +1,8 @@
 <?php
 
-use App\Modules\Booking\Http\Controllers\BookingController;
+use App\Modules\Booking\Http\Controllers\BoatBookingController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::resource('bookings', BookingController::class)->except(['show']);
+    Route::resource('bookings', BoatBookingController::class)->except(['show']);
 });

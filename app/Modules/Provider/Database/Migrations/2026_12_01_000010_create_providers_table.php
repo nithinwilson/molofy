@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('providers', function (Blueprint $table) {
             $table->id();
             $table->json('name');
+            $table->boolean('active')->default(true)->comment('If the provider is active');
             $table->timestamps();
         });
     }

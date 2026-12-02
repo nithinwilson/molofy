@@ -6,28 +6,28 @@ import { index as bookings } from '@/routes/bookings';
 
 defineProps<{
     boatTypes: Array<{ id: number; name: string }>;
-    categories: Array<{ id: number; name: string }>;
     boats: Array<{
         id: number;
         name: string;
-        category_id: number;
         boat_type_id: number;
-        provider_id: number;
     }>;
     trips: Array<{
         id: number;
         boat_id: number;
-        tour_date: string;
-        time: string;
+        from_date: string;
+        from_time: string;
     }>;
     passengerCategories: Array<{ id: number; name: string }>;
     booking: {
         id: number;
         boat_id: number;
         trip_id: number;
-        total_amount: string;
         online_deposit: string;
-        passenger_category_id: number | null;
+        passengers: Array<{
+            passenger_category_id: number;
+            booked_count: number;
+            amount: string;
+        }>;
         first_name: string | null;
         last_name: string | null;
         email: string | null;
@@ -68,7 +68,6 @@ defineOptions({
 
         <BookingForm
             :boat-types="boatTypes"
-            :categories="categories"
             :boats="boats"
             :trips="trips"
             :passenger-categories="passengerCategories"
@@ -76,9 +75,8 @@ defineOptions({
                 id: booking.id,
                 boat_id: booking.boat_id,
                 trip_id: booking.trip_id,
-                total_amount: booking.total_amount,
                 online_deposit: booking.online_deposit,
-                passenger_category_id: booking.passenger_category_id ?? 0,
+                passengers: booking.passengers,
                 first_name: booking.first_name ?? '',
                 last_name: booking.last_name ?? '',
                 email: booking.email ?? '',
