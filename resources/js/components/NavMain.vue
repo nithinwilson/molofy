@@ -8,27 +8,20 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
-import type { NavGroup } from '@/types';
+import type { NavItem } from '@/types';
 
 defineProps<{
-    groups: NavGroup[];
+    items: NavItem[];
 }>();
 
 const { isCurrentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <SidebarGroup
-        v-for="group in groups"
-        :key="group.title"
-        class="px-2 py-0"
-    >
-        <SidebarGroupLabel>{{ group.title }}</SidebarGroupLabel>
+    <SidebarGroup class="px-2 py-0">
+        <SidebarGroupLabel>Platform</SidebarGroupLabel>
         <SidebarMenu>
-            <SidebarMenuItem
-                v-for="item in group.items"
-                :key="item.title"
-            >
+            <SidebarMenuItem v-for="item in items" :key="item.title">
                 <SidebarMenuButton
                     as-child
                     :is-active="isCurrentUrl(item.href)"
