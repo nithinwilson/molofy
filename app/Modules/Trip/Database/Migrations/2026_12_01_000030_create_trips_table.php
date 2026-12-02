@@ -6,7 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Available tour dates of a boat
+    /**
+     * Available tour dates of a boat.
+     */
     public function up(): void
     {
         Schema::create('trips', function (Blueprint $table) {
@@ -14,15 +16,18 @@ return new class extends Migration
             $table->foreignId('boat_id')->constrained('boats')->cascadeOnDelete();
             $table->json('name');
             $table->json('description')->nullable();
-            $table->date('tour_date');
+            $table->date('from_date');
+            $table->date('to_date');
             $table->time('from_time');
             $table->time('to_time');
+            $table->string('status')->default('scheduled')->comment('scheduled, completed, cancelled');
             $table->timestamps();
-
-            $table->unique(['boat_id', 'tour_date', 'from_time'], 'boat_tour_date_time_unique');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('trips');
