@@ -11,6 +11,8 @@ return new class extends Migration
         Schema::create('passenger_categories', function (Blueprint $table) {
             $table->id();
             $table->json('name');
+            $table->unsignedTinyInteger('from_age')->default(0);
+            $table->unsignedTinyInteger('to_age')->nullable(); // null = no upper age limit
             $table->timestamps();
         });
     }

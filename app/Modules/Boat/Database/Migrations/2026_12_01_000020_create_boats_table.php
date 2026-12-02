@@ -16,6 +16,7 @@ return new class extends Migration
             $table->json('name');
             $table->json('description')->nullable();
             $table->integer('capacity')->default(0);
+            $table->decimal('base_price', 10, 2)->default(0);
             $table->json('languages_onboard');
             $table->boolean('pets_allowed')->default(false);
             $table->timestamps();
