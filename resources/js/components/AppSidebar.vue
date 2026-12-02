@@ -1,6 +1,19 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import {
+    Anchor,
+    BookOpen,
+    CalendarDays,
+    FolderGit2,
+    LayoutGrid,
+    LifeBuoy,
+    MapPin,
+    Ship,
+    Tags,
+    Ticket,
+    Users,
+    Waves,
+} from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -15,13 +28,88 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import { index as boatTypes } from '@/routes/boat-types';
+import { index as boats } from '@/routes/boats';
+import { index as bookings } from '@/routes/bookings';
+import { index as categories } from '@/routes/categories';
+import { index as equipment } from '@/routes/equipment';
+import { index as experiences } from '@/routes/experiences';
+import { index as locations } from '@/routes/locations';
+import { index as passengerCategories } from '@/routes/passenger-categories';
+import { index as providers } from '@/routes/providers';
+import { index as trips } from '@/routes/trips';
+import type { NavGroup, NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const navGroups: NavGroup[] = [
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        title: 'Platform',
+        items: [
+            {
+                title: 'Dashboard',
+                href: dashboard(),
+                icon: LayoutGrid,
+            },
+        ],
+    },
+    {
+        title: 'Catalog',
+        items: [
+            {
+                title: 'Categories',
+                href: categories(),
+                icon: Tags,
+            },
+            {
+                title: 'Boat Types',
+                href: boatTypes(),
+                icon: Ship,
+            },
+            {
+                title: 'Locations',
+                href: locations(),
+                icon: MapPin,
+            },
+            {
+                title: 'Experiences',
+                href: experiences(),
+                icon: Waves,
+            },
+            {
+                title: 'Equipment',
+                href: equipment(),
+                icon: LifeBuoy,
+            },
+            {
+                title: 'Passenger Categories',
+                href: passengerCategories(),
+                icon: Users,
+            },
+        ],
+    },
+    {
+        title: 'Operations',
+        items: [
+            {
+                title: 'Providers',
+                href: providers(),
+                icon: Anchor,
+            },
+            {
+                title: 'Boats',
+                href: boats(),
+                icon: Ship,
+            },
+            {
+                title: 'Trips',
+                href: trips(),
+                icon: CalendarDays,
+            },
+            {
+                title: 'Bookings',
+                href: bookings(),
+                icon: Ticket,
+            },
+        ],
     },
 ];
 
@@ -54,7 +142,7 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :groups="navGroups" />
         </SidebarContent>
 
         <SidebarFooter>

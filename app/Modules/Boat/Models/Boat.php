@@ -6,7 +6,6 @@ use App\Modules\Catalog\Models\BoatType;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Equipment;
 use App\Modules\Catalog\Models\Experience;
-use App\Modules\Catalog\Models\Location;
 use App\Modules\Provider\Models\Provider;
 use App\Modules\Trip\Models\Trip;
 use Illuminate\Database\Eloquent\Model;
@@ -48,14 +47,6 @@ class Boat extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
-    }
-
-    /**
-     * Physical location of this boat.
-     */
-    public function location(): BelongsTo
-    {
-        return $this->belongsTo(Location::class);
     }
 
     /**

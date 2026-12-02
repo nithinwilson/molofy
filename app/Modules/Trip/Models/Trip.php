@@ -21,7 +21,8 @@ class Trip extends Model
     protected function casts(): array
     {
         return [
-            'tour_date' => 'date',
+            'from_date' => 'date',
+            'to_date' => 'date',
         ];
     }
 
