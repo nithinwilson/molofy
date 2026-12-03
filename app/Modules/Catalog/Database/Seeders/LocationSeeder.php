@@ -2,9 +2,9 @@
 
 namespace App\Modules\Catalog\Database\Seeders;
 
-use App\Modules\Catalog\Models\Location;
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class LocationSeeder extends Seeder
 {
@@ -46,15 +46,16 @@ class LocationSeeder extends Seeder
         ];
 
         foreach ($locations as $location) {
-            Location::updateOrCreate(
-                ['name->en' => $location['name']['en']],
-                [
-                    'name' => $this->tr($location['name']),
-                    'port_berth' => $this->tr($location['port_berth']),
-                    'latitude' => $location['latitude'],
-                    'longitude' => $location['longitude'],
-                ]
-            );
+            if (DB::table('locations')->where('name->en', $location['name']['en'])->exists()) {
+                continue;
+            }
+
+            DB::table('locations')->insert([
+                'name' => json_encode($this->tr($location['name'])),
+                'port_berth' => json_encode($this->tr($location['port_berth'])),
+                'latitude' => $location['latitude'],
+                'longitude' => $location['longitude'],
+            ]);
         }
     }
 }

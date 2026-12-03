@@ -17,6 +17,8 @@ class TripModuleSeeder extends Seeder
         $this->call([
             SeasonSeeder::class,
             TripSeeder::class,
+            DepartureSeeder::class,
+            TripPassengerPriceSeeder::class,
         ]);
     }
 }

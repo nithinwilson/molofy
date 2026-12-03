@@ -2,9 +2,9 @@
 
 namespace App\Modules\Provider\Database\Seeders;
 
-use App\Modules\Provider\Models\Provider;
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class ProviderSeeder extends Seeder
 {
@@ -34,10 +34,16 @@ class ProviderSeeder extends Seeder
         ];
 
         foreach ($providers as $provider) {
-            Provider::updateOrCreate(
-                ['name->en' => $provider['en']],
-                ['name' => $this->tr($provider)]
-            );
+            if (DB::table('providers')->where('name->en', $provider['en'])->exists()) {
+                continue;
+            }
+
+            DB::table('providers')->insert([
+                'name' => json_encode($this->tr($provider)),
+                'active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
         }
     }
 }
