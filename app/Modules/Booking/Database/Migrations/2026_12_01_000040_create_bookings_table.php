@@ -12,25 +12,9 @@ return new class extends Migration
             $table->id();
             $table->string('booking_number')->unique();
             $table->foreignId('boat_id')->constrained('boats');
-            $table->foreignId('trip_id')->constrained('trips');
-            $table->foreignId('season_id')->nullable()->constrained('seasons')->nullOnDelete()->comment('Season applied to the trip price');
+            $table->foreignId('departure_id')->constrained('departures');
+            $table->foreignId('season_id')->nullable()->constrained('seasons')->comment('Season applied to the trip price');
             $table->enum('status', ['pending', 'confirmed', 'onboarded', 'cancelled', 'refunded'])->default('pending');
-
-            $table->date('start_date');
-            $table->date('end_date');
-            $table->time('start_time');
-            $table->time('end_time');
-
-            $table->string('first_name');
-            $table->string('last_name');
-            $table->string('email');
-            $table->string('telephone');
-            $table->string('referral_source')->nullable();
-            $table->string('street_house_number');
-            $table->string('postal_code_city');
-            $table->string('country');
-            $table->text('special_requests')->nullable();
-            $table->boolean('newsletter_consent')->default(false);
 
             $table->decimal('total_amount', 10, 3)->comment('Total amount to pay');
             $table->decimal('online_deposit', 10, 3)->comment('Online deposit');
@@ -39,23 +23,15 @@ return new class extends Migration
             $table->date('canceled_date')->nullable();
             $table->text('notes')->nullable();
 
-            $table->date('refunded_date')->nullable();
-            $table->decimal('refunded_amount', 10, 3)->nullable();
-            $table->timestamps();
-        });
+            $table->foreignId('operator_id')->nullable()->constrained('users');
+            $table->timestamp('checked_in_at')->nullable();
 
-        Schema::create('booking_passenger_categories', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('booking_id')->constrained('boat_bookings')->cascadeOnDelete();
-            $table->foreignId('passenger_category_id')->constrained('passenger_categories')->comment('Adult, Child, Infant');
-            $table->integer('booked_count')->default(0);
-            $table->decimal('amount', 10, 3)->comment('Amount per passenger');
+            $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('booking_passenger_categories');
         Schema::dropIfExists('boat_bookings');
     }
 };

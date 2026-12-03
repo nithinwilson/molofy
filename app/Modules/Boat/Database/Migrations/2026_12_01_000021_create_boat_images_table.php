@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('boat_images', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('boat_id')->constrained('boats')->cascadeOnDelete();
+            $table->foreignId('boat_id')->constrained('boats');
             $table->string('path')->comment('Image path relative to the public disk');
             $table->json('caption')->nullable();
             $table->unsignedSmallInteger('sort_order')->default(0);

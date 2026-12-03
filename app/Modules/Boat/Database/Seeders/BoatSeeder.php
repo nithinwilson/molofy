@@ -58,6 +58,7 @@ class BoatSeeder extends Seeder
                 'languages_onboard' => ['de', 'en'],
                 'equipment' => ['Snorkels', 'Bluetooth Audio', 'Life Jackets'],
                 'capacity' => 20,
+                'deposit' => 20,
             ],
             [
                 'provider' => 'Costiera Sailing',
@@ -77,6 +78,7 @@ class BoatSeeder extends Seeder
                 'languages_onboard' => ['en', 'it'],
                 'equipment' => ['Snorkels', 'Life Jackets'],
                 'capacity' => 10,
+                'deposit' => 20,
             ],
         ];
 
@@ -89,6 +91,7 @@ class BoatSeeder extends Seeder
                 'capacity' => $boatData['capacity'],
                 'languages_onboard' => $this->filterConfiguredLocales($boatData['languages_onboard']),
                 'pets_allowed' => $boatData['pets_allowed'],
+                'deposit' => $boatData['deposit'],
             ]);
 
             $boat->experiences()->sync(

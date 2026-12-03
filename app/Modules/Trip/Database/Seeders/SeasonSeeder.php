@@ -20,13 +20,11 @@ class SeasonSeeder extends Seeder
                 'name' => ['de' => 'Nebensaison Winter', 'en' => 'Winter Low Season', 'it' => 'Bassa stagione invernale'],
                 'start_date' => '2026-11-01',
                 'end_date' => '2027-02-28',
-                'price_modifier_percent' => -10,
             ],
             [
                 'name' => ['de' => 'Hochsaison Sommer', 'en' => 'Summer High Season', 'it' => 'Alta stagione estiva'],
                 'start_date' => '2027-06-01',
                 'end_date' => '2027-09-15',
-                'price_modifier_percent' => 20,
             ],
         ];
 
@@ -39,7 +37,6 @@ class SeasonSeeder extends Seeder
                 'name' => json_encode($this->tr($season['name']), JSON_UNESCAPED_UNICODE),
                 'start_date' => $season['start_date'],
                 'end_date' => $season['end_date'],
-                'price_modifier_percent' => $season['price_modifier_percent'],
                 'priority' => 0,
                 'active' => true,
             ]);
