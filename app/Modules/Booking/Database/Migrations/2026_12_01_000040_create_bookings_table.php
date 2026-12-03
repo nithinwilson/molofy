@@ -13,7 +13,8 @@ return new class extends Migration
             $table->string('booking_number')->unique();
             $table->foreignId('boat_id')->constrained('boats');
             $table->foreignId('trip_id')->constrained('trips');
-            $table->foreignId('booking_status_id')->constrained('booking_statuses');
+            $table->foreignId('season_id')->nullable()->constrained('seasons')->nullOnDelete()->comment('Season applied to the trip price');
+            $table->enum('status', ['pending', 'confirmed', 'onboarded', 'cancelled', 'refunded'])->default('pending');
 
             $table->date('start_date');
             $table->date('end_date');
@@ -49,7 +50,6 @@ return new class extends Migration
             $table->foreignId('passenger_category_id')->constrained('passenger_categories')->comment('Adult, Child, Infant');
             $table->integer('booked_count')->default(0);
             $table->decimal('amount', 10, 3)->comment('Amount per passenger');
-            $table->timestamps();
         });
     }
 

@@ -12,7 +12,6 @@ return new class extends Migration
             $table->id();
             $table->json('name');
             $table->boolean('active')->default(true)->comment('If the type is active');
-            $table->timestamps();
         });
     }
 

@@ -20,7 +20,6 @@ class CatalogModuleSeeder extends Seeder
             BoatTypeSeeder::class,
             EquipmentSeeder::class,
             PassengerCategorySeeder::class,
-            BookingStatusSeeder::class,
         ]);
     }
 }

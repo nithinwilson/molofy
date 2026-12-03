@@ -14,6 +14,9 @@ class TripModuleSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(TripSeeder::class);
+        $this->call([
+            SeasonSeeder::class,
+            TripSeeder::class,
+        ]);
     }
 }

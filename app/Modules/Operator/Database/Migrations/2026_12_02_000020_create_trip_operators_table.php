@@ -13,7 +13,6 @@ return new class extends Migration
             $table->foreignId('trip_id')->constrained('trips');
             $table->foreignId('operator_id')->constrained('users');
             $table->boolean('active')->default(true)->comment('If the operator is active for the trip');
-            $table->timestamps();
         });
     }
 

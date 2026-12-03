@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('equipment', function (Blueprint $table) {
             $table->id();
             $table->json('name');
-            $table->timestamps();
         });
     }
 

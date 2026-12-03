@@ -14,7 +14,6 @@ return new class extends Migration
             $table->json('port_berth')->nullable();
             $table->decimal('latitude', 10, 7);
             $table->decimal('longitude', 10, 7);
-            $table->timestamps();
         });
     }
 
