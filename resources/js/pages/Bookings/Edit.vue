@@ -14,8 +14,11 @@ defineProps<{
     trips: Array<{
         id: number;
         boat_id: number;
+        name: string;
         from_date: string;
         from_time: string;
+        to_time: string;
+        prices: Record<number, string>;
     }>;
     passengerCategories: Array<{ id: number; name: string }>;
     booking: {

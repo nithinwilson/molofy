@@ -19,8 +19,11 @@ type BoatOption = {
 type TripOption = {
     id: number;
     boat_id: number;
+    name: string;
     from_date: string;
     from_time: string;
+    to_time: string;
+    prices: Record<number, string>;
 };
 
 type PassengerRow = {
@@ -130,7 +133,7 @@ const availableTimes = computed(() =>
         .filter((trip) => trip.from_date === selectedDate.value)
         .map((trip) => ({
             id: trip.id,
-            time: trip.from_time,
+            label: `${trip.from_time} - ${trip.to_time} · ${trip.name}`,
         })),
 );
 
@@ -167,6 +170,25 @@ watch(
             form.trip_id = 0;
             selectedDate.value = '';
         }
+    },
+);
+
+/**
+ * Prefill per-passenger amounts from the prices configured on the selected trip.
+ */
+watch(
+    () => form.trip_id,
+    (tripId) => {
+        const trip = props.trips.find((item) => item.id === tripId);
+
+        if (!trip) {
+            return;
+        }
+
+        form.passengers.forEach((passenger) => {
+            passenger.amount =
+                trip.prices[passenger.passenger_category_id] ?? '0';
+        });
     },
 );
 
@@ -272,7 +294,7 @@ const selectClass =
                             :key="trip.id"
                             :value="trip.id"
                         >
-                            {{ trip.time }}
+                            {{ trip.label }}
                         </option>
                     </select>
                     <InputError :message="form.errors.trip_id" />

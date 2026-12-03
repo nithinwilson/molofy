@@ -9,6 +9,7 @@ import {
     LifeBuoy,
     MapPin,
     Ship,
+    Tag,
     Ticket,
     Users,
     Waves,
@@ -29,6 +30,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as boatTypes } from '@/routes/boat-types';
 import { index as boats } from '@/routes/boats';
+import { index as bookingStatuses } from '@/routes/booking-statuses';
 import { index as bookings } from '@/routes/bookings';
 import { index as equipment } from '@/routes/equipment';
 import { index as experiences } from '@/routes/experiences';
@@ -71,6 +73,11 @@ const navGroups: NavGroup[] = [
                 title: 'Equipment',
                 href: equipment(),
                 icon: LifeBuoy,
+            },
+            {
+                title: 'Booking Statuses',
+                href: bookingStatuses(),
+                icon: Tag,
             },
             {
                 title: 'Passenger Categories',

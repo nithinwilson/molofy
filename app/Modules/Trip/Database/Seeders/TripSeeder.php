@@ -3,6 +3,7 @@
 namespace App\Modules\Trip\Database\Seeders;
 
 use App\Modules\Boat\Models\Boat;
+use App\Modules\Catalog\Models\PassengerCategory;
 use App\Modules\Trip\Models\Trip;
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
@@ -12,7 +13,7 @@ class TripSeeder extends Seeder
     use SeedsTranslations;
 
     /**
-     * Seed upcoming tour date/time slots for each boat.
+     * Seed upcoming tour date/time slots and passenger prices for each boat.
      */
     public function run(): void
     {
@@ -29,12 +30,20 @@ class TripSeeder extends Seeder
             ],
         ];
 
+        $prices = ['Adult' => 25, 'Child' => 12.5];
+        $passengerCategories = PassengerCategory::query()
+            ->whereIn('name->en', array_keys($prices))
+            ->get()
+            ->mapWithKeys(fn (PassengerCategory $category): array => [
+                $category->id => $prices[$category->getTranslation('name', 'en')],
+            ]);
+
         foreach (Boat::query()->get(['id', 'capacity']) as $boat) {
             for ($day = 1; $day <= 14; $day++) {
                 $tourDate = now('Europe/Rome')->addDays($day)->toDateString();
 
                 foreach ($slots as $slot) {
-                    Trip::create([
+                    $trip = Trip::create([
                         'boat_id' => $boat->id,
                         'capacity' => $boat->capacity,
                         'name' => $this->tr($slot['name']),
@@ -43,6 +52,16 @@ class TripSeeder extends Seeder
                         'from_time' => $slot['from_time'],
                         'to_time' => $slot['to_time'],
                     ]);
+
+                    $trip->passengerPrices()->createMany(
+                        $passengerCategories
+                            ->map(fn (float|int $price, int $categoryId): array => [
+                                'passenger_category_id' => $categoryId,
+                                'price' => $price,
+                            ])
+                            ->values()
+                            ->all()
+                    );
                 }
             }
         }

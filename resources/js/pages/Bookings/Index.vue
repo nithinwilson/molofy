@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
 import BoatBookingController from '@/actions/App/Modules/Booking/Http/Controllers/BoatBookingController';
+import StatusBadge from '@/components/StatusBadge.vue';
 import DataTable from '@/components/data-table/DataTable.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,7 +14,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { create, edit, index as bookingsIndex } from '@/routes/bookings';
+import { create, edit, index as bookingsIndex, show } from '@/routes/bookings';
 
 defineProps<{
     bookings: Array<{
@@ -21,7 +22,7 @@ defineProps<{
         booking_number: string;
         boat: string | null;
         provider: string | null;
-        status: string | null;
+        status: { name: string; slug: string } | null;
         start_date: string;
         start_time: string;
         total_amount: string;
@@ -68,8 +69,29 @@ defineOptions({
             </Button>
         </template>
 
+        <template #cell-booking_number="{ row, value }">
+            <Link
+                :href="show(Number(row.id))"
+                class="font-medium underline-offset-4 hover:underline"
+            >
+                {{ value }}
+            </Link>
+        </template>
+
+        <template #cell-status="{ value }">
+            <StatusBadge
+                v-if="value"
+                :status="(value as { slug: string }).slug"
+                :label="(value as { name: string }).name"
+            />
+            <span v-else>—</span>
+        </template>
+
         <template #row-actions="{ row }">
             <div class="flex items-center justify-end gap-2">
+                <Button variant="outline" size="sm" as-child>
+                    <Link :href="show(Number(row.id))">View</Link>
+                </Button>
                 <Button variant="outline" size="sm" as-child>
                     <Link :href="edit(Number(row.id))">Edit</Link>
                 </Button>

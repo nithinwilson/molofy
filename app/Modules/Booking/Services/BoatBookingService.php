@@ -48,6 +48,30 @@ class BoatBookingService
     }
 
     /**
+     * Change the booking status and keep cancellation and refund details consistent with it.
+     *
+     * Cancelled sets the cancellation date, refunded also records the refund, and any other status clears both.
+     *
+     * @param  array{booking_status_id: int, notes?: string|null, refunded_amount?: float|int|string|null}  $data
+     */
+    public function updateStatus(BoatBooking $booking, array $data): BoatBooking
+    {
+        $slug = BookingStatus::query()->whereKey($data['booking_status_id'])->value('slug');
+        $isRefunded = $slug === 'refunded';
+        $isCancelled = $slug === 'cancelled' || $isRefunded;
+
+        $booking->update([
+            'booking_status_id' => $data['booking_status_id'],
+            'notes' => array_key_exists('notes', $data) ? $data['notes'] : $booking->notes,
+            'canceled_date' => $isCancelled ? ($booking->canceled_date ?? now()->toDateString()) : null,
+            'refunded_date' => $isRefunded ? now()->toDateString() : null,
+            'refunded_amount' => $isRefunded ? $data['refunded_amount'] : null,
+        ]);
+
+        return $booking->fresh('status');
+    }
+
+    /**
      * Delete a booking and its cascaded passenger categories.
      */
     public function destroy(BoatBooking $booking): void
