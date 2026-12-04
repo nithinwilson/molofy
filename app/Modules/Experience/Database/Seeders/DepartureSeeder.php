@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Trip\Database\Seeders;
+namespace App\Modules\Experience\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 class DepartureSeeder extends Seeder
 {
     /**
-     * Seed upcoming morning and afternoon departures with their inventory for each trip.
+     * Seed upcoming morning and afternoon departures with their inventory for each experience.
      */
     public function run(): void
     {
@@ -17,17 +17,17 @@ class DepartureSeeder extends Seeder
             ['departure_time' => '16:00:00', 'arrival_time' => '19:00:00'],
         ];
 
-        $trips = DB::table('trips')
-            ->join('boats', 'boats.id', '=', 'trips.boat_id')
-            ->get(['trips.id', 'boats.capacity']);
+        $experiences = DB::table('experiences')
+            ->join('boats', 'boats.id', '=', 'experiences.boat_id')
+            ->get(['experiences.id', 'boats.capacity']);
 
-        foreach ($trips as $trip) {
+        foreach ($experiences as $experience) {
             for ($day = 1; $day <= 14; $day++) {
                 $date = now('Europe/Rome')->addDays($day)->toDateString();
 
                 foreach ($slots as $slot) {
                     $departure = [
-                        'trip_id' => $trip->id,
+                        'experience_id' => $experience->id,
                         'departure_date' => $date,
                         'departure_time' => $slot['departure_time'],
                     ];
@@ -45,8 +45,8 @@ class DepartureSeeder extends Seeder
 
                     DB::table('departure_inventory')->insert([
                         'departure_id' => $departureId,
-                        'online_capacity' => $trip->capacity,
-                        'available_capacity' => $trip->capacity,
+                        'online_capacity' => $experience->capacity,
+                        'available_capacity' => $experience->capacity,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);

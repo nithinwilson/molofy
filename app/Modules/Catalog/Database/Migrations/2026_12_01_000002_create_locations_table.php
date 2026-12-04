@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('locations', function (Blueprint $table) {
             $table->id();
-            $table->json('name');
-            $table->json('port_berth')->nullable();
+            $table->jsonb('name');
+            $table->jsonb('port_berth')->nullable();
             $table->decimal('latitude', 10, 7);
             $table->decimal('longitude', 10, 7);
         });

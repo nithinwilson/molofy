@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Modules\Trip\Database\Seeders;
+namespace App\Modules\Experience\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class TripPassengerPriceSeeder extends Seeder
+class ExperiencePassengerPriceSeeder extends Seeder
 {
     /**
-     * Seed a price per trip, passenger category and season derived from the boat base price.
+     * Seed a price per experience, passenger category and season derived from the boat base price.
      */
     public function run(): void
     {
@@ -23,25 +23,25 @@ class TripPassengerPriceSeeder extends Seeder
             'Child' => 0.5,
         ];
 
-        $trips = DB::table('trips')
-            ->join('boats', 'boats.id', '=', 'trips.boat_id')
-            ->get(['trips.id', 'boats.base_price']);
+        $experiences = DB::table('experiences')
+            ->join('boats', 'boats.id', '=', 'experiences.boat_id')
+            ->get(['experiences.id', 'boats.base_price']);
 
-        foreach ($trips as $trip) {
+        foreach ($experiences as $experience) {
             foreach ($seasonMultipliers as $seasonName => $seasonMultiplier) {
                 foreach ($categoryMultipliers as $categoryName => $categoryMultiplier) {
                     $price = [
-                        'trip_id' => $trip->id,
+                        'experience_id' => $experience->id,
                         'passenger_category_id' => DB::table('passenger_categories')->where('name->en', $categoryName)->value('id'),
                         'season_id' => DB::table('seasons')->where('name->en', $seasonName)->value('id'),
                     ];
 
-                    if (DB::table('trip_passenger_prices')->where($price)->exists()) {
+                    if (DB::table('experience_passenger_prices')->where($price)->exists()) {
                         continue;
                     }
 
-                    DB::table('trip_passenger_prices')->insert($price + [
-                        'price' => round($trip->base_price * $seasonMultiplier * $categoryMultiplier, 2),
+                    DB::table('experience_passenger_prices')->insert($price + [
+                        'price' => round($experience->base_price * $seasonMultiplier * $categoryMultiplier, 2),
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);

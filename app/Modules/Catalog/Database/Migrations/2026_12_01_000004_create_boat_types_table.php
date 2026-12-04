@@ -10,9 +10,7 @@ return new class extends Migration
     {
         Schema::create('boat_types', function (Blueprint $table) {
             $table->id();
-            $table->json('name');
-
-            $table->integer('cancellation_time')->default(24)->comment('Cancellation time before the departure time in hours');
+            $table->jsonb('name');
             $table->boolean('active')->default(true)->comment('If the type is active');
         });
     }

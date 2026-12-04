@@ -13,9 +13,9 @@ class BoatTypeSeeder extends Seeder
     public function run(): void
     {
         $boatTypes = [
-            ['names' => ['de' => 'Passagierschiff', 'en' => 'Passenger Ship', 'it' => 'Nave passeggeri'], 'cancellation_time' => 48],
-            ['names' => ['de' => 'Motoryacht', 'en' => 'Motor Yacht', 'it' => 'Yacht a motore'], 'cancellation_time' => 24],
-            ['names' => ['de' => 'Segelboot', 'en' => 'Sailboat', 'it' => 'Barca a vela'], 'cancellation_time' => 24],
+            ['names' => ['de' => 'Passagierschiff', 'en' => 'Passenger Ship', 'it' => 'Nave passeggeri']],
+            ['names' => ['de' => 'Motoryacht', 'en' => 'Motor Yacht', 'it' => 'Yacht a motore']],
+            ['names' => ['de' => 'Segelboot', 'en' => 'Sailboat', 'it' => 'Barca a vela']],
         ];
 
         foreach ($boatTypes as $boatType) {
@@ -25,7 +25,6 @@ class BoatTypeSeeder extends Seeder
 
             DB::table('boat_types')->insert([
                 'name' => json_encode($this->tr($boatType['names'])),
-                'cancellation_time' => $boatType['cancellation_time'],
                 'active' => true,
             ]);
         }

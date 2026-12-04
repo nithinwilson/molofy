@@ -13,9 +13,9 @@ return new class extends Migration
             $table->foreignId('provider_id')->constrained('providers');
             $table->foreignId('boat_type_id')->constrained('boat_types');
 
-            $table->json('name');
-            $table->json('description')->nullable();
-            $table->json('languages_onboard');
+            $table->jsonb('name');
+            $table->jsonb('description')->nullable();
+            $table->jsonb('languages_onboard');
             $table->boolean('pets_allowed')->default(false);
 
             $table->string('home_port')->nullable();

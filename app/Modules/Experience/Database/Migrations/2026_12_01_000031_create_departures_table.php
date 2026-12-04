@@ -7,13 +7,13 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Departures of a trip.
+     * Departures of an experience.
      */
     public function up(): void
     {
         Schema::create('departures', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('trip_id')->constrained('trips');
+            $table->foreignId('experience_id')->constrained('experiences');
 
             $table->date('departure_date');
             $table->time('departure_time');

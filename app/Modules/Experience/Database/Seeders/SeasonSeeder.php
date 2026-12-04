@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Trip\Database\Seeders;
+namespace App\Modules\Experience\Database\Seeders;
 
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;

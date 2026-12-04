@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('boat_id')->constrained('boats');
             $table->string('path')->comment('Image path relative to the public disk');
-            $table->json('caption')->nullable();
+            $table->jsonb('caption')->nullable();
             $table->unsignedSmallInteger('sort_order')->default(0);
             $table->boolean('is_primary')->default(false)->comment('If this is the main image of the boat');
 

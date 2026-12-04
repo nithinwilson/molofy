@@ -1,24 +1,24 @@
 <?php
 
-namespace App\Modules\Trip\Database\Seeders;
+namespace App\Modules\Experience\Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
-class TripModuleSeeder extends Seeder
+class ExperienceModuleSeeder extends Seeder
 {
     use WithoutModelEvents;
 
     /**
-     * Seed the Trip module.
+     * Seed the Experience module.
      */
     public function run(): void
     {
         $this->call([
             SeasonSeeder::class,
-            TripSeeder::class,
+            ExperienceSeeder::class,
             DepartureSeeder::class,
-            TripPassengerPriceSeeder::class,
+            ExperiencePassengerPriceSeeder::class,
         ]);
     }
 }
