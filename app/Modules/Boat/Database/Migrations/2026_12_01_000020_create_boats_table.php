@@ -21,7 +21,7 @@ return new class extends Migration
 
             $table->string('home_port')->nullable();
 
-            $table->decimal('base_price', 10, 2)->default(0);
+            $table->decimal('base_price', 12, 2)->default(0);
             $table->string('currency')->default('EUR')->comment('Currency of the base price');
 
             $table->integer('length')->nullable()->comment('Length of the boat in meters');
@@ -32,7 +32,7 @@ return new class extends Migration
             $table->boolean('skipper_included')->default(false);
 
             $table->boolean('status')->default(true)->comment('If the boat is active');
-            $table->decimal('deposit', 10, 2)->default(0)->comment('Deposit or commission percentage for the boat');
+            $table->decimal('deposit', 12, 2)->default(0)->comment('Deposit or commission percentage for the boat');
             $table->timestamps();
         });
 

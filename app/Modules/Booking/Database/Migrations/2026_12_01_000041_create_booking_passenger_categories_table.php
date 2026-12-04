@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('booking_passenger_categories', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('booking_id')->constrained('boat_bookings');
+            $table->foreignId('boat_booking_id')->constrained('boat_bookings');
             $table->foreignId('passenger_category_id')->constrained('passenger_categories')->comment('Adult, Child, Infant');
             $table->integer('booked_count')->default(0);
             $table->integer('cancelled_count')->default(0);
-            $table->decimal('booking_amount', 10, 3);
-            $table->decimal('refund_amount', 10, 3)->nullable();
+            $table->decimal('booking_amount', 12, 2);
+            $table->decimal('refund_amount', 12, 2)->nullable();
             $table->timestamps();
         });
     }

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('departure_id')->constrained('departures');
 
-            $table->string('session_token');
+            $table->unique('session_token');
             $table->integer('quantity');
             $table->timestamp('expires_at');
             $table->string('status')->default('pending');

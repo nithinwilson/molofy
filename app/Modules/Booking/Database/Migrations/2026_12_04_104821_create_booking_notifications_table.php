@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('booking_notifications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('booking_id')->constrained('boat_bookings');
+            $table->foreignId('boat_booking_id')->constrained('boat_bookings');
             $table->string('notification_type', 50);
             $table->string('recipient_email');
             $table->string('language', 5);

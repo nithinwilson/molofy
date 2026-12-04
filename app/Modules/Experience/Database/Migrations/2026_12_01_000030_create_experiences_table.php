@@ -25,6 +25,7 @@ return new class extends Migration
             $table->jsonb('languages_onboard');
 
             $table->foreignId('departure_location_id')->constrained('locations');
+            $table->string('general_departure_area')->nullable();
             $table->string('meeting_point');
             $table->jsonb('meeting_point_details')->nullable();
 

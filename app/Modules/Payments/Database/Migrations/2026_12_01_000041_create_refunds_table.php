@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('refunds', function (Blueprint $table) {
             $table->id();
             $table->foreignId('payment_id')->constrained('payments');
-            $table->decimal('amount', 10, 3)->comment('Amount refunded');
+            $table->decimal('amount', 12, 2)->comment('Amount refunded');
             $table->string('reason')->comment('Reason for refund');
             $table->enum('status', ['pending', 'completed', 'failed'])->default('pending');
             $table->string('stripe_refund_id')->nullable()->comment('Stripe refund ID');

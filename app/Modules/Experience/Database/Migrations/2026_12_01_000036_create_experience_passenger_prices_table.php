@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('experience_id')->constrained('experiences');
             $table->foreignId('passenger_category_id')->constrained('passenger_categories')->comment('Adult, Child, Infant');
             $table->foreignId('season_id')->constrained('seasons');
-            $table->decimal('price', 10, 3)->comment('Price per passenger');
+            $table->decimal('price', 12, 2)->comment('Price per passenger');
             $table->timestamps();
         });
     }

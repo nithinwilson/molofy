@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('booking_contact_details', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('booking_id')->constrained('boat_bookings');
+            $table->foreignId('boat_booking_id')->constrained('boat_bookings');
             $table->string('first_name');
             $table->string('last_name');
             $table->string('email');
@@ -24,6 +24,10 @@ return new class extends Migration
             $table->string('country');
             $table->text('special_requests')->nullable();
             $table->boolean('newsletter_consent')->default(false);
+
+            $table->timestamp('terms_accepted_at')->nullable();
+            $table->timestamp('privacy_accepted_at')->nullable();
+
             $table->timestamps();
         });
     }

@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('boat_booking_id')->constrained('boat_bookings');
-            $table->decimal('amount', 10, 3)->comment('Amount paid');
+            $table->decimal('amount', 12, 2)->comment('Amount paid');
             $table->enum('status', ['pending', 'completed', 'failed'])->default('pending');
             $table->string('stripe_payment_id')->nullable()->comment('Stripe payment ID');
             $table->timestamps();
