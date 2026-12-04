@@ -3,12 +3,13 @@
 namespace App\Modules\Booking\Models;
 
 use App\Modules\Catalog\Models\PassengerCategory;
+use App\Modules\Core\Concerns\LogsModelActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BookingPassengerCategory extends Model
 {
-    public $timestamps = false;
+    use LogsModelActivity;
 
     protected $guarded = [];
 
@@ -18,7 +19,8 @@ class BookingPassengerCategory extends Model
     protected function casts(): array
     {
         return [
-            'amount' => 'decimal:3',
+            'booking_amount' => 'decimal:3',
+            'refund_amount' => 'decimal:3',
         ];
     }
 

@@ -19,30 +19,31 @@ class TripController extends Controller
             'trips' => Trip::query()
                 ->with([
                     'boat:id,name',
+                    'departureLocation:id,name',
                     'operators:id,name',
-                    'passengerPrices:id,trip_id,passenger_category_id,price',
+                    'passengerPrices:id,trip_id,passenger_category_id,season_id,price',
                     'passengerPrices.passengerCategory:id,name',
+                    'passengerPrices.season:id,name',
                 ])
-                ->orderBy('from_date')
-                ->orderBy('from_time')
+                ->withCount('departures')
+                ->orderBy('id')
                 ->get()
                 ->map(fn (Trip $trip): array => [
                     'id' => $trip->id,
-                    'name' => $trip->name,
-                    'description' => $trip->description,
+                    'title' => $trip->title,
+                    'subtitle' => $trip->subtitle,
                     'boat' => $trip->boat?->name,
-                    'from_date' => $trip->from_date?->toDateString(),
-                    'to_date' => $trip->to_date?->toDateString(),
-                    'from_time' => substr((string) $trip->from_time, 0, 5),
-                    'to_time' => substr((string) $trip->to_time, 0, 5),
-                    'capacity' => $trip->capacity,
-                    'status' => $trip->status,
-                    'canceled_date' => $trip->canceled_date?->toDateString(),
-                    'notes' => $trip->notes,
+                    'trip_type' => $trip->trip_type,
+                    'duration_label' => $trip->duration_label,
+                    'languages_onboard' => $trip->languages_onboard,
+                    'departure_location' => $trip->departureLocation?->name,
+                    'meeting_point' => $trip->meeting_point,
+                    'departures_count' => $trip->departures_count,
                     'operators' => $trip->operators->pluck('name')->all(),
                     'prices' => $trip->passengerPrices
                         ->map(fn (TripPassengerPrice $price): array => [
                             'passenger_category' => $price->passengerCategory?->name,
+                            'season' => $price->season?->name,
                             'price' => $price->price,
                         ])
                         ->all(),

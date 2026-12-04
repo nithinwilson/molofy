@@ -21,6 +21,7 @@ class BoatTypeController extends Controller
                 ->map(fn (BoatType $boatType): array => [
                     'id' => $boatType->id,
                     'name' => $boatType->name,
+                    'cancellation_time' => $boatType->cancellation_time,
                     'active' => (bool) $boatType->active,
                 ]),
         ]);

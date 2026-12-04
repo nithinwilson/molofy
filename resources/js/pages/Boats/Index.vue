@@ -9,12 +9,16 @@ defineProps<{
         id: number;
         name: string;
         description: string | null;
+        home_port: string | null;
         capacity: number;
+        base_price: string;
+        currency: string;
+        deposit: string;
+        skipper_included: boolean;
         languages_onboard: string[];
         pets_allowed: boolean;
         provider: string | null;
         boat_type: string | null;
-        experiences: string[];
         equipment: string[];
         status: boolean;
     }>;
@@ -43,8 +47,11 @@ defineOptions({
             { key: 'name', label: 'Name' },
             { key: 'provider', label: 'Provider' },
             { key: 'boat_type', label: 'Type' },
+            { key: 'home_port', label: 'Home Port' },
             { key: 'capacity', label: 'Capacity' },
-            { key: 'experiences', label: 'Experiences' },
+            { key: 'base_price', label: 'Base Price' },
+            { key: 'deposit', label: 'Deposit' },
+            { key: 'skipper_included', label: 'Skipper' },
             { key: 'equipment', label: 'Equipment' },
             { key: 'languages_onboard', label: 'Languages' },
             { key: 'pets_allowed', label: 'Pets' },
@@ -52,8 +59,11 @@ defineOptions({
         ]"
         :rows="boats"
     >
-        <template #cell-experiences="{ value }">
-            {{ Array.isArray(value) && value.length ? value.join(', ') : '—' }}
+        <template #cell-base_price="{ row, value }">
+            {{ value }} {{ row.currency }}
+        </template>
+        <template #cell-skipper_included="{ value }">
+            {{ value ? 'Yes' : 'No' }}
         </template>
         <template #cell-equipment="{ value }">
             {{ Array.isArray(value) && value.length ? value.join(', ') : '—' }}

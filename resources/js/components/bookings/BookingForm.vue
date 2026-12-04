@@ -16,25 +16,23 @@ type BoatOption = {
     boat_type_id: number;
 };
 
-type TripOption = {
+type DepartureOption = {
     id: number;
     boat_id: number;
-    name: string;
-    from_date: string;
-    from_time: string;
-    to_time: string;
+    trip: string;
+    departure_date: string;
+    departure_time: string;
+    arrival_time: string;
     prices: Record<number, string>;
 };
 
 type PassengerRow = {
     passenger_category_id: number;
     booked_count: number;
-    amount: string;
 };
 
 type BookingFormData = {
-    boat_id: number;
-    trip_id: number;
+    departure_id: number;
     online_deposit: string;
     passengers: PassengerRow[];
     first_name: string;
@@ -52,17 +50,17 @@ type BookingFormData = {
 const props = defineProps<{
     boatTypes: Option[];
     boats: BoatOption[];
-    trips: TripOption[];
+    departures: DepartureOption[];
     passengerCategories: Option[];
-    booking?: BookingFormData & { id: number };
+    booking?: BookingFormData & { id: number; boat_id: number };
 }>();
 
 const selectedBoatTypeId = ref<number>(0);
+const selectedBoatId = ref<number>(props.booking?.boat_id ?? 0);
 const selectedDate = ref<string>('');
 
 const form = useForm<BookingFormData>({
-    boat_id: props.booking?.boat_id ?? 0,
-    trip_id: props.booking?.trip_id ?? 0,
+    departure_id: props.booking?.departure_id ?? 0,
     online_deposit: props.booking?.online_deposit?.toString() ?? '',
     passengers: props.passengerCategories.map((category) => {
         const booked = props.booking?.passengers.find(
@@ -72,7 +70,6 @@ const form = useForm<BookingFormData>({
         return {
             passenger_category_id: category.id,
             booked_count: booked?.booked_count ?? 0,
-            amount: booked?.amount?.toString() ?? '0',
         };
     }),
     first_name: props.booking?.first_name ?? '',
@@ -103,10 +100,12 @@ const initializeFromBooking = (): void => {
 
     selectedBoatTypeId.value = boat.boat_type_id;
 
-    const trip = props.trips.find((item) => item.id === props.booking?.trip_id);
+    const departure = props.departures.find(
+        (item) => item.id === props.booking?.departure_id,
+    );
 
-    if (trip) {
-        selectedDate.value = trip.from_date;
+    if (departure) {
+        selectedDate.value = departure.departure_date;
     }
 };
 
@@ -120,27 +119,45 @@ const filteredBoats = computed(() =>
     ),
 );
 
-const boatTrips = computed(() =>
-    props.trips.filter((trip) => trip.boat_id === form.boat_id),
+const boatDepartures = computed(() =>
+    props.departures.filter(
+        (departure) => departure.boat_id === selectedBoatId.value,
+    ),
 );
 
 const availableDates = computed(() =>
-    [...new Set(boatTrips.value.map((trip) => trip.from_date))].sort(),
+    [
+        ...new Set(
+            boatDepartures.value.map((departure) => departure.departure_date),
+        ),
+    ].sort(),
 );
 
 const availableTimes = computed(() =>
-    boatTrips.value
-        .filter((trip) => trip.from_date === selectedDate.value)
-        .map((trip) => ({
-            id: trip.id,
-            label: `${trip.from_time} - ${trip.to_time} · ${trip.name}`,
+    boatDepartures.value
+        .filter((departure) => departure.departure_date === selectedDate.value)
+        .map((departure) => ({
+            id: departure.id,
+            label: `${departure.departure_time} - ${departure.arrival_time} · ${departure.trip}`,
         })),
 );
+
+const selectedDeparture = computed(() =>
+    props.departures.find((departure) => departure.id === form.departure_id),
+);
+
+/**
+ * Price per passenger of a category for the selected departure.
+ */
+const passengerPrice = (categoryId: number): number =>
+    Number(selectedDeparture.value?.prices[categoryId] ?? 0);
 
 const totalAmount = computed(() =>
     form.passengers.reduce(
         (sum, passenger) =>
-            sum + passenger.booked_count * Number(passenger.amount || 0),
+            sum +
+            passenger.booked_count *
+                passengerPrice(passenger.passenger_category_id),
         0,
     ),
 );
@@ -154,47 +171,33 @@ const balanceToPay = computed(() => {
 
 watch(selectedBoatTypeId, () => {
     if (
-        form.boat_id &&
-        !filteredBoats.value.some((boat) => boat.id === form.boat_id)
+        selectedBoatId.value &&
+        !filteredBoats.value.some((boat) => boat.id === selectedBoatId.value)
     ) {
-        form.boat_id = 0;
-        form.trip_id = 0;
+        selectedBoatId.value = 0;
+        form.departure_id = 0;
         selectedDate.value = '';
     }
 });
 
-watch(
-    () => form.boat_id,
-    () => {
-        if (!boatTrips.value.some((trip) => trip.id === form.trip_id)) {
-            form.trip_id = 0;
-            selectedDate.value = '';
-        }
-    },
-);
-
-/**
- * Prefill per-passenger amounts from the prices configured on the selected trip.
- */
-watch(
-    () => form.trip_id,
-    (tripId) => {
-        const trip = props.trips.find((item) => item.id === tripId);
-
-        if (!trip) {
-            return;
-        }
-
-        form.passengers.forEach((passenger) => {
-            passenger.amount =
-                trip.prices[passenger.passenger_category_id] ?? '0';
-        });
-    },
-);
+watch(selectedBoatId, () => {
+    if (
+        !boatDepartures.value.some(
+            (departure) => departure.id === form.departure_id,
+        )
+    ) {
+        form.departure_id = 0;
+        selectedDate.value = '';
+    }
+});
 
 watch(selectedDate, () => {
-    if (!availableTimes.value.some((trip) => trip.id === form.trip_id)) {
-        form.trip_id = 0;
+    if (
+        !availableTimes.value.some(
+            (departure) => departure.id === form.departure_id,
+        )
+    ) {
+        form.departure_id = 0;
     }
 });
 
@@ -243,7 +246,7 @@ const selectClass =
                     <Label for="boat_id">Boat</Label>
                     <select
                         id="boat_id"
-                        v-model.number="form.boat_id"
+                        v-model.number="selectedBoatId"
                         required
                         :class="selectClass"
                     >
@@ -256,7 +259,6 @@ const selectClass =
                             {{ boat.name }}
                         </option>
                     </select>
-                    <InputError :message="form.errors.boat_id" />
                 </div>
 
                 <div class="grid gap-2">
@@ -265,7 +267,7 @@ const selectClass =
                         id="tour_date"
                         v-model="selectedDate"
                         required
-                        :disabled="!form.boat_id"
+                        :disabled="!selectedBoatId"
                         :class="selectClass"
                     >
                         <option value="">Select a date</option>
@@ -280,24 +282,24 @@ const selectClass =
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="trip_id">Time</Label>
+                    <Label for="departure_id">Time</Label>
                     <select
-                        id="trip_id"
-                        v-model.number="form.trip_id"
+                        id="departure_id"
+                        v-model.number="form.departure_id"
                         required
                         :disabled="!selectedDate"
                         :class="selectClass"
                     >
                         <option :value="0">Select a time</option>
                         <option
-                            v-for="trip in availableTimes"
-                            :key="trip.id"
-                            :value="trip.id"
+                            v-for="departure in availableTimes"
+                            :key="departure.id"
+                            :value="departure.id"
                         >
-                            {{ trip.label }}
+                            {{ departure.label }}
                         </option>
                     </select>
-                    <InputError :message="form.errors.trip_id" />
+                    <InputError :message="form.errors.departure_id" />
                 </div>
             </div>
         </section>
@@ -308,7 +310,7 @@ const selectClass =
             <div
                 v-for="(passenger, index) in form.passengers"
                 :key="passenger.passenger_category_id"
-                class="grid items-end gap-4 md:grid-cols-3"
+                class="grid items-end gap-4 md:grid-cols-4"
             >
                 <div class="grid gap-2">
                     <Label>Passenger category</Label>
@@ -342,17 +344,29 @@ const selectClass =
                 </div>
 
                 <div class="grid gap-2">
-                    <Label :for="`amount_${index}`">Amount per passenger</Label>
+                    <Label :for="`price_${index}`">Price per passenger</Label>
+                    <Input
+                        :id="`price_${index}`"
+                        :model-value="
+                            passengerPrice(
+                                passenger.passenger_category_id,
+                            ).toFixed(2)
+                        "
+                        disabled
+                    />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label :for="`amount_${index}`">Amount</Label>
                     <Input
                         :id="`amount_${index}`"
-                        v-model="passenger.amount"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        required
-                    />
-                    <InputError
-                        :message="form.errors[`passengers.${index}.amount`]"
+                        :model-value="
+                            (
+                                passenger.booked_count *
+                                passengerPrice(passenger.passenger_category_id)
+                            ).toFixed(2)
+                        "
+                        disabled
                     />
                 </div>
             </div>

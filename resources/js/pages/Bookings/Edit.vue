@@ -11,25 +11,24 @@ defineProps<{
         name: string;
         boat_type_id: number;
     }>;
-    trips: Array<{
+    departures: Array<{
         id: number;
         boat_id: number;
-        name: string;
-        from_date: string;
-        from_time: string;
-        to_time: string;
+        trip: string;
+        departure_date: string;
+        departure_time: string;
+        arrival_time: string;
         prices: Record<number, string>;
     }>;
     passengerCategories: Array<{ id: number; name: string }>;
     booking: {
         id: number;
         boat_id: number;
-        trip_id: number;
+        departure_id: number;
         online_deposit: string;
         passengers: Array<{
             passenger_category_id: number;
             booked_count: number;
-            amount: string;
         }>;
         first_name: string | null;
         last_name: string | null;
@@ -66,18 +65,18 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-6 overflow-x-auto p-4">
         <Heading
             title="Edit booking"
-            description="Update trip selection and contact details"
+            description="Update departure selection and contact details"
         />
 
         <BookingForm
             :boat-types="boatTypes"
             :boats="boats"
-            :trips="trips"
+            :departures="departures"
             :passenger-categories="passengerCategories"
             :booking="{
                 id: booking.id,
                 boat_id: booking.boat_id,
-                trip_id: booking.trip_id,
+                departure_id: booking.departure_id,
                 online_deposit: booking.online_deposit,
                 passengers: booking.passengers,
                 first_name: booking.first_name ?? '',

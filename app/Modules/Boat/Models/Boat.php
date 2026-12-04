@@ -4,7 +4,7 @@ namespace App\Modules\Boat\Models;
 
 use App\Modules\Catalog\Models\BoatType;
 use App\Modules\Catalog\Models\Equipment;
-use App\Modules\Catalog\Models\Experience;
+use App\Modules\Core\Concerns\LogsModelActivity;
 use App\Modules\Provider\Models\Provider;
 use App\Modules\Trip\Models\Trip;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +16,7 @@ use Spatie\Translatable\HasTranslations;
 class Boat extends Model
 {
     use HasTranslations;
+    use LogsModelActivity;
 
     protected $guarded = [];
 
@@ -29,6 +30,7 @@ class Boat extends Model
         return [
             'languages_onboard' => 'array',
             'pets_allowed' => 'boolean',
+            'skipper_included' => 'boolean',
             'status' => 'boolean',
         ];
     }
@@ -47,14 +49,6 @@ class Boat extends Model
     public function boatType(): BelongsTo
     {
         return $this->belongsTo(BoatType::class);
-    }
-
-    /**
-     * Experiences available on this boat.
-     */
-    public function experiences(): BelongsToMany
-    {
-        return $this->belongsToMany(Experience::class, 'boat_experience');
     }
 
     /**

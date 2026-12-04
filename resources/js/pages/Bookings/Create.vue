@@ -11,13 +11,13 @@ defineProps<{
         name: string;
         boat_type_id: number;
     }>;
-    trips: Array<{
+    departures: Array<{
         id: number;
         boat_id: number;
-        name: string;
-        from_date: string;
-        from_time: string;
-        to_time: string;
+        trip: string;
+        departure_date: string;
+        departure_time: string;
+        arrival_time: string;
         prices: Record<number, string>;
     }>;
     passengerCategories: Array<{ id: number; name: string }>;
@@ -45,13 +45,13 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-6 overflow-x-auto p-4">
         <Heading
             title="Create booking"
-            description="Select a boat and trip, then enter contact details"
+            description="Select a boat and departure, then enter contact details"
         />
 
         <BookingForm
             :boat-types="boatTypes"
             :boats="boats"
-            :trips="trips"
+            :departures="departures"
             :passenger-categories="passengerCategories"
         />
     </div>

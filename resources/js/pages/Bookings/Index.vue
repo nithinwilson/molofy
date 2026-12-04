@@ -22,9 +22,9 @@ defineProps<{
         booking_number: string;
         boat: string | null;
         provider: string | null;
-        status: { name: string; slug: string } | null;
-        start_date: string;
-        start_time: string;
+        status: string;
+        departure_date: string;
+        departure_time: string;
         total_amount: string;
         balance_to_pay: string;
         contact_name: string;
@@ -55,8 +55,8 @@ defineOptions({
             { key: 'boat', label: 'Boat' },
             { key: 'provider', label: 'Provider' },
             { key: 'status', label: 'Status' },
-            { key: 'start_date', label: 'Date' },
-            { key: 'start_time', label: 'Time' },
+            { key: 'departure_date', label: 'Date' },
+            { key: 'departure_time', label: 'Time' },
             { key: 'contact_name', label: 'Contact' },
             { key: 'total_amount', label: 'Total' },
             { key: 'balance_to_pay', label: 'Balance' },
@@ -79,12 +79,7 @@ defineOptions({
         </template>
 
         <template #cell-status="{ value }">
-            <StatusBadge
-                v-if="value"
-                :status="(value as { slug: string }).slug"
-                :label="(value as { name: string }).name"
-            />
-            <span v-else>—</span>
+            <StatusBadge :status="String(value)" />
         </template>
 
         <template #row-actions="{ row }">

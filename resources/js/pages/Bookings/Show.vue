@@ -7,8 +7,6 @@ import StatusBadge from '@/components/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { edit, index as bookingsIndex, show } from '@/routes/bookings';
 
-type StatusOption = { id: number; name: string; slug: string };
-
 const props = defineProps<{
     booking: {
         id: number;
@@ -16,11 +14,11 @@ const props = defineProps<{
         boat: string | null;
         provider: string | null;
         trip: string | null;
-        status: StatusOption | null;
-        start_date: string;
-        end_date: string;
-        start_time: string;
-        end_time: string;
+        status: string;
+        departure_date: string;
+        departure_time: string;
+        arrival_date: string;
+        arrival_time: string;
         first_name: string;
         last_name: string;
         email: string;
@@ -35,16 +33,15 @@ const props = defineProps<{
         online_deposit: string;
         balance_to_pay: string;
         canceled_date: string | null;
-        refunded_date: string | null;
-        refunded_amount: string | null;
         notes: string | null;
         passengers: Array<{
             passenger_category: string | null;
             booked_count: number;
-            amount: string;
+            cancelled_count: number;
+            booking_amount: string;
         }>;
     };
-    statuses: StatusOption[];
+    statuses: string[];
 }>();
 
 defineOptions({
@@ -63,28 +60,22 @@ defineOptions({
 });
 
 const dialogOpen = ref<boolean>(false);
-const presetSlug = ref<string | null>(null);
+const presetStatus = ref<string | null>(null);
 
 const canCancel = computed<boolean>(
-    () => !['cancelled', 'refunded'].includes(props.booking.status?.slug ?? ''),
+    () => !['cancelled', 'refunded'].includes(props.booking.status),
 );
 const canRefund = computed<boolean>(
-    () => props.booking.status?.slug !== 'refunded',
+    () => props.booking.status !== 'refunded',
 );
 
 /**
- * Open the status dialog, optionally preselecting a status by slug.
+ * Open the status dialog, optionally preselecting a status.
  */
-const openDialog = (slug: string | null = null): void => {
-    presetSlug.value = slug;
+const openDialog = (status: string | null = null): void => {
+    presetStatus.value = status;
     dialogOpen.value = true;
 };
-
-/**
- * Format a passenger line total.
- */
-const lineTotal = (count: number, amount: string): string =>
-    (count * Number(amount)).toFixed(2);
 </script>
 
 <template>
@@ -98,11 +89,7 @@ const lineTotal = (count: number, amount: string): string =>
             />
 
             <div class="flex flex-wrap items-center gap-2">
-                <StatusBadge
-                    v-if="booking.status"
-                    :status="booking.status.slug"
-                    :label="booking.status.name"
-                />
+                <StatusBadge :status="booking.status" />
                 <Button variant="outline" size="sm" as-child>
                     <Link :href="edit(booking.id)">Edit</Link>
                 </Button>
@@ -138,10 +125,14 @@ const lineTotal = (count: number, amount: string): string =>
                     <dd>{{ booking.provider ?? '—' }}</dd>
                     <dt class="text-muted-foreground">Trip</dt>
                     <dd>{{ booking.trip ?? '—' }}</dd>
-                    <dt class="text-muted-foreground">Start</dt>
-                    <dd>{{ booking.start_date }} {{ booking.start_time }}</dd>
-                    <dt class="text-muted-foreground">End</dt>
-                    <dd>{{ booking.end_date }} {{ booking.end_time }}</dd>
+                    <dt class="text-muted-foreground">Departure</dt>
+                    <dd>
+                        {{ booking.departure_date }} {{ booking.departure_time }}
+                    </dd>
+                    <dt class="text-muted-foreground">Arrival</dt>
+                    <dd>
+                        {{ booking.arrival_date }} {{ booking.arrival_time }}
+                    </dd>
                 </dl>
             </section>
 
@@ -158,12 +149,6 @@ const lineTotal = (count: number, amount: string): string =>
                         <dt class="text-muted-foreground">Canceled on</dt>
                         <dd>{{ booking.canceled_date }}</dd>
                     </template>
-                    <template v-if="booking.refunded_date">
-                        <dt class="text-muted-foreground">Refunded on</dt>
-                        <dd>{{ booking.refunded_date }}</dd>
-                        <dt class="text-muted-foreground">Refunded amount</dt>
-                        <dd>{{ booking.refunded_amount }}</dd>
-                    </template>
                 </dl>
             </section>
 
@@ -174,8 +159,8 @@ const lineTotal = (count: number, amount: string): string =>
                         <tr>
                             <th class="py-2 font-medium">Category</th>
                             <th class="py-2 font-medium">Passengers</th>
-                            <th class="py-2 font-medium">Amount each</th>
-                            <th class="py-2 text-right font-medium">Total</th>
+                            <th class="py-2 font-medium">Cancelled</th>
+                            <th class="py-2 text-right font-medium">Amount</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -188,14 +173,9 @@ const lineTotal = (count: number, amount: string): string =>
                                 {{ passenger.passenger_category ?? '—' }}
                             </td>
                             <td class="py-2">{{ passenger.booked_count }}</td>
-                            <td class="py-2">{{ passenger.amount }}</td>
+                            <td class="py-2">{{ passenger.cancelled_count }}</td>
                             <td class="py-2 text-right">
-                                {{
-                                    lineTotal(
-                                        passenger.booked_count,
-                                        passenger.amount,
-                                    )
-                                }}
+                                {{ passenger.booking_amount }}
                             </td>
                         </tr>
                     </tbody>
@@ -249,9 +229,8 @@ const lineTotal = (count: number, amount: string): string =>
         v-model:open="dialogOpen"
         :booking-id="booking.id"
         :statuses="statuses"
-        :current-status-id="booking.status?.id ?? null"
+        :current-status="booking.status"
         :notes="booking.notes"
-        :online-deposit="booking.online_deposit"
-        :preset-slug="presetSlug"
+        :preset-status="presetStatus"
     />
 </template>

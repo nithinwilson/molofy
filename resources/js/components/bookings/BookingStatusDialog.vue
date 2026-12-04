@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { computed, watch } from 'vue';
+import { watch } from 'vue';
 import BoatBookingController from '@/actions/App/Modules/Booking/Http/Controllers/BoatBookingController';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -13,37 +13,25 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-
-type StatusOption = { id: number; name: string; slug: string };
 
 const props = defineProps<{
     bookingId: number;
-    statuses: StatusOption[];
-    currentStatusId: number | null;
+    statuses: string[];
+    currentStatus: string;
     notes: string | null;
-    onlineDeposit: string;
-    presetSlug?: string | null;
+    presetStatus?: string | null;
 }>();
 
 const open = defineModel<boolean>('open', { required: true });
 
 const form = useForm<{
-    booking_status_id: number;
+    status: string;
     notes: string;
-    refunded_amount: string;
 }>({
-    booking_status_id: props.currentStatusId ?? 0,
+    status: props.currentStatus,
     notes: props.notes ?? '',
-    refunded_amount: '',
 });
-
-const isRefund = computed<boolean>(
-    () =>
-        props.statuses.find((status) => status.id === form.booking_status_id)
-            ?.slug === 'refunded',
-);
 
 /**
  * Reset the form each time the dialog opens, preselecting the preset status when given.
@@ -53,16 +41,10 @@ watch(open, (isOpen) => {
         return;
     }
 
-    const preset = props.statuses.find(
-        (status) => status.slug === props.presetSlug,
-    );
-
     form.reset();
     form.clearErrors();
-    form.booking_status_id = preset?.id ?? props.currentStatusId ?? 0;
+    form.status = props.presetStatus ?? props.currentStatus;
     form.notes = props.notes ?? '';
-    form.refunded_amount =
-        preset?.slug === 'refunded' ? props.onlineDeposit : '';
 });
 
 /**
@@ -88,44 +70,30 @@ const selectClass =
                 <DialogHeader class="space-y-3">
                     <DialogTitle>Update booking status</DialogTitle>
                     <DialogDescription>
-                        Cancelling or refunding records the date automatically.
-                        Moving back to another status clears those details.
+                        Cancelling or refunding records the cancellation date
+                        automatically. Moving back to another status clears it.
                     </DialogDescription>
                 </DialogHeader>
 
                 <div class="grid gap-4">
                     <div class="grid gap-2">
-                        <Label for="booking_status_id">Status</Label>
+                        <Label for="status">Status</Label>
                         <select
-                            id="booking_status_id"
-                            v-model.number="form.booking_status_id"
+                            id="status"
+                            v-model="form.status"
                             required
                             :class="selectClass"
                         >
                             <option
                                 v-for="status in statuses"
-                                :key="status.id"
-                                :value="status.id"
+                                :key="status"
+                                :value="status"
+                                class="capitalize"
                             >
-                                {{ status.name }}
+                                {{ status }}
                             </option>
                         </select>
-                        <InputError :message="form.errors.booking_status_id" />
-                    </div>
-
-                    <div v-if="isRefund" class="grid gap-2">
-                        <Label for="refunded_amount">
-                            Refunded amount (max {{ onlineDeposit }})
-                        </Label>
-                        <Input
-                            id="refunded_amount"
-                            v-model="form.refunded_amount"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            required
-                        />
-                        <InputError :message="form.errors.refunded_amount" />
+                        <InputError :message="form.errors.status" />
                     </div>
 
                     <div class="grid gap-2">

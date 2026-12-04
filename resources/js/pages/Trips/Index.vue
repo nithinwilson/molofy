@@ -1,28 +1,26 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import StatusBadge from '@/components/StatusBadge.vue';
 import DataTable from '@/components/data-table/DataTable.vue';
 import { index as tripsIndex } from '@/routes/trips';
 
 type TripPrice = {
     passenger_category: string | null;
+    season: string | null;
     price: string;
 };
 
 defineProps<{
     trips: Array<{
         id: number;
-        name: string;
-        description: string | null;
+        title: string;
+        subtitle: string | null;
         boat: string | null;
-        from_date: string;
-        to_date: string;
-        from_time: string;
-        to_time: string;
-        capacity: number;
-        status: string;
-        canceled_date: string | null;
-        notes: string | null;
+        trip_type: string;
+        duration_label: string;
+        languages_onboard: string[];
+        departure_location: string | null;
+        meeting_point: string;
+        departures_count: number;
         operators: string[];
         prices: TripPrice[];
     }>;
@@ -45,44 +43,43 @@ defineOptions({
 
     <DataTable
         title="Trips"
-        description="Scheduled trips with dates, times, capacity, prices and operators"
+        description="Trips with departure location, departures, season prices and operators"
         :columns="[
             { key: 'id', label: 'ID', class: 'w-16' },
-            { key: 'name', label: 'Name' },
+            { key: 'title', label: 'Title' },
             { key: 'boat', label: 'Boat' },
-            { key: 'from_date', label: 'From Date' },
-            { key: 'to_date', label: 'To Date' },
-            { key: 'from_time', label: 'From Time' },
-            { key: 'to_time', label: 'To Time' },
-            { key: 'capacity', label: 'Capacity' },
+            { key: 'trip_type', label: 'Type' },
+            { key: 'duration_label', label: 'Duration' },
+            { key: 'departure_location', label: 'Departure Location' },
+            { key: 'meeting_point', label: 'Meeting Point' },
+            { key: 'languages_onboard', label: 'Languages' },
+            { key: 'departures_count', label: 'Departures' },
             { key: 'prices', label: 'Prices' },
             { key: 'operators', label: 'Operators' },
-            { key: 'status', label: 'Status' },
-            { key: 'canceled_date', label: 'Canceled' },
-            { key: 'notes', label: 'Notes' },
         ]"
         :rows="trips"
     >
+        <template #cell-languages_onboard="{ value }">
+            {{ Array.isArray(value) ? value.join(', ') : '—' }}
+        </template>
         <template #cell-prices="{ value }">
             <div
                 v-if="Array.isArray(value) && value.length"
                 class="space-y-0.5"
             >
                 <div
-                    v-for="price in value as TripPrice[]"
-                    :key="String(price.passenger_category)"
+                    v-for="(price, index) in value as TripPrice[]"
+                    :key="index"
                     class="whitespace-nowrap"
                 >
-                    {{ price.passenger_category }}: {{ price.price }}
+                    {{ price.season }} · {{ price.passenger_category }}:
+                    {{ price.price }}
                 </div>
             </div>
             <span v-else>—</span>
         </template>
         <template #cell-operators="{ value }">
             {{ Array.isArray(value) && value.length ? value.join(', ') : '—' }}
-        </template>
-        <template #cell-status="{ value }">
-            <StatusBadge :status="String(value)" />
         </template>
     </DataTable>
 </template>

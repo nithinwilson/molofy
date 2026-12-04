@@ -3,127 +3,184 @@
 namespace App\Modules\Booking\Services;
 
 use App\Modules\Booking\Models\BoatBooking;
-use App\Modules\Catalog\Models\BookingStatus;
-use App\Modules\Trip\Models\Trip;
+use App\Modules\Trip\Models\Departure;
+use App\Modules\Trip\Models\Season;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class BoatBookingService
 {
     /**
-     * Create a booking with its passenger categories.
+     * Create a booking with its passenger categories and contact details.
      *
      * @param  array<string, mixed>  $data
      */
     public function store(array $data): BoatBooking
     {
         return DB::transaction(function () use ($data): BoatBooking {
+            $prepared = $this->prepare($data);
             $booking = BoatBooking::query()->create([
                 'booking_number' => $this->generateBookingNumber(),
-                'booking_status_id' => BookingStatus::query()->where('slug', 'pending')->value('id'),
-                ...$this->bookingAttributes($data),
+                ...$prepared['booking'],
             ]);
 
-            $booking->passengerCategories()->createMany($data['passengers']);
+            $this->syncRelations($booking, $prepared);
 
-            return $booking->load(['boat', 'trip', 'status', 'passengerCategories']);
+            return $booking->load(['boat', 'departure', 'passengerCategories', 'contact']);
         });
     }
 
     /**
-     * Update a booking and replace its passenger categories.
+     * Update a booking, its passenger categories and contact details.
      *
      * @param  array<string, mixed>  $data
      */
     public function update(BoatBooking $booking, array $data): BoatBooking
     {
         return DB::transaction(function () use ($booking, $data): BoatBooking {
-            $booking->update($this->bookingAttributes($data));
+            $prepared = $this->prepare($data);
+            $booking->update($prepared['booking']);
 
-            $booking->passengerCategories()->delete();
-            $booking->passengerCategories()->createMany($data['passengers']);
+            $this->syncRelations($booking, $prepared);
 
-            return $booking->fresh(['boat', 'trip', 'status', 'passengerCategories']);
+            return $booking->fresh(['boat', 'departure', 'passengerCategories', 'contact']);
         });
     }
 
     /**
-     * Change the booking status and keep cancellation and refund details consistent with it.
+     * Change the booking status and keep the cancellation date consistent with it.
      *
-     * Cancelled sets the cancellation date, refunded also records the refund, and any other status clears both.
+     * Cancelled and refunded set the cancellation date, any other status clears it.
      *
-     * @param  array{booking_status_id: int, notes?: string|null, refunded_amount?: float|int|string|null}  $data
+     * @param  array{status: string, notes?: string|null}  $data
      */
     public function updateStatus(BoatBooking $booking, array $data): BoatBooking
     {
-        $slug = BookingStatus::query()->whereKey($data['booking_status_id'])->value('slug');
-        $isRefunded = $slug === 'refunded';
-        $isCancelled = $slug === 'cancelled' || $isRefunded;
+        $isCancelled = in_array($data['status'], ['cancelled', 'refunded'], true);
 
         $booking->update([
-            'booking_status_id' => $data['booking_status_id'],
+            'status' => $data['status'],
             'notes' => array_key_exists('notes', $data) ? $data['notes'] : $booking->notes,
             'canceled_date' => $isCancelled ? ($booking->canceled_date ?? now()->toDateString()) : null,
-            'refunded_date' => $isRefunded ? now()->toDateString() : null,
-            'refunded_amount' => $isRefunded ? $data['refunded_amount'] : null,
         ]);
 
-        return $booking->fresh('status');
+        return $booking->fresh();
     }
 
     /**
-     * Delete a booking and its cascaded passenger categories.
+     * Delete a booking together with its passenger categories and contact details.
      */
     public function destroy(BoatBooking $booking): void
     {
-        $booking->delete();
+        DB::transaction(function () use ($booking): void {
+            $booking->passengerCategories()->delete();
+            $booking->contact()->delete();
+            $booking->delete();
+        });
     }
 
     /**
-     * Build booking columns (trip schedule, amounts and contact details) from validated data.
+     * Resolve per-passenger prices of a departure for its season, keyed by passenger category id.
+     *
+     * @param  Collection<int, Season>  $seasons  Active seasons ordered by priority.
+     * @return SupportCollection<int, string>
+     */
+    public function passengerPrices(Departure $departure, Collection $seasons): SupportCollection
+    {
+        $season = Season::resolve($seasons, $departure->departure_date->toDateString());
+
+        return $departure->trip->passengerPrices
+            ->where('season_id', $season?->id)
+            ->pluck('price', 'passenger_category_id');
+    }
+
+    /**
+     * Build booking columns, priced passenger rows and contact details from validated data.
+     *
+     * Passenger amounts come from the departure's season prices, never from the request.
      *
      * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
+     * @return array{booking: array<string, mixed>, passengers: array<int, array<string, mixed>>, contact: array<string, mixed>}
      */
-    private function bookingAttributes(array $data): array
+    private function prepare(array $data): array
     {
-        $trip = Trip::query()->findOrFail($data['trip_id']);
-        $totalAmount = $this->totalAmount($data['passengers']);
+        $departure = Departure::query()
+            ->with(['trip:id,boat_id', 'trip.passengerPrices:id,trip_id,passenger_category_id,season_id,price'])
+            ->findOrFail($data['departure_id']);
+        $seasons = Season::query()->activeByPriority()->get();
+        $prices = $this->passengerPrices($departure, $seasons);
+
+        $passengers = collect($data['passengers'])->map(function (array $passenger) use ($prices): array {
+            $price = $prices->get($passenger['passenger_category_id']);
+
+            if ($price === null && $passenger['booked_count'] > 0) {
+                throw ValidationException::withMessages([
+                    'passengers' => 'No price is configured for the selected passenger category.',
+                ]);
+            }
+
+            return [
+                'passenger_category_id' => $passenger['passenger_category_id'],
+                'booked_count' => $passenger['booked_count'],
+                'booking_amount' => round($passenger['booked_count'] * (float) $price, 3),
+            ];
+        });
+
+        $totalAmount = round($passengers->sum('booking_amount'), 3);
         $onlineDeposit = (float) $data['online_deposit'];
 
+        if ($onlineDeposit > $totalAmount) {
+            throw ValidationException::withMessages([
+                'online_deposit' => 'The online deposit cannot exceed the total amount.',
+            ]);
+        }
+
         return [
-            'boat_id' => $trip->boat_id,
-            'trip_id' => $trip->id,
-            'start_date' => $trip->from_date,
-            'end_date' => $trip->to_date,
-            'start_time' => $trip->from_time,
-            'end_time' => $trip->to_time,
-            'total_amount' => $totalAmount,
-            'online_deposit' => $onlineDeposit,
-            'balance_to_pay' => max($totalAmount - $onlineDeposit, 0),
-            'first_name' => $data['first_name'],
-            'last_name' => $data['last_name'],
-            'email' => $data['email'],
-            'telephone' => $data['telephone'],
-            'referral_source' => $data['referral_source'] ?? null,
-            'street_house_number' => $data['street_house_number'],
-            'postal_code_city' => $data['postal_code_city'],
-            'country' => $data['country'],
-            'special_requests' => $data['special_requests'] ?? null,
-            'newsletter_consent' => (bool) ($data['newsletter_consent'] ?? false),
+            'booking' => [
+                'boat_id' => $departure->trip->boat_id,
+                'departure_id' => $departure->id,
+                'season_id' => Season::resolve($seasons, $departure->departure_date->toDateString())?->id,
+                'total_amount' => $totalAmount,
+                'online_deposit' => $onlineDeposit,
+                'balance_to_pay' => $totalAmount - $onlineDeposit,
+            ],
+            'passengers' => $passengers->all(),
+            'contact' => [
+                ...Arr::only($data, [
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'telephone',
+                    'referral_source',
+                    'street_house_number',
+                    'postal_code_city',
+                    'country',
+                    'special_requests',
+                ]),
+                'newsletter_consent' => (bool) ($data['newsletter_consent'] ?? false),
+            ],
         ];
     }
 
     /**
-     * Calculate the total booking amount from passenger counts and per-passenger prices.
+     * Save passenger rows per category, keeping existing cancellation data, and the contact details.
      *
-     * @param  list<array{booked_count: int|string, amount: float|int|string}>  $passengers
+     * @param  array{passengers: array<int, array<string, mixed>>, contact: array<string, mixed>}  $prepared
      */
-    private function totalAmount(array $passengers): float
+    private function syncRelations(BoatBooking $booking, array $prepared): void
     {
-        return round(collect($passengers)->sum(
-            fn (array $passenger): float => (int) $passenger['booked_count'] * (float) $passenger['amount']
-        ), 3);
+        foreach ($prepared['passengers'] as $passenger) {
+            $booking->passengerCategories()->updateOrCreate(
+                ['passenger_category_id' => $passenger['passenger_category_id']],
+                Arr::only($passenger, ['booked_count', 'booking_amount']),
+            );
+        }
+
+        $booking->contact()->updateOrCreate([], $prepared['contact']);
     }
 
     /**
