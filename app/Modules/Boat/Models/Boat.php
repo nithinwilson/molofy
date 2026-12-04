@@ -2,11 +2,11 @@
 
 namespace App\Modules\Boat\Models;
 
-use App\Modules\Catalog\Models\BoatType;
-use App\Modules\Catalog\Models\Equipment;
 use App\Modules\Core\Concerns\LogsModelActivity;
 use App\Modules\Experience\Models\Experience;
 use App\Modules\Provider\Models\Provider;
+use App\Modules\Setting\Models\BoatType;
+use App\Modules\Setting\Models\Equipment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;

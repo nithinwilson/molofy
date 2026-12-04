@@ -25,6 +25,13 @@ return new class extends Migration
             $table->date('canceled_date')->nullable();
             $table->text('notes')->nullable();
 
+            $table->string('closed_reason')->nullable();
+            $table->foreignId('closed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('closed_at')->nullable();
+
+            $table->foreignId('reopened_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('reopened_at')->nullable();
+
             $table->timestamps();
         });
     }

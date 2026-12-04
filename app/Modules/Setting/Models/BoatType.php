@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Modules\Catalog\Models;
+namespace App\Modules\Setting\Models;
 
 use App\Modules\Core\Concerns\LogsModelActivity;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
-class Equipment extends Model
+class BoatType extends Model
 {
     use HasTranslations;
     use LogsModelActivity;

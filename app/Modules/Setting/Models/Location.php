@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Catalog\Models;
+namespace App\Modules\Setting\Models;
 
 use App\Modules\Core\Concerns\LogsModelActivity;
 use Illuminate\Database\Eloquent\Model;

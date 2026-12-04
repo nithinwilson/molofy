@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Catalog\Database\Seeders;
+namespace App\Modules\Setting\Database\Seeders;
 
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;

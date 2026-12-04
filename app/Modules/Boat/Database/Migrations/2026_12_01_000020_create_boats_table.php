@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('boats', function (Blueprint $table) {
             $table->id();
             $table->foreignId('provider_id')->constrained('providers');
+            $table->foreignId('skipper_id')->constrained('users');
             $table->foreignId('boat_type_id')->constrained('boat_types');
 
             $table->jsonb('name');

@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Modules\Catalog\Database\Seeders;
+namespace App\Modules\Setting\Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
-class CatalogModuleSeeder extends Seeder
+class SettingModuleSeeder extends Seeder
 {
     use WithoutModelEvents;
 
     /**
-     * Seed the Catalog module.
+     * Seed the Setting module.
      */
     public function run(): void
     {
@@ -19,6 +19,7 @@ class CatalogModuleSeeder extends Seeder
             BoatTypeSeeder::class,
             EquipmentSeeder::class,
             PassengerCategorySeeder::class,
+            SettingSeeder::class,
         ]);
     }
 }

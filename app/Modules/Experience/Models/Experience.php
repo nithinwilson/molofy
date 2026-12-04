@@ -4,8 +4,8 @@ namespace App\Modules\Experience\Models;
 
 use App\Modules\Auth\Models\User;
 use App\Modules\Boat\Models\Boat;
-use App\Modules\Catalog\Models\Location;
 use App\Modules\Core\Concerns\LogsModelActivity;
+use App\Modules\Setting\Models\Location;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
