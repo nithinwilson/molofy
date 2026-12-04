@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * User model moved to the Auth module.
@@ -19,6 +20,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
+    use HasRoles;
     use Notifiable;
     use TwoFactorAuthenticatable;
 
@@ -27,9 +29,12 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name',
+        'contact_person',
         'email',
+        'phone',
         'password',
         'locale',
+        'status',
     ];
 
     /**
@@ -38,6 +43,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'scan_pin_hash',
+        'scan_token_hash',
     ];
 
     /**
@@ -50,6 +57,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'scan_pin_hash' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
