@@ -21,6 +21,8 @@ class PassengerCategoryController extends Controller
                 ->map(fn (PassengerCategory $category): array => [
                     'id' => $category->id,
                     'name' => $category->name,
+                    'from_age' => $category->from_age,
+                    'to_age' => $category->to_age,
                 ]),
         ]);
     }

@@ -21,6 +21,7 @@ class ProviderController extends Controller
                 ->map(fn (Provider $provider): array => [
                     'id' => $provider->id,
                     'name' => $provider->name,
+                    'active' => (bool) $provider->active,
                 ]),
         ]);
     }
