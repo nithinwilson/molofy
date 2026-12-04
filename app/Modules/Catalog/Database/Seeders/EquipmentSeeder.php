@@ -2,9 +2,9 @@
 
 namespace App\Modules\Catalog\Database\Seeders;
 
-use App\Modules\Catalog\Models\Equipment;
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class EquipmentSeeder extends Seeder
 {
@@ -20,10 +20,13 @@ class EquipmentSeeder extends Seeder
         ];
 
         foreach ($equipments as $equipment) {
-            Equipment::updateOrCreate(
-                ['name->en' => $equipment['en']],
-                ['name' => $this->tr($equipment)]
-            );
+            if (DB::table('equipment')->where('name->en', $equipment['en'])->exists()) {
+                continue;
+            }
+
+            DB::table('equipment')->insert([
+                'name' => json_encode($this->tr($equipment)),
+            ]);
         }
     }
 }

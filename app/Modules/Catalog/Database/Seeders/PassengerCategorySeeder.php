@@ -2,9 +2,9 @@
 
 namespace App\Modules\Catalog\Database\Seeders;
 
-use App\Modules\Catalog\Models\PassengerCategory;
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PassengerCategorySeeder extends Seeder
 {
@@ -18,14 +18,15 @@ class PassengerCategorySeeder extends Seeder
         ];
 
         foreach ($passengerCategories as $passengerCategory) {
-            PassengerCategory::updateOrCreate(
-                ['name->en' => $passengerCategory['names']['en']],
-                [
-                    'name' => $this->tr($passengerCategory['names']),
-                    'from_age' => $passengerCategory['from_age'],
-                    'to_age' => $passengerCategory['to_age'],
-                ]
-            );
+            if (DB::table('passenger_categories')->where('name->en', $passengerCategory['names']['en'])->exists()) {
+                continue;
+            }
+
+            DB::table('passenger_categories')->insert([
+                'name' => json_encode($this->tr($passengerCategory['names'])),
+                'from_age' => $passengerCategory['from_age'],
+                'to_age' => $passengerCategory['to_age'],
+            ]);
         }
     }
 }

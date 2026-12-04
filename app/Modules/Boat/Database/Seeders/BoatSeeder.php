@@ -2,14 +2,9 @@
 
 namespace App\Modules\Boat\Database\Seeders;
 
-use App\Modules\Boat\Models\Boat;
-use App\Modules\Catalog\Models\BoatType;
-use App\Modules\Catalog\Models\Equipment;
-use App\Modules\Catalog\Models\Experience;
-use App\Modules\Provider\Models\Provider;
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class BoatSeeder extends Seeder
 {
@@ -35,10 +30,12 @@ class BoatSeeder extends Seeder
                 ],
                 'type' => 'Passenger Ship',
                 'pets_allowed' => false,
-                'experiences' => ['Sightseeing', 'Aperitivo on Board'],
                 'languages_onboard' => ['de', 'en', 'it'],
                 'equipment' => ['Bluetooth Audio', 'Life Jackets', 'Toilet'],
                 'capacity' => 30,
+                'base_price' => 45,
+                'home_port' => 'Venice',
+                'deposit' => 10,
             ],
             [
                 'provider' => 'Garda Boat Charter',
@@ -54,10 +51,12 @@ class BoatSeeder extends Seeder
                 ],
                 'type' => 'Motor Yacht',
                 'pets_allowed' => true,
-                'experiences' => ['Swimming & Snorkeling', 'Sunset Trip'],
                 'languages_onboard' => ['de', 'en'],
                 'equipment' => ['Snorkels', 'Bluetooth Audio', 'Life Jackets'],
                 'capacity' => 20,
+                'base_price' => 90,
+                'home_port' => 'Bardolino',
+                'deposit' => 20,
             ],
             [
                 'provider' => 'Costiera Sailing',
@@ -73,31 +72,41 @@ class BoatSeeder extends Seeder
                 ],
                 'type' => 'Sailboat',
                 'pets_allowed' => false,
-                'experiences' => ['Sunset Trip', 'Swimming & Snorkeling'],
                 'languages_onboard' => ['en', 'it'],
                 'equipment' => ['Snorkels', 'Life Jackets'],
                 'capacity' => 10,
+                'base_price' => 120,
+                'home_port' => 'Amalfi',
+                'deposit' => 20,
             ],
         ];
 
         foreach ($boats as $boatData) {
-            $boat = Boat::create([
-                'provider_id' => Provider::where('name->en', $boatData['provider'])->value('id'),
-                'boat_type_id' => $this->idByEnglishName(BoatType::class, $boatData['type']),
-                'name' => $this->tr($boatData['name']),
-                'description' => $this->tr($boatData['description']),
+            if (DB::table('boats')->where('name->en', $boatData['name']['en'])->exists()) {
+                continue;
+            }
+
+            $boatId = DB::table('boats')->insertGetId([
+                'provider_id' => DB::table('providers')->where('name->en', $boatData['provider'])->value('id'),
+                'boat_type_id' => DB::table('boat_types')->where('name->en', $boatData['type'])->value('id'),
+                'name' => json_encode($this->tr($boatData['name'])),
+                'description' => json_encode($this->tr($boatData['description'])),
                 'capacity' => $boatData['capacity'],
-                'languages_onboard' => $this->filterConfiguredLocales($boatData['languages_onboard']),
+                'languages_onboard' => json_encode($this->filterConfiguredLocales($boatData['languages_onboard'])),
                 'pets_allowed' => $boatData['pets_allowed'],
+                'home_port' => $boatData['home_port'],
+                'base_price' => $boatData['base_price'],
+                'deposit' => $boatData['deposit'],
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
 
-            $boat->experiences()->sync(
-                $this->idsByEnglishNames(Experience::class, $boatData['experiences'])
-            );
-
-            $boat->equipment()->sync(
-                $this->idsByEnglishNames(Equipment::class, $boatData['equipment'])
-            );
+            foreach ($boatData['equipment'] as $equipmentName) {
+                DB::table('boat_equipment')->insert([
+                    'boat_id' => $boatId,
+                    'equipment_id' => DB::table('equipment')->where('name->en', $equipmentName)->value('id'),
+                ]);
+            }
         }
     }
 
@@ -115,29 +124,5 @@ class BoatSeeder extends Seeder
             $locales,
             fn (string $locale): bool => in_array($locale, $supported, true)
         ));
-    }
-
-    /**
-     * Resolve a catalog row id by its English name.
-     *
-     * @param  class-string  $model
-     */
-    private function idByEnglishName(string $model, string $name): ?int
-    {
-        return $model::where('name->en', $name)->value('id');
-    }
-
-    /**
-     * Resolve catalog row ids by English names.
-     *
-     * @param  class-string  $model
-     * @param  list<string>  $names
-     * @return Collection<int, int>
-     */
-    private function idsByEnglishNames(string $model, array $names): Collection
-    {
-        return collect($names)
-            ->map(fn (string $name): ?int => $this->idByEnglishName($model, $name))
-            ->filter();
     }
 }

@@ -16,7 +16,6 @@ return new class extends Migration
             $table->json('name');
             $table->date('start_date');
             $table->date('end_date');
-            $table->decimal('price_modifier_percent', 6, 3)->comment('Seasonal price modifier percentage + or -');
             $table->unsignedSmallInteger('priority')->default(0)->comment('Highest priority wins when seasons overlap');
             $table->boolean('active')->default(true)->comment('If the season is active');
 

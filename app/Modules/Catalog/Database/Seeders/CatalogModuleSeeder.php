@@ -16,7 +16,6 @@ class CatalogModuleSeeder extends Seeder
     {
         $this->call([
             LocationSeeder::class,
-            ExperienceSeeder::class,
             BoatTypeSeeder::class,
             EquipmentSeeder::class,
             PassengerCategorySeeder::class,

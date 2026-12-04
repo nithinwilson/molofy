@@ -15,30 +15,35 @@ return new class extends Migration
 
             $table->json('name');
             $table->json('description')->nullable();
-            $table->integer('capacity')->default(0)->comment('Maximum number of passengers allowed on the boat');
             $table->json('languages_onboard');
             $table->boolean('pets_allowed')->default(false);
 
+            $table->string('home_port')->nullable();
+
+            $table->decimal('base_price', 10, 2)->default(0);
+            $table->string('currency')->default('EUR')->comment('Currency of the base price');
+
+            $table->integer('length')->nullable()->comment('Length of the boat in meters');
+            $table->integer('width')->nullable()->comment('Width of the boat in meters');
+            $table->integer('cabin')->nullable()->comment('Number of cabins on the boat');
+            $table->integer('capacity')->default(0)->comment('Maximum number of passengers allowed on the boat');
+
+            $table->boolean('skipper_included')->default(false);
+
             $table->boolean('status')->default(true)->comment('If the boat is active');
+            $table->decimal('deposit', 10, 2)->default(0)->comment('Deposit or commission percentage for the boat');
             $table->timestamps();
         });
 
         Schema::create('boat_equipment', function (Blueprint $table) {
-            $table->foreignId('boat_id')->constrained('boats')->cascadeOnDelete();
-            $table->foreignId('equipment_id')->constrained('equipment')->cascadeOnDelete();
+            $table->foreignId('boat_id')->constrained('boats');
+            $table->foreignId('equipment_id')->constrained('equipment');
             $table->primary(['boat_id', 'equipment_id']);
-        });
-
-        Schema::create('boat_experience', function (Blueprint $table) {
-            $table->foreignId('boat_id')->constrained('boats')->cascadeOnDelete();
-            $table->foreignId('experience_id')->constrained('experiences')->cascadeOnDelete();
-            $table->primary(['boat_id', 'experience_id']);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('boat_experience');
         Schema::dropIfExists('boat_equipment');
         Schema::dropIfExists('boats');
     }

@@ -13,20 +13,24 @@ return new class extends Migration
     {
         Schema::create('trips', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('boat_id')->constrained('boats')->cascadeOnDelete();
+            $table->foreignId('boat_id')->constrained('boats');
 
-            $table->json('name');
+            $table->json('title');
+            $table->json('subtitle')->nullable();
             $table->json('description')->nullable();
-            $table->date('from_date');
-            $table->date('to_date');
-            $table->time('from_time');
-            $table->time('to_time');
+            $table->json('itenary')->nullable();
 
-            $table->integer('capacity')->comment('Maximum number of passengers allowed on the trip');
-            $table->string('status')->default('scheduled')->comment('scheduled, completed, cancelled');
+            $table->string('trip_type');
+            $table->string('duration_label');
+            $table->json('languages_onboard');
 
-            $table->date('canceled_date')->nullable();
-            $table->text('notes')->nullable();
+            $table->foreignId('departure_location_id')->constrained('locations');
+            $table->string('meeting_point');
+            $table->json('meeting_point_details')->nullable();
+
+            $table->json('included_services')->nullable();
+            $table->json('not_included_services')->nullable();
+            $table->json('requirements')->nullable();
 
             $table->timestamps();
         });

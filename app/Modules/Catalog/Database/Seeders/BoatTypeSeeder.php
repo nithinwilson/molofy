@@ -2,9 +2,9 @@
 
 namespace App\Modules\Catalog\Database\Seeders;
 
-use App\Modules\Catalog\Models\BoatType;
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class BoatTypeSeeder extends Seeder
 {
@@ -13,16 +13,21 @@ class BoatTypeSeeder extends Seeder
     public function run(): void
     {
         $boatTypes = [
-            ['de' => 'Passagierschiff', 'en' => 'Passenger Ship', 'it' => 'Nave passeggeri'],
-            ['de' => 'Motoryacht', 'en' => 'Motor Yacht', 'it' => 'Yacht a motore'],
-            ['de' => 'Segelboot', 'en' => 'Sailboat', 'it' => 'Barca a vela'],
+            ['names' => ['de' => 'Passagierschiff', 'en' => 'Passenger Ship', 'it' => 'Nave passeggeri'], 'cancellation_time' => 48],
+            ['names' => ['de' => 'Motoryacht', 'en' => 'Motor Yacht', 'it' => 'Yacht a motore'], 'cancellation_time' => 24],
+            ['names' => ['de' => 'Segelboot', 'en' => 'Sailboat', 'it' => 'Barca a vela'], 'cancellation_time' => 24],
         ];
 
         foreach ($boatTypes as $boatType) {
-            BoatType::updateOrCreate(
-                ['name->en' => $boatType['en']],
-                ['name' => $this->tr($boatType)]
-            );
+            if (DB::table('boat_types')->where('name->en', $boatType['names']['en'])->exists()) {
+                continue;
+            }
+
+            DB::table('boat_types')->insert([
+                'name' => json_encode($this->tr($boatType['names'])),
+                'cancellation_time' => $boatType['cancellation_time'],
+                'active' => true,
+            ]);
         }
     }
 }
