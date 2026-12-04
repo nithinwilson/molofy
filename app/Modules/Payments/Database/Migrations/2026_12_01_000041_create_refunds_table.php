@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('payment_id')->constrained('payments');
             $table->decimal('amount', 12, 2)->comment('Amount refunded');
+            $table->char('currency', 3)->default('EUR')->comment('Currency of the amount');
             $table->string('reason')->comment('Reason for refund');
             $table->enum('status', ['pending', 'completed', 'failed'])->default('pending');
             $table->string('stripe_refund_id')->nullable()->comment('Stripe refund ID');

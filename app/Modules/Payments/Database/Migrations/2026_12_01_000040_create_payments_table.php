@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('boat_booking_id')->constrained('boat_bookings');
             $table->decimal('amount', 12, 2)->comment('Amount paid');
+            $table->char('currency', 3)->default('EUR')->comment('Currency of the amount');
             $table->enum('status', ['pending', 'completed', 'failed'])->default('pending');
             $table->string('stripe_payment_id')->nullable()->comment('Stripe payment ID');
             $table->timestamps();
