@@ -1,133 +1,159 @@
 <script setup lang="ts">
-import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
-import { computed, ref, watchEffect } from 'vue';
-import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Form, Head, Link } from '@inertiajs/vue3';
 import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from '@/components/ui/input-otp';
+    BButton,
+    BCard,
+    BCol,
+    BContainer,
+    BFormInput,
+    BRow,
+} from 'bootstrap-vue-next';
+import { computed, ref } from 'vue';
+import AuthLogo from '@/theme/components/AuthLogo.vue';
+import InputError from '@/theme/components/InputError.vue';
+import { currentYear, META_DATA } from '@/theme/config/constants';
 import { store } from '@/routes/two-factor/login';
-import type { TwoFactorConfigContent } from '@/types';
+import { login } from '@/routes';
 
-const showRecoveryInput = ref<boolean>(false);
-const code = ref<string>('');
+const showRecoveryInput = ref(false);
+const code = ref('');
 
-const authConfigContent = computed<TwoFactorConfigContent>(() => {
-    if (showRecoveryInput.value) {
-        return {
-            title: 'Recovery code',
-            description:
-                'Please confirm access to your account by entering one of your emergency recovery codes.',
-            buttonText: 'login using an authentication code',
-        };
-    }
+const heading = computed(() =>
+    showRecoveryInput.value
+        ? 'Recovery code'
+        : 'Two-factor verification',
+);
 
-    return {
-        title: 'Authentication code',
-        description:
-            'Enter the authentication code provided by your authenticator application.',
-        buttonText: 'login using a recovery code',
-    };
-});
-
-watchEffect(() => {
-    setLayoutProps({
-        title: authConfigContent.value.title,
-        description: authConfigContent.value.description,
-    });
-});
-
-const toggleRecoveryMode = (clearErrors: () => void): void => {
-    showRecoveryInput.value = !showRecoveryInput.value;
-    clearErrors();
-    code.value = '';
-};
+const description = computed(() =>
+    showRecoveryInput.value
+        ? 'Enter one of your emergency recovery codes.'
+        : 'Enter the 6-digit code from your authenticator app.',
+);
 </script>
 
 <template>
     <Head title="Two-factor authentication" />
 
-    <div class="space-y-6">
-        <template v-if="!showRecoveryInput">
-            <Form
-                v-bind="store.form()"
-                class="space-y-4"
-                reset-on-error
-                @error="code = ''"
-                #default="{ errors, processing, clearErrors }"
-            >
-                <input type="hidden" name="code" :value="code" />
-                <div
-                    class="flex flex-col items-center justify-center space-y-3 text-center"
-                >
-                    <div class="flex w-full items-center justify-center">
-                        <InputOTP
-                            id="otp"
-                            v-model="code"
-                            :maxlength="6"
-                            :disabled="processing"
-                            autofocus
-                        >
-                            <InputOTPGroup>
-                                <InputOTPSlot
-                                    v-for="index in 6"
-                                    :key="index"
-                                    :index="index - 1"
-                                />
-                            </InputOTPGroup>
-                        </InputOTP>
+    <div class="auth-box overflow-hidden d-flex align-items-center">
+        <BContainer>
+            <BRow class="justify-content-center">
+                <BCol cols="12" sm="8" md="6" xxl="4">
+                    <div class="auth-brand text-center mb-4">
+                        <AuthLogo />
+                        <h4 class="fw-bold mt-3">{{ heading }}</h4>
+                        <p class="text-muted w-lg-75 mx-auto">
+                            {{ description }}
+                        </p>
                     </div>
-                    <InputError :message="errors.code" />
-                </div>
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
-                >
-                <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
-                    <button
-                        type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                        @click="() => toggleRecoveryMode(clearErrors)"
-                    >
-                        {{ authConfigContent.buttonText }}
-                    </button>
-                </div>
-            </Form>
-        </template>
 
-        <template v-else>
-            <Form
-                v-bind="store.form()"
-                class="space-y-4"
-                reset-on-error
-                #default="{ errors, processing, clearErrors }"
-            >
-                <Input
-                    name="recovery_code"
-                    type="text"
-                    placeholder="Enter recovery code"
-                    v-focus
-                    required
-                />
-                <InputError :message="errors.recovery_code" />
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
-                >
+                    <BCard no-body class="p-4 rounded-4">
+                        <Form
+                            v-if="!showRecoveryInput"
+                            v-bind="store.form()"
+                            reset-on-error
+                            @error="code = ''"
+                            #default="{ errors, processing, clearErrors }"
+                        >
+                            <input type="hidden" name="code" :value="code" />
+                            <label class="form-label">
+                                Authentication code
+                                <span class="text-danger">*</span>
+                            </label>
+                            <BFormInput
+                                v-model="code"
+                                maxlength="6"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                                class="text-center mb-2"
+                                v-focus
+                            />
+                            <InputError :message="errors.code" />
 
-                <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
-                    <button
-                        type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                        @click="() => toggleRecoveryMode(clearErrors)"
-                    >
-                        {{ authConfigContent.buttonText }}
-                    </button>
-                </div>
-            </Form>
-        </template>
+                            <div class="d-grid mt-3">
+                                <BButton
+                                    type="submit"
+                                    variant="primary"
+                                    class="fw-semibold py-2"
+                                    :disabled="processing"
+                                >
+                                    Continue
+                                </BButton>
+                            </div>
+
+                            <p class="text-center text-muted mt-3 mb-0 fs-sm">
+                                <button
+                                    type="button"
+                                    class="btn btn-link p-0"
+                                    @click="
+                                        () => {
+                                            showRecoveryInput = true;
+                                            clearErrors();
+                                            code = '';
+                                        }
+                                    "
+                                >
+                                    Use a recovery code instead
+                                </button>
+                            </p>
+                        </Form>
+
+                        <Form
+                            v-else
+                            v-bind="store.form()"
+                            reset-on-error
+                            #default="{ errors, processing, clearErrors }"
+                        >
+                            <label class="form-label">Recovery code</label>
+                            <BFormInput
+                                name="recovery_code"
+                                required
+                                v-focus
+                                class="mb-2"
+                            />
+                            <InputError :message="errors.recovery_code" />
+
+                            <div class="d-grid mt-3">
+                                <BButton
+                                    type="submit"
+                                    variant="primary"
+                                    class="fw-semibold py-2"
+                                    :disabled="processing"
+                                >
+                                    Continue
+                                </BButton>
+                            </div>
+
+                            <p class="text-center text-muted mt-3 mb-0 fs-sm">
+                                <button
+                                    type="button"
+                                    class="btn btn-link p-0"
+                                    @click="
+                                        () => {
+                                            showRecoveryInput = false;
+                                            clearErrors();
+                                        }
+                                    "
+                                >
+                                    Use authentication code
+                                </button>
+                            </p>
+                        </Form>
+
+                        <p class="text-muted text-center mt-4 mb-0">
+                            <Link
+                                :href="login()"
+                                class="text-decoration-underline link-offset-3 fw-semibold"
+                            >
+                                Back to sign in
+                            </Link>
+                        </p>
+                    </BCard>
+
+                    <p class="text-center text-muted mt-4 mb-0">
+                        © {{ currentYear }} {{ META_DATA.name }}
+                    </p>
+                </BCol>
+            </BRow>
+        </BContainer>
     </div>
 </template>

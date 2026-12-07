@@ -1,0 +1,91 @@
+//
+// _root.scss
+//
+
+// Google fonts
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&family=Momo+Trust+Sans:wght@200..800&display=swap');
+
+:root {
+    // Font Family Secondary
+    --#{$prefix}font-family-secondary: "Hanken Grotesk", sans-serif;
+
+
+    // Logo
+    --#{$prefix}logo-lg-height: 20px;
+    --#{$prefix}logo-sm-height: 20px;
+
+    // Sidebar
+    --#{$prefix}sidenav-width: 240px;
+    --#{$prefix}sidenav-width-md: 150px;
+    --#{$prefix}sidenav-width-sm: 75px;
+
+    // Topbar
+    --#{$prefix}topbar-height: 65px;
+
+    // Menu items
+    --#{$prefix}sidenav-item-icon-size: 1.125rem;
+    --#{$prefix}sidenav-item-gap: 10px;
+    --#{$prefix}sidenav-item-padding-x: 12px;
+    --#{$prefix}sidenav-item-padding-y: 8px;
+    --#{$prefix}sidenav-item-font-size: 0.9125rem;
+    --#{$prefix}sidenav-item-font-weight: 400;
+
+    // Sub Menu Items
+    --#{$prefix}sidenav-sub-item-font-size: 0.8125rem;
+    --#{$prefix}sidenav-sub-item-font-weight: 400;
+    --#{$prefix}sidenav-sub-item-gap: 4px;
+    --#{$prefix}sidenav-sub-item-padding-x: 10px;
+    --#{$prefix}sidenav-sub-item-padding-y: 7px;
+
+    --#{$prefix}theme-card-border-width: 1px;
+    --#{$prefix}theme-card-box-shadow: var(--#{$prefix}box-shadow);
+    --#{$prefix}theme-card-border-color: var(--#{$prefix}border-color);
+
+    --#{$prefix}font-weight-medium: 500;
+    --#{$prefix}font-weight-semibold: 500;
+    --#{$prefix}font-weight-bold: 700;
+
+    --#{$prefix}font-size-xxs: 11px;
+    --#{$prefix}font-size-xs: 12px;
+    --#{$prefix}font-size-base: 0.8125rem;
+    --#{$prefix}font-size-sm: 13px;
+    --#{$prefix}font-size-md: 14px;
+    --#{$prefix}font-size-lg: 15px;
+    --#{$prefix}font-size-xl: 16px;
+    --#{$prefix}font-size-xxl: 20px;
+
+     --#{$prefix}link-color: var(--#{$prefix}primary);
+    --#{$prefix}link-hover-color: var(--#{$prefix}primary-text-emphasis);
+
+    // Chart Colors
+    --#{$prefix}chart-primary: #3F72AF; // Main Color
+    --#{$prefix}chart-primary-rgb: #{to-rgb(#3F72AF)};
+    --#{$prefix}chart-secondary: #7286D3; // Secondary Color
+    --#{$prefix}chart-secondary-rgb: #{to-rgb(#7286D3)};
+    --#{$prefix}chart-alpha: #63A361; // Success Color
+    --#{$prefix}chart-alpha-rgb: #{to-rgb(#63A361)};
+    --#{$prefix}chart-beta: #e74c5c; // Danger Color
+    --#{$prefix}chart-beta-rgb: #{to-rgb(#e74c5c)};
+    --#{$prefix}chart-gamma: #FFC26F; // Warning Color
+    --#{$prefix}chart-gamma-rgb: #{to-rgb(#FFC26F)};
+    --#{$prefix}chart-delta: #3FC1C9; // Info Color
+    --#{$prefix}chart-delta-rgb: #{to-rgb(#3FC1C9)};
+    --#{$prefix}chart-zeta: #9B5DE0; // Purple or custom Color
+    --#{$prefix}chart-zeta-rgb: #{to-rgb(#9B5DE0)};
+    --#{$prefix}chart-gray: #edeff3; // Gray Color
+    --#{$prefix}chart-gray-rgb: #{to-rgb(#edeff3)};
+    --#{$prefix}chart-dark: #396699; // Primary Dark Color
+    --#{$prefix}chart-dark-rgb: #{to-rgb(#396699)};
+    --#{$prefix}chart-border-color: #ecf4fc; // Border Color
+    --#{$prefix}chart-title-color: #bbcae1; // Title Color
+}
+
+[data-bs-theme='dark'] {
+    --#{$prefix}chart-border-color: #242c31;
+    --#{$prefix}chart-gray: #40424f;
+    --#{$prefix}chart-gray-rgb: #{to-rgb(#40424f)};
+
+    .text-dark {
+        color: #dce0fb !important;
+    }
+}

@@ -1,20 +1,18 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { login } from '@/routes';
+import { Form, Head, Link } from '@inertiajs/vue3';
+import {
+    BButton,
+    BCard,
+    BCol,
+    BContainer,
+    BFormInput,
+    BRow,
+} from 'bootstrap-vue-next';
+import AuthLogo from '@/theme/components/AuthLogo.vue';
+import InputError from '@/theme/components/InputError.vue';
+import { currentYear, META_DATA } from '@/theme/config/constants';
 import { email } from '@/routes/password';
-
-defineOptions({
-    layout: {
-        title: 'Forgot password',
-        description: 'Enter your email to receive a password reset link',
-    },
-});
+import { login } from '@/routes';
 
 defineProps<{
     status?: string;
@@ -24,43 +22,72 @@ defineProps<{
 <template>
     <Head title="Forgot password" />
 
-    <div
-        v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
-    >
-        {{ status }}
-    </div>
+    <div class="auth-box overflow-hidden d-flex align-items-center">
+        <BContainer>
+            <BRow class="justify-content-center">
+                <BCol cols="12" sm="8" md="6" xxl="4">
+                    <div class="auth-brand text-center mb-4">
+                        <AuthLogo />
+                        <h4 class="fw-bold mt-3">Forgot password?</h4>
+                        <p class="text-muted w-lg-75 mx-auto">
+                            Enter your email and we will send a reset link.
+                        </p>
+                    </div>
 
-    <div class="space-y-6">
-        <Form v-bind="email.form()" v-slot="{ errors, processing }">
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    autocomplete="off"
-                    v-focus
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
+                    <BAlert v-if="status" show variant="success" class="mb-3">
+                        {{ status }}
+                    </BAlert>
 
-            <div class="my-6 flex items-center justify-start">
-                <Button
-                    class="w-full"
-                    :disabled="processing"
-                    data-test="email-password-reset-link-button"
-                >
-                    <Spinner v-if="processing" />
-                    Email password reset link
-                </Button>
-            </div>
-        </Form>
+                    <BCard no-body class="p-4 rounded-4">
+                        <Form
+                            v-bind="email.form()"
+                            #default="{ errors, processing }"
+                        >
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    Email address
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <BFormInput
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    required
+                                    v-focus
+                                    autocomplete="email"
+                                    placeholder="you@example.com"
+                                />
+                                <InputError :message="errors.email" />
+                            </div>
 
-        <div class="space-x-1 text-center text-sm text-muted-foreground">
-            <span>Or, return to</span>
-            <TextLink :href="login()">log in</TextLink>
-        </div>
+                            <div class="d-grid">
+                                <BButton
+                                    type="submit"
+                                    variant="primary"
+                                    class="fw-semibold py-2"
+                                    :disabled="processing"
+                                >
+                                    Send reset link
+                                </BButton>
+                            </div>
+                        </Form>
+
+                        <p class="text-muted text-center mt-4 mb-0">
+                            Return to
+                            <Link
+                                :href="login()"
+                                class="text-decoration-underline link-offset-3 fw-semibold"
+                            >
+                                Sign in
+                            </Link>
+                        </p>
+                    </BCard>
+
+                    <p class="text-center text-muted mt-4 mb-0">
+                        © {{ currentYear }} {{ META_DATA.name }}
+                    </p>
+                </BCol>
+            </BRow>
+        </BContainer>
     </div>
 </template>

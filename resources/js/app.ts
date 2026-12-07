@@ -1,9 +1,11 @@
 import { createInertiaApp } from '@inertiajs/vue3';
-import { initializeTheme } from '@/composables/useAppearance';
-import AppLayout from '@/layouts/AppLayout.vue';
-import AuthLayout from '@/layouts/AuthLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
+import '@/theme/theme.scss';
 import { initializeFlashToast } from '@/lib/flashToast';
+import ThemeAppLayout from '@/theme/layouts/ThemeAppLayout.vue';
+import ThemeAuthLayout from '@/theme/layouts/ThemeAuthLayout.vue';
+import ThemeGuestLayout from '@/theme/layouts/ThemeGuestLayout.vue';
+import ThemeSettingsLayout from '@/theme/layouts/ThemeSettingsLayout.vue';
+import { setupThemeApp } from '@/theme/bootstrap';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -12,16 +14,17 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'Welcome':
-                return null;
+                return ThemeGuestLayout;
             case name.startsWith('auth/'):
-                return AuthLayout;
+                return ThemeAuthLayout;
             case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
+                return [ThemeAppLayout, ThemeSettingsLayout];
             default:
-                return AppLayout;
+                return ThemeAppLayout;
         }
     },
     withApp: (app) => {
+        setupThemeApp(app);
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {
@@ -35,8 +38,4 @@ void createInertiaApp({
     },
 });
 
-// This will set light / dark mode on page load...
-initializeTheme();
-
-// This will listen for flash toast data from the server...
 initializeFlashToast();

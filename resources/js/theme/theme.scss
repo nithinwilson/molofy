@@ -1,0 +1,61 @@
+/**
+ * Dhonu theme — molofy global styles (structure, components, auth pages).
+ */
+
+@import 'simplebar-vue/dist/simplebar.min.css';
+
+@import './scss/bootstrap/scss/functions';
+@import './scss/bootstrap/scss/variables';
+
+@import './scss/variables';
+@import './scss/variables-dark';
+
+@import './scss/bootstrap/scss/bootstrap';
+
+@import './scss/config/root';
+@import './scss/config/theme-default';
+@import './scss/config/theme-minimal';
+@import './scss/config/theme-modern';
+@import './scss/config/theme-flat';
+@import './scss/config/theme-galaxy';
+
+@import './scss/structure/topbar';
+@import './scss/structure/sidenav';
+@import './scss/structure/horizontal';
+@import './scss/structure/layout';
+@import './scss/structure/footer';
+
+@import './scss/components/background';
+@import './scss/components/accordions';
+@import './scss/components/alert';
+@import './scss/components/avatar';
+@import './scss/components/breadcrumb';
+@import './scss/components/buttons';
+@import './scss/components/badge';
+@import './scss/components/card';
+@import './scss/components/dropdown';
+@import './scss/components/forms';
+@import './scss/components/modal';
+@import './scss/components/nav';
+@import './scss/components/pagination';
+@import './scss/components/popover';
+@import './scss/components/print';
+@import './scss/components/progress';
+@import './scss/components/reboot';
+@import './scss/components/tables';
+@import './scss/components/tooltip';
+@import './scss/components/preloader';
+@import './scss/components/list-group';
+@import './scss/components/widgets';
+
+@import './scss/plugins/simplebar';
+@import './scss/plugins/pass-bar';
+
+@import './scss/pages/authentication';
+@import './scss/pages/error';
+
+@import './scss/framework-custom';
+
+body {
+    margin: 0;
+}

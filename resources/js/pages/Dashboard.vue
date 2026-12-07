@@ -1,47 +1,68 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import PlaceholderPattern from '@/components/PlaceholderPattern.vue';
-import { dashboard } from '@/routes';
+import { Head, usePage } from '@inertiajs/vue3';
+import { BCard, BCardBody, BCol, BRow } from 'bootstrap-vue-next';
+import { computed } from 'vue';
+import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
+import StatCard, {
+    type StatItem,
+} from '@/theme/components/StatCard.vue';
 
-defineOptions({
-    layout: {
-        breadcrumbs: [
-            {
-                title: 'Dashboard',
-                href: dashboard(),
-            },
-        ],
+const page = usePage();
+const userName = computed(() => page.props.auth?.user?.name ?? 'there');
+
+const stats: StatItem[] = [
+    {
+        title: 'Sessions',
+        display: '1',
+        icon: 'pulse-line',
+        bgClass: 'text-bg-primary',
+        change: 'Active',
+        changeType: 'up',
+        note: 'Current device',
     },
-});
+    {
+        title: 'Security',
+        display: '2FA',
+        icon: 'shield-check-line',
+        bgClass: 'text-bg-success',
+        change: 'Review',
+        changeType: 'up',
+        note: 'In account settings',
+    },
+    {
+        title: 'Profile',
+        display: '100%',
+        icon: 'user-line',
+        bgClass: 'text-bg-info',
+        change: 'Complete',
+        changeType: 'up',
+        note: 'Keep details up to date',
+    },
+];
 </script>
 
 <template>
     <Head title="Dashboard" />
 
-    <div
-        class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"
-    >
-        <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div
-                class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-            >
-                <PlaceholderPattern />
-            </div>
-            <div
-                class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-            >
-                <PlaceholderPattern />
-            </div>
-            <div
-                class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-            >
-                <PlaceholderPattern />
-            </div>
-        </div>
-        <div
-            class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border"
+    <PageBreadcrumb title="Dashboard" subtitle="Welcome" />
+
+    <BCard no-body class="rounded-4 mb-4">
+        <BCardBody>
+            <h4 class="mb-1">Hello, {{ userName }}</h4>
+            <p class="text-muted mb-0">
+                Welcome to your dashboard. Use the sidebar to manage your account.
+            </p>
+        </BCardBody>
+    </BCard>
+
+    <BRow class="g-3">
+        <BCol
+            v-for="(item, index) in stats"
+            :key="index"
+            xl="4"
+            md="6"
         >
-            <PlaceholderPattern />
-        </div>
-    </div>
+            <StatCard :item="item" />
+        </BCol>
+    </BRow>
 </template>
