@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Modules\Booking\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class BoatBookingConsent extends Model
+{
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'accepted' => 'boolean',
+            'accepted_at' => 'datetime',
+        ];
+    }
+
+    public function booking(): BelongsTo
+    {
+        return $this->belongsTo(BoatBooking::class, 'booking_id');
+    }
+}

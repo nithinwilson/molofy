@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/vue3';
-import Toast from 'bootstrap/js/dist/toast';
 import type { FlashToast } from '@/types/ui';
 
 let container: HTMLElement | null = null;
@@ -10,15 +9,20 @@ function getContainer(): HTMLElement {
     }
 
     container = document.createElement('div');
-    container.className =
-        'toast-container position-fixed top-0 end-0 p-3';
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
     container.style.zIndex = '1090';
     document.body.appendChild(container);
 
     return container;
 }
 
-function showToast(data: FlashToast): void {
+async function showToast(data: FlashToast): Promise<void> {
+    if (typeof document === 'undefined') {
+        return;
+    }
+
+    const { default: Toast } = await import('bootstrap/js/dist/toast');
+
     const el = document.createElement('div');
     el.className = `toast align-items-center text-bg-${data.type === 'error' ? 'danger' : data.type} border-0`;
     el.setAttribute('role', 'alert');
@@ -35,7 +39,17 @@ function showToast(data: FlashToast): void {
     el.addEventListener('hidden.bs.toast', () => el.remove());
 }
 
+/**
+ * Listen for Inertia flash toasts in the browser only.
+ *
+ * Bootstrap's toast module touches `document` at import time, so it must not
+ * load during Inertia SSR warmup.
+ */
 export function initializeFlashToast(): void {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
     router.on('flash', (event) => {
         const flash = (event as CustomEvent).detail?.flash;
         const data = flash?.toast as FlashToast | undefined;
@@ -44,6 +58,6 @@ export function initializeFlashToast(): void {
             return;
         }
 
-        showToast(data);
+        void showToast(data);
     });
 }

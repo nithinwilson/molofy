@@ -3,82 +3,100 @@
 namespace App\Modules\Booking\Models;
 
 use App\Modules\Auth\Models\User;
-use App\Modules\Boat\Models\Boat;
-use App\Modules\Core\Concerns\LogsModelActivity;
-use App\Modules\Experience\Models\Departure;
-use App\Modules\Experience\Models\Season;
+use App\Modules\Experience\Models\BoatDeparture;
+use App\Modules\Payments\Models\BoatPayment;
+use Database\Factories\BoatBookingFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[UseFactory(BoatBookingFactory::class)]
 class BoatBooking extends Model
 {
-    use LogsModelActivity;
-
-    public const STATUSES = ['pending', 'confirmed', 'onboarded', 'cancelled', 'refunded'];
+    /** @use HasFactory<BoatBookingFactory> */
+    use HasFactory;
 
     protected $guarded = [];
 
-    /**
-     * @return array<string, string>
-     */
+    protected $hidden = [
+        'secure_token_hash',
+        'secure_token_encrypted',
+    ];
+
     protected function casts(): array
     {
         return [
-            'canceled_date' => 'date',
-            'checked_in_at' => 'datetime',
-            'total_amount' => 'decimal:3',
-            'online_deposit' => 'decimal:3',
-            'balance_to_pay' => 'decimal:3',
+            'total_amount' => 'decimal:2',
+            'deposit_percentage' => 'decimal:2',
+            'deposit_fixed_amount' => 'decimal:2',
+            'deposit_amount' => 'decimal:2',
+            'balance_amount' => 'decimal:2',
+            'free_cancel_until' => 'datetime',
+            'confirmed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 
-    /**
-     * Boat reserved by this booking.
-     */
-    public function boat(): BelongsTo
-    {
-        return $this->belongsTo(Boat::class);
-    }
-
-    /**
-     * Departure reserved by this booking.
-     */
     public function departure(): BelongsTo
     {
-        return $this->belongsTo(Departure::class);
+        return $this->belongsTo(BoatDeparture::class, 'departure_id');
     }
 
-    /**
-     * Season applied to the experience price.
-     */
-    public function season(): BelongsTo
+    public function customer(): BelongsTo
     {
-        return $this->belongsTo(Season::class);
+        return $this->belongsTo(User::class, 'customer_user_id');
     }
 
-    /**
-     * Operator who handled this booking.
-     */
-    public function operator(): BelongsTo
+    public function items(): HasMany
     {
-        return $this->belongsTo(User::class, 'operator_id');
+        return $this->hasMany(BoatBookingItem::class, 'booking_id');
     }
 
-    /**
-     * Passenger counts and amounts booked per passenger category.
-     */
-    public function passengerCategories(): HasMany
+    public function payments(): HasMany
     {
-        return $this->hasMany(BookingPassengerCategory::class, 'booking_id');
+        return $this->hasMany(BoatPayment::class, 'booking_id');
     }
 
-    /**
-     * Contact details of the person who made the booking.
-     */
-    public function contact(): HasOne
+    public function holds(): HasMany
     {
-        return $this->hasOne(BookingContactDetail::class, 'booking_id');
+        return $this->hasMany(BoatBookingHold::class, 'booking_id');
+    }
+
+    public function moves(): HasMany
+    {
+        return $this->hasMany(BoatBookingMove::class, 'booking_id');
+    }
+
+    public function checkIns(): HasMany
+    {
+        return $this->hasMany(BoatBookingCheckIn::class, 'booking_id');
+    }
+
+    public function notes(): HasMany
+    {
+        return $this->hasMany(BoatBookingNote::class, 'booking_id');
+    }
+
+    public function consents(): HasMany
+    {
+        return $this->hasMany(BoatBookingConsent::class, 'booking_id');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(BoatEmailNotification::class, 'booking_id');
+    }
+
+    public function ticket(): HasOne
+    {
+        return $this->hasOne(BoatBookingTicket::class, 'booking_id');
+    }
+
+    public function cancellations(): HasMany
+    {
+        return $this->hasMany(BoatBookingCancellation::class, 'booking_id');
     }
 }

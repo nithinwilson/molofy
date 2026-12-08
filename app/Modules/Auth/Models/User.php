@@ -2,10 +2,23 @@
 
 namespace App\Modules\Auth\Models;
 
+use App\Modules\Booking\Models\BoatBooking;
+use App\Modules\Booking\Models\BoatBookingCancellation;
+use App\Modules\Booking\Models\BoatBookingCheckIn;
+use App\Modules\Booking\Models\BoatBookingMove;
+use App\Modules\Booking\Models\BoatBookingNote;
+use App\Modules\Core\Models\AuditLog;
+use App\Modules\Experience\Models\BoatCancellationSetting;
+use App\Modules\Experience\Models\BoatDepositSetting;
+use App\Modules\Payments\Models\BoatRefund;
+use App\Modules\Provider\Models\BoatProviderScanAccess;
+use App\Modules\Provider\Models\Provider;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -29,12 +42,16 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name',
-        'contact_person',
+        'first_name',
+        'last_name',
         'email',
         'phone',
         'password',
         'locale',
-        'status',
+        'is_platform_admin',
+        'preferred_language',
+        'is_active',
+        'last_login_at',
     ];
 
     /**
@@ -43,8 +60,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
-        'scan_pin_hash',
-        'scan_token_hash',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     /**
@@ -57,8 +74,73 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'scan_pin_hash' => 'hashed',
+            'is_platform_admin' => 'boolean',
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function providers(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Provider::class,
+            'provider_users',
+        )->withPivot(['role', 'is_active'])->withTimestamps();
+    }
+
+    public function scanAccessRenewals(): HasMany
+    {
+        return $this->hasMany(BoatProviderScanAccess::class, 'renewed_by');
+    }
+
+    public function updatedDepositSettings(): HasMany
+    {
+        return $this->hasMany(BoatDepositSetting::class, 'updated_by');
+    }
+
+    public function updatedCancellationSettings(): HasMany
+    {
+        return $this->hasMany(BoatCancellationSetting::class, 'updated_by');
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(BoatBooking::class, 'customer_user_id');
+    }
+
+    public function bookingNotes(): HasMany
+    {
+        return $this->hasMany(BoatBookingNote::class);
+    }
+
+    public function bookingCancellations(): HasMany
+    {
+        return $this->hasMany(BoatBookingCancellation::class, 'cancelled_by');
+    }
+
+    public function initiatedRefunds(): HasMany
+    {
+        return $this->hasMany(BoatRefund::class, 'initiated_by');
+    }
+
+    public function bookingMoves(): HasMany
+    {
+        return $this->hasMany(BoatBookingMove::class, 'moved_by');
+    }
+
+    public function checkInsPerformed(): HasMany
+    {
+        return $this->hasMany(BoatBookingCheckIn::class, 'checked_in_by_user_id');
+    }
+
+    public function checkInsUndone(): HasMany
+    {
+        return $this->hasMany(BoatBookingCheckIn::class, 'undone_by');
+    }
+
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class);
     }
 }

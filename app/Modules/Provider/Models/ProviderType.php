@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Modules\Provider\Models;
+
+use Database\Factories\ProviderTypeFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+#[UseFactory(ProviderTypeFactory::class)]
+class ProviderType extends Model
+{
+    /** @use HasFactory<ProviderTypeFactory> */
+    use HasFactory;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'name' => 'array',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    public function providers(): BelongsToMany
+    {
+        return $this->belongsToMany(Provider::class, 'provider_type_assignments');
+    }
+}

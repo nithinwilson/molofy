@@ -2,68 +2,77 @@
 
 namespace App\Modules\Boat\Models;
 
-use App\Modules\Core\Concerns\LogsModelActivity;
-use App\Modules\Experience\Models\Experience;
+use App\Modules\Experience\Models\BoatDeparture;
+use App\Modules\Experience\Models\BoatDepositSetting;
+use App\Modules\Experience\Models\BoatExperience;
 use App\Modules\Provider\Models\Provider;
-use App\Modules\Setting\Models\BoatType;
-use App\Modules\Setting\Models\Equipment;
+use Database\Factories\BoatFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Spatie\Translatable\HasTranslations;
 
+#[UseFactory(BoatFactory::class)]
 class Boat extends Model
 {
-    use HasTranslations;
-    use LogsModelActivity;
+    /** @use HasFactory<BoatFactory> */
+    use HasFactory;
 
     protected $guarded = [];
 
-    public array $translatable = ['name', 'description'];
-
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'languages_onboard' => 'array',
+            'onboard_languages' => 'array',
             'pets_allowed' => 'boolean',
             'skipper_included' => 'boolean',
-            'status' => 'boolean',
+            'is_active' => 'boolean',
+            'length_meters' => 'decimal:2',
+            'width_meters' => 'decimal:2',
+            'meeting_latitude' => 'decimal:6',
+            'meeting_longitude' => 'decimal:6',
         ];
     }
 
-    /**
-     * Provider that operates this boat.
-     */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
     }
 
-    /**
-     * Boat type for this listing.
-     */
-    public function boatType(): BelongsTo
+    public function translations(): HasMany
     {
-        return $this->belongsTo(BoatType::class);
+        return $this->hasMany(BoatTranslation::class);
     }
 
-    /**
-     * Equipment available on this boat.
-     */
-    public function equipment(): BelongsToMany
+    public function images(): HasMany
     {
-        return $this->belongsToMany(Equipment::class, 'boat_equipment');
+        return $this->hasMany(BoatImage::class);
     }
 
-    /**
-     * Experiences offered on this boat.
-     */
+    public function amenities(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            BoatAmenityCatalog::class,
+            'boat_amenities',
+            'boat_id',
+            'amenity_id',
+        );
+    }
+
     public function experiences(): HasMany
     {
-        return $this->hasMany(Experience::class);
+        return $this->hasMany(BoatExperience::class);
+    }
+
+    public function departures(): HasMany
+    {
+        return $this->hasMany(BoatDeparture::class);
+    }
+
+    public function depositSettings(): HasMany
+    {
+        return $this->hasMany(BoatDepositSetting::class);
     }
 }

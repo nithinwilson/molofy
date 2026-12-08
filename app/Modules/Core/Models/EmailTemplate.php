@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Modules\Core\Models;
+
+use App\Modules\Booking\Models\BoatEmailNotification;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class EmailTemplate extends Model
+{
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(BoatEmailNotification::class, 'template_id');
+    }
+}

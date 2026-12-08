@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Modules\Experience\Models;
+
+use App\Modules\Booking\Models\BoatBookingItem;
+use Database\Factories\BoatExperienceCategoryFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[UseFactory(BoatExperienceCategoryFactory::class)]
+class BoatExperienceCategory extends Model
+{
+    /** @use HasFactory<BoatExperienceCategoryFactory> */
+    use HasFactory;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'name_translations' => 'array',
+            'consumes_seat' => 'boolean',
+            'base_price' => 'decimal:2',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    public function experience(): BelongsTo
+    {
+        return $this->belongsTo(BoatExperience::class, 'experience_id');
+    }
+
+    public function prices(): HasMany
+    {
+        return $this->hasMany(BoatCategoryPrice::class, 'experience_category_id');
+    }
+
+    public function bookingItems(): HasMany
+    {
+        return $this->hasMany(BoatBookingItem::class, 'experience_category_id');
+    }
+}

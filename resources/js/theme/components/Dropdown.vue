@@ -5,7 +5,6 @@
 </template>
 
 <script setup lang="ts">
-import { Dropdown } from 'bootstrap'
 import { onMounted, ref } from 'vue'
 
 type DropDownPropType = {
@@ -16,9 +15,12 @@ defineProps<DropDownPropType>()
 
 const dropdown = ref()
 
-onMounted(() => {
-  if (dropdown.value && typeof window !== 'undefined' && document.readyState !== 'loading') {
-    Dropdown.getOrCreateInstance(dropdown.value)
+onMounted(async () => {
+  if (!dropdown.value || typeof window === 'undefined' || document.readyState === 'loading') {
+    return
   }
+
+  const { Dropdown } = await import('bootstrap')
+  Dropdown.getOrCreateInstance(dropdown.value)
 })
 </script>

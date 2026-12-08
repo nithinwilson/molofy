@@ -5,6 +5,7 @@ namespace App\Modules\Boat\Database\Seeders;
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class BoatSeeder extends Seeder
 {
@@ -18,6 +19,7 @@ class BoatSeeder extends Seeder
         $boats = [
             [
                 'provider' => 'Adriatica Cruises S.r.l.',
+                'skipper_email' => 'skipper.adriatica@example.com',
                 'name' => [
                     'de' => 'MS Adriatica',
                     'en' => 'MS Adriatica',
@@ -39,6 +41,7 @@ class BoatSeeder extends Seeder
             ],
             [
                 'provider' => 'Garda Boat Charter',
+                'skipper_email' => 'skipper.garda@example.com',
                 'name' => [
                     'de' => 'Sea Breeze',
                     'en' => 'Sea Breeze',
@@ -60,6 +63,7 @@ class BoatSeeder extends Seeder
             ],
             [
                 'provider' => 'Costiera Sailing',
+                'skipper_email' => 'skipper.costiera@example.com',
                 'name' => [
                     'de' => 'Bella Vela',
                     'en' => 'Bella Vela',
@@ -86,8 +90,15 @@ class BoatSeeder extends Seeder
                 continue;
             }
 
+            $skipperId = DB::table('users')->where('email', $boatData['skipper_email'])->value('id');
+
+            if ($skipperId === null) {
+                throw new RuntimeException("Skipper user [{$boatData['skipper_email']}] must be seeded before boats.");
+            }
+
             $boatId = DB::table('boats')->insertGetId([
                 'provider_id' => DB::table('providers')->where('name->en', $boatData['provider'])->value('id'),
+                'skipper_id' => $skipperId,
                 'boat_type_id' => DB::table('boat_types')->where('name->en', $boatData['type'])->value('id'),
                 'name' => json_encode($this->tr($boatData['name'])),
                 'description' => json_encode($this->tr($boatData['description'])),
