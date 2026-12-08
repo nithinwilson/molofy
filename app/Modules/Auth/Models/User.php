@@ -8,11 +8,11 @@ use App\Modules\Booking\Models\BoatBookingCheckIn;
 use App\Modules\Booking\Models\BoatBookingMove;
 use App\Modules\Booking\Models\BoatBookingNote;
 use App\Modules\Core\Models\AuditLog;
-use App\Modules\Experience\Models\BoatCancellationSetting;
-use App\Modules\Experience\Models\BoatDepositSetting;
 use App\Modules\Payments\Models\BoatRefund;
 use App\Modules\Provider\Models\BoatProviderScanAccess;
 use App\Modules\Provider\Models\Provider;
+use App\Modules\Setting\Models\BoatCancellationSetting;
+use App\Modules\Setting\Models\BoatDepositSetting;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -41,7 +41,6 @@ class User extends Authenticatable implements MustVerifyEmail
      * The attributes that are mass assignable.
      */
     protected $fillable = [
-        'name',
         'first_name',
         'last_name',
         'email',

@@ -17,6 +17,8 @@ test('migrations create the Phase 1 tables', function () {
         'provider_users',
         'boats',
         'boat_experiences',
+        'boat_experience_itineraries',
+        'boat_experience_list_items', // included and bring items
         'boat_experience_categories',
         'boat_departures',
         'boat_bookings',

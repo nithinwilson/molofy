@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Spatie\Translatable\HasTranslations;
 
 #[UseFactory(ProviderTypeFactory::class)]
 class ProviderType extends Model
@@ -14,12 +15,17 @@ class ProviderType extends Model
     /** @use HasFactory<ProviderTypeFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     protected $guarded = [];
+
+    public array $translatable = [
+        'name',
+    ];
 
     protected function casts(): array
     {
         return [
-            'name' => 'array',
             'is_active' => 'boolean',
         ];
     }

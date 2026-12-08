@@ -32,7 +32,6 @@ class PlatformAdminSeeder extends Seeder
         $admin = User::query()->updateOrCreate(
             ['email' => $email],
             [
-                'name' => $name,
                 'first_name' => $firstName,
                 'last_name' => $lastName,
                 'password' => Hash::make($password),

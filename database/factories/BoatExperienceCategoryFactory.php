@@ -18,7 +18,7 @@ class BoatExperienceCategoryFactory extends Factory
         return [
             'experience_id' => BoatExperience::factory(),
             'code' => fake()->unique()->lexify('category-????'),
-            'name_translations' => [
+            'name' => [
                 'de' => 'Erwachsene',
                 'en' => 'Adult',
                 'it' => 'Adulto',

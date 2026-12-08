@@ -35,9 +35,4 @@ class BoatExperienceSeason extends Model
     {
         return $this->hasMany(BoatCategoryPrice::class, 'season_id');
     }
-
-    public function departureSchedules(): HasMany
-    {
-        return $this->hasMany(BoatDepartureSchedule::class, 'season_id');
-    }
 }

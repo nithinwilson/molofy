@@ -28,17 +28,13 @@ class BoatDeparture extends Model
         return [
             'departure_at' => 'datetime',
             'return_at' => 'datetime',
+            'closed_at' => 'datetime',
         ];
     }
 
     public function experience(): BelongsTo
     {
         return $this->belongsTo(BoatExperience::class, 'experience_id');
-    }
-
-    public function schedule(): BelongsTo
-    {
-        return $this->belongsTo(BoatDepartureSchedule::class, 'schedule_id');
     }
 
     public function boat(): BelongsTo

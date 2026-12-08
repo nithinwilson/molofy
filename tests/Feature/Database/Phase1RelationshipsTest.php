@@ -24,7 +24,7 @@ test('the core Phase 1 relationship graph resolves', function () {
     $boat = Boat::factory()->for($provider)->create();
     $amenity = BoatAmenityCatalog::query()->create([
         'code' => 'shade',
-        'name_translations' => ['de' => 'Schatten', 'en' => 'Shade', 'it' => 'Ombra'],
+        'name' => ['de' => 'Schatten', 'en' => 'Shade', 'it' => 'Ombra'],
         'is_active' => true,
     ]);
     $boat->amenities()->attach($amenity);

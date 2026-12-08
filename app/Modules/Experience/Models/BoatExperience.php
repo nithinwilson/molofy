@@ -3,12 +3,14 @@
 namespace App\Modules\Experience\Models;
 
 use App\Modules\Boat\Models\Boat;
+use App\Modules\Setting\Models\BoatDepositSetting;
 use Database\Factories\BoatExperienceFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Translatable\HasTranslations;
 
 #[UseFactory(BoatExperienceFactory::class)]
 class BoatExperience extends Model
@@ -16,7 +18,19 @@ class BoatExperience extends Model
     /** @use HasFactory<BoatExperienceFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     protected $guarded = [];
+
+    public array $translatable = [
+        'title',
+        'short_description',
+        'description',
+        'participation_requirements',
+        'practical_arrival_information',
+        'meta_title',
+        'meta_description',
+    ];
 
     protected function casts(): array
     {
@@ -30,9 +44,23 @@ class BoatExperience extends Model
         return $this->belongsTo(Boat::class);
     }
 
-    public function translations(): HasMany
+    public function itineraries(): HasMany
     {
-        return $this->hasMany(BoatExperienceTranslation::class, 'experience_id');
+        return $this->hasMany(BoatExperienceItinerary::class, 'experience_id')->orderBy('sort_order');
+    }
+
+    public function includedItems(): HasMany
+    {
+        return $this->hasMany(BoatExperienceListItem::class, 'experience_id')
+            ->where('list_type', BoatExperienceListItem::TYPE_INCLUDED)
+            ->orderBy('sort_order');
+    }
+
+    public function bringItems(): HasMany
+    {
+        return $this->hasMany(BoatExperienceListItem::class, 'experience_id')
+            ->where('list_type', BoatExperienceListItem::TYPE_BRING)
+            ->orderBy('sort_order');
     }
 
     public function images(): HasMany
@@ -53,11 +81,6 @@ class BoatExperience extends Model
     public function depositSettings(): HasMany
     {
         return $this->hasMany(BoatDepositSetting::class, 'experience_id');
-    }
-
-    public function departureSchedules(): HasMany
-    {
-        return $this->hasMany(BoatDepartureSchedule::class, 'experience_id');
     }
 
     public function departures(): HasMany

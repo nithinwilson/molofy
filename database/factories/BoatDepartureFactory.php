@@ -17,7 +17,6 @@ class BoatDepartureFactory extends Factory
     {
         return [
             'experience_id' => BoatExperience::factory(),
-            'schedule_id' => null,
             'boat_id' => fn (array $attributes): int => BoatExperience::query()
                 ->findOrFail($attributes['experience_id'])
                 ->boat_id,
@@ -27,6 +26,7 @@ class BoatDepartureFactory extends Factory
             'seat_limit' => 10,
             'status' => 'open',
             'closure_reason' => null,
+            'closed_at' => null,
         ];
     }
 }

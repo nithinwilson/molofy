@@ -25,7 +25,26 @@ class BoatFactory extends Factory
             'width_meters' => '3.20',
             'cabin_count' => 1,
             'home_port' => fake()->city(),
-            'general_departure_area' => fake()->city(),
+            'description' => [
+                'de' => 'Demo-Boot für Rundfahrten.',
+                'en' => 'Demo boat for sightseeing trips.',
+                'it' => 'Barca demo per gite panoramiche.',
+            ],
+            'boat_type_label' => [
+                'de' => 'Motorboot',
+                'en' => 'Motorboat',
+                'it' => 'Motoscafo',
+            ],
+            'general_departure_area' => [
+                'de' => 'Demo-Hafen',
+                'en' => 'Demo marina',
+                'it' => 'Marina demo',
+            ],
+            'meeting_instructions' => [
+                'de' => 'Treffen am Pier 1.',
+                'en' => 'Meet at pier 1.',
+                'it' => 'Incontro al molo 1.',
+            ],
             'exact_meeting_point' => fake()->address(),
             'skipper_name' => fake()->name(),
             'skipper_phone' => fake()->e164PhoneNumber(),

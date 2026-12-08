@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Translatable\HasTranslations;
 
 #[UseFactory(BoatExperienceCategoryFactory::class)]
 class BoatExperienceCategory extends Model
@@ -16,12 +17,17 @@ class BoatExperienceCategory extends Model
     /** @use HasFactory<BoatExperienceCategoryFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     protected $guarded = [];
+
+    public array $translatable = [
+        'name',
+    ];
 
     protected function casts(): array
     {
         return [
-            'name_translations' => 'array',
             'consumes_seat' => 'boolean',
             'base_price' => 'decimal:2',
             'is_active' => 'boolean',

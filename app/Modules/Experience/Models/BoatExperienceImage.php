@@ -4,15 +4,21 @@ namespace App\Modules\Experience\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Translatable\HasTranslations;
 
 class BoatExperienceImage extends Model
 {
+    use HasTranslations;
+
     protected $guarded = [];
+
+    public array $translatable = [
+        'alt_text',
+    ];
 
     protected function casts(): array
     {
         return [
-            'alt_text_translations' => 'array',
             'is_primary' => 'boolean',
             'is_public' => 'boolean',
         ];
