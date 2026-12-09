@@ -23,8 +23,10 @@ return new class extends Migration
             $table->index('booking_item_id');
         });
 
-        DB::statement('ALTER TABLE boat_booking_cancellation_items ADD CONSTRAINT boat_booking_cancellation_items_quantities_check CHECK (cancelled_quantity > 0 AND released_seats >= 0)');
-        DB::statement('ALTER TABLE boat_booking_cancellation_items ADD CONSTRAINT boat_booking_cancellation_items_amounts_check CHECK (cancelled_amount >= 0 AND cancelled_deposit >= 0 AND cancelled_balance >= 0 AND cancelled_amount = cancelled_deposit + cancelled_balance)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_booking_cancellation_items ADD CONSTRAINT boat_booking_cancellation_items_quantities_check CHECK (cancelled_quantity > 0 AND released_seats >= 0)');
+            DB::statement('ALTER TABLE boat_booking_cancellation_items ADD CONSTRAINT boat_booking_cancellation_items_amounts_check CHECK (cancelled_amount >= 0 AND cancelled_deposit >= 0 AND cancelled_balance >= 0 AND cancelled_amount = cancelled_deposit + cancelled_balance)');
+        }
     }
 
     public function down(): void

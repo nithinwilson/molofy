@@ -22,9 +22,11 @@ return new class extends Migration
             $table->index(['departure_id', 'status', 'expires_at'], 'boat_booking_holds_inventory_index');
         });
 
-        DB::statement("ALTER TABLE boat_booking_holds ADD CONSTRAINT boat_booking_holds_status_check CHECK (status IN ('active', 'converted', 'expired', 'released'))");
-        DB::statement('ALTER TABLE boat_booking_holds ADD CONSTRAINT boat_booking_holds_seat_count_check CHECK (seat_count > 0)');
-        DB::statement("CREATE UNIQUE INDEX boat_booking_holds_active_booking_unique ON boat_booking_holds (booking_id) WHERE status = 'active'");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_booking_holds ADD CONSTRAINT boat_booking_holds_status_check CHECK (status IN ('active', 'converted', 'expired', 'released'))");
+            DB::statement('ALTER TABLE boat_booking_holds ADD CONSTRAINT boat_booking_holds_seat_count_check CHECK (seat_count > 0)');
+            DB::statement("CREATE UNIQUE INDEX boat_booking_holds_active_booking_unique ON boat_booking_holds (booking_id) WHERE status = 'active'");
+        }
     }
 
     public function down(): void

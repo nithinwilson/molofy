@@ -19,6 +19,7 @@ class ProviderType extends Model
 
     protected $guarded = [];
 
+    /** @var list<string> */
     public array $translatable = [
         'name',
     ];
@@ -30,6 +31,7 @@ class ProviderType extends Model
         ];
     }
 
+    /** @return BelongsToMany<Provider, $this> */
     public function providers(): BelongsToMany
     {
         return $this->belongsToMany(Provider::class, 'provider_type_assignments');

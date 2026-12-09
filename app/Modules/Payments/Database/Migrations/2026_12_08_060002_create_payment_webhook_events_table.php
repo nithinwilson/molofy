@@ -22,7 +22,9 @@ return new class extends Migration
             $table->unique(['payment_provider', 'external_event_id'], 'payment_webhook_events_provider_external_unique');
         });
 
-        DB::statement("ALTER TABLE payment_webhook_events ADD CONSTRAINT payment_webhook_events_status_check CHECK (processing_status IN ('received', 'processing', 'processed', 'failed'))");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE payment_webhook_events ADD CONSTRAINT payment_webhook_events_status_check CHECK (processing_status IN ('received', 'processing', 'processed', 'failed'))");
+        }
     }
 
     public function down(): void

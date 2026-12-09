@@ -18,6 +18,7 @@ class BoatCancellationSetting extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');

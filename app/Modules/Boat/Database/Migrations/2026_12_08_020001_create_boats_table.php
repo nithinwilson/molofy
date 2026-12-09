@@ -9,7 +9,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement('CREATE EXTENSION IF NOT EXISTS btree_gist');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('CREATE EXTENSION IF NOT EXISTS btree_gist');
+        }
 
         Schema::create('boats', function (Blueprint $table) {
             $table->id();
@@ -45,10 +47,12 @@ return new class extends Migration
             $table->index('provider_id');
         });
 
-        DB::statement('ALTER TABLE boats ADD CONSTRAINT boats_max_capacity_check CHECK (max_capacity > 0)');
-        DB::statement('ALTER TABLE boats ADD CONSTRAINT boats_online_seat_limit_check CHECK (online_seat_limit >= 0 AND online_seat_limit <= max_capacity)');
-        DB::statement('ALTER TABLE boats ADD CONSTRAINT boats_dimensions_check CHECK ((length_meters IS NULL OR length_meters > 0) AND (width_meters IS NULL OR width_meters > 0))');
-        DB::statement('ALTER TABLE boats ADD CONSTRAINT boats_cabin_count_check CHECK (cabin_count IS NULL OR cabin_count >= 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boats ADD CONSTRAINT boats_max_capacity_check CHECK (max_capacity > 0)');
+            DB::statement('ALTER TABLE boats ADD CONSTRAINT boats_online_seat_limit_check CHECK (online_seat_limit >= 0 AND online_seat_limit <= max_capacity)');
+            DB::statement('ALTER TABLE boats ADD CONSTRAINT boats_dimensions_check CHECK ((length_meters IS NULL OR length_meters > 0) AND (width_meters IS NULL OR width_meters > 0))');
+            DB::statement('ALTER TABLE boats ADD CONSTRAINT boats_cabin_count_check CHECK (cabin_count IS NULL OR cabin_count >= 0)');
+        }
     }
 
     public function down(): void

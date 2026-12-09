@@ -12,6 +12,7 @@ class BoatImage extends Model
 
     protected $guarded = [];
 
+    /** @var list<string> */
     public array $translatable = [
         'alt_text',
     ];
@@ -24,6 +25,7 @@ class BoatImage extends Model
         ];
     }
 
+    /** @return BelongsTo<Boat, $this> */
     public function boat(): BelongsTo
     {
         return $this->belongsTo(Boat::class);

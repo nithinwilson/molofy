@@ -19,16 +19,19 @@ class BoatRefund extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatPayment, $this> */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(BoatPayment::class, 'payment_id');
     }
 
+    /** @return BelongsTo<BoatBookingCancellation, $this> */
     public function cancellation(): BelongsTo
     {
         return $this->belongsTo(BoatBookingCancellation::class, 'cancellation_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function initiatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'initiated_by');

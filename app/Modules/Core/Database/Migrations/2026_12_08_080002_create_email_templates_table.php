@@ -21,8 +21,10 @@ return new class extends Migration
             $table->unique(['template_code', 'locale', 'version'], 'email_templates_code_locale_version_unique');
         });
 
-        DB::statement('ALTER TABLE email_templates ADD CONSTRAINT email_templates_version_check CHECK (version > 0)');
-        DB::statement('CREATE UNIQUE INDEX email_templates_active_code_locale_unique ON email_templates (template_code, locale) WHERE is_active');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE email_templates ADD CONSTRAINT email_templates_version_check CHECK (version > 0)');
+            DB::statement('CREATE UNIQUE INDEX email_templates_active_code_locale_unique ON email_templates (template_code, locale) WHERE is_active');
+        }
     }
 
     public function down(): void

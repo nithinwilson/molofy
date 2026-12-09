@@ -24,9 +24,11 @@ return new class extends Migration
             $table->unique(['experience_id', 'code']);
         });
 
-        DB::statement('ALTER TABLE boat_experience_categories ADD CONSTRAINT boat_experience_categories_age_check CHECK ((min_age IS NULL OR min_age >= 0) AND (max_age IS NULL OR max_age >= 0) AND (min_age IS NULL OR max_age IS NULL OR min_age <= max_age))');
-        DB::statement('ALTER TABLE boat_experience_categories ADD CONSTRAINT boat_experience_categories_price_check CHECK (base_price >= 0)');
-        DB::statement('ALTER TABLE boat_experience_categories ADD CONSTRAINT boat_experience_categories_sort_order_check CHECK (sort_order >= 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_experience_categories ADD CONSTRAINT boat_experience_categories_age_check CHECK ((min_age IS NULL OR min_age >= 0) AND (max_age IS NULL OR max_age >= 0) AND (min_age IS NULL OR max_age IS NULL OR min_age <= max_age))');
+            DB::statement('ALTER TABLE boat_experience_categories ADD CONSTRAINT boat_experience_categories_price_check CHECK (base_price >= 0)');
+            DB::statement('ALTER TABLE boat_experience_categories ADD CONSTRAINT boat_experience_categories_sort_order_check CHECK (sort_order >= 0)');
+        }
     }
 
     public function down(): void

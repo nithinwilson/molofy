@@ -21,7 +21,9 @@ return new class extends Migration
             $table->timestampsTz();
         });
 
-        DB::statement('ALTER TABLE boat_booking_tickets ADD CONSTRAINT boat_booking_tickets_version_check CHECK (ticket_version > 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_booking_tickets ADD CONSTRAINT boat_booking_tickets_version_check CHECK (ticket_version > 0)');
+        }
     }
 
     public function down(): void

@@ -24,9 +24,11 @@ return new class extends Migration
             $table->index('moved_by');
         });
 
-        DB::statement('ALTER TABLE boat_booking_moves ADD CONSTRAINT boat_booking_moves_departures_check CHECK (old_departure_id <> new_departure_id)');
-        DB::statement('ALTER TABLE boat_booking_moves ADD CONSTRAINT boat_booking_moves_seat_count_check CHECK (seat_count > 0)');
-        DB::statement("ALTER TABLE boat_booking_moves ADD CONSTRAINT boat_booking_moves_reason_check CHECK (btrim(reason) <> '')");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_booking_moves ADD CONSTRAINT boat_booking_moves_departures_check CHECK (old_departure_id <> new_departure_id)');
+            DB::statement('ALTER TABLE boat_booking_moves ADD CONSTRAINT boat_booking_moves_seat_count_check CHECK (seat_count > 0)');
+            DB::statement("ALTER TABLE boat_booking_moves ADD CONSTRAINT boat_booking_moves_reason_check CHECK (btrim(reason) <> '')");
+        }
     }
 
     public function down(): void

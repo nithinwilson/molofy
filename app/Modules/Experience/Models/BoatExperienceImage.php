@@ -12,6 +12,7 @@ class BoatExperienceImage extends Model
 
     protected $guarded = [];
 
+    /** @var list<string> */
     public array $translatable = [
         'alt_text',
     ];
@@ -24,6 +25,7 @@ class BoatExperienceImage extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatExperience, $this> */
     public function experience(): BelongsTo
     {
         return $this->belongsTo(BoatExperience::class, 'experience_id');

@@ -47,11 +47,13 @@ return new class extends Migration
             $table->index('created_at');
         });
 
-        DB::statement("ALTER TABLE boat_bookings ADD CONSTRAINT boat_bookings_status_check CHECK (booking_status IN ('pending_payment', 'confirmed', 'partially_cancelled', 'cancelled', 'expired', 'payment_unresolved'))");
-        DB::statement("ALTER TABLE boat_bookings ADD CONSTRAINT boat_bookings_deposit_rule_check CHECK ((deposit_rule_type = 'percentage' AND deposit_percentage IS NOT NULL AND deposit_percentage BETWEEN 0 AND 100 AND deposit_fixed_amount IS NULL) OR (deposit_rule_type = 'fixed_per_seat' AND deposit_fixed_amount IS NOT NULL AND deposit_fixed_amount >= 0 AND deposit_percentage IS NULL))");
-        DB::statement('ALTER TABLE boat_bookings ADD CONSTRAINT boat_bookings_amounts_check CHECK (total_amount >= 0 AND deposit_amount >= 0 AND balance_amount >= 0 AND deposit_amount + balance_amount = total_amount)');
-        DB::statement('ALTER TABLE boat_bookings ADD CONSTRAINT boat_bookings_free_cancel_hours_check CHECK (free_cancel_hours >= 0)');
-        DB::statement('CREATE INDEX boat_bookings_email_lower_index ON boat_bookings (LOWER(email))');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_bookings ADD CONSTRAINT boat_bookings_status_check CHECK (booking_status IN ('pending_payment', 'confirmed', 'partially_cancelled', 'cancelled', 'expired', 'payment_unresolved'))");
+            DB::statement("ALTER TABLE boat_bookings ADD CONSTRAINT boat_bookings_deposit_rule_check CHECK ((deposit_rule_type = 'percentage' AND deposit_percentage IS NOT NULL AND deposit_percentage BETWEEN 0 AND 100 AND deposit_fixed_amount IS NULL) OR (deposit_rule_type = 'fixed_per_seat' AND deposit_fixed_amount IS NOT NULL AND deposit_fixed_amount >= 0 AND deposit_percentage IS NULL))");
+            DB::statement('ALTER TABLE boat_bookings ADD CONSTRAINT boat_bookings_amounts_check CHECK (total_amount >= 0 AND deposit_amount >= 0 AND balance_amount >= 0 AND deposit_amount + balance_amount = total_amount)');
+            DB::statement('ALTER TABLE boat_bookings ADD CONSTRAINT boat_bookings_free_cancel_hours_check CHECK (free_cancel_hours >= 0)');
+            DB::statement('CREATE INDEX boat_bookings_email_lower_index ON boat_bookings (LOWER(email))');
+        }
     }
 
     public function down(): void

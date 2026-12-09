@@ -16,6 +16,7 @@ class ProviderAddress extends Model
         ];
     }
 
+    /** @return BelongsTo<Provider, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);

@@ -26,10 +26,12 @@ return new class extends Migration
             $table->index('updated_by');
         });
 
-        DB::statement('ALTER TABLE boat_deposit_settings ADD CONSTRAINT boat_deposit_settings_target_check CHECK (NOT (boat_id IS NOT NULL AND experience_id IS NOT NULL))');
-        DB::statement("ALTER TABLE boat_deposit_settings ADD CONSTRAINT boat_deposit_settings_rule_check CHECK ((rule_type = 'percentage' AND percentage IS NOT NULL AND percentage BETWEEN 0 AND 100 AND fixed_amount IS NULL) OR (rule_type = 'fixed_per_seat' AND fixed_amount IS NOT NULL AND fixed_amount >= 0 AND percentage IS NULL))");
-        DB::statement('ALTER TABLE boat_deposit_settings ADD CONSTRAINT boat_deposit_settings_interval_check CHECK (effective_to IS NULL OR effective_from < effective_to)');
-        DB::statement("ALTER TABLE boat_deposit_settings ADD CONSTRAINT boat_deposit_settings_no_overlap EXCLUDE USING gist ((COALESCE(boat_id, 0)) WITH =, (COALESCE(experience_id, 0)) WITH =, tstzrange(effective_from, effective_to, '[)') WITH &&)");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_deposit_settings ADD CONSTRAINT boat_deposit_settings_target_check CHECK (NOT (boat_id IS NOT NULL AND experience_id IS NOT NULL))');
+            DB::statement("ALTER TABLE boat_deposit_settings ADD CONSTRAINT boat_deposit_settings_rule_check CHECK ((rule_type = 'percentage' AND percentage IS NOT NULL AND percentage BETWEEN 0 AND 100 AND fixed_amount IS NULL) OR (rule_type = 'fixed_per_seat' AND fixed_amount IS NOT NULL AND fixed_amount >= 0 AND percentage IS NULL))");
+            DB::statement('ALTER TABLE boat_deposit_settings ADD CONSTRAINT boat_deposit_settings_interval_check CHECK (effective_to IS NULL OR effective_from < effective_to)');
+            DB::statement("ALTER TABLE boat_deposit_settings ADD CONSTRAINT boat_deposit_settings_no_overlap EXCLUDE USING gist ((COALESCE(boat_id, 0)) WITH =, (COALESCE(experience_id, 0)) WITH =, tstzrange(effective_from, effective_to, '[)') WITH &&)");
+        }
     }
 
     public function down(): void

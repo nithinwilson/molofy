@@ -17,6 +17,7 @@ class EmailTemplate extends Model
         ];
     }
 
+    /** @return HasMany<BoatEmailNotification, $this> */
     public function notifications(): HasMany
     {
         return $this->hasMany(BoatEmailNotification::class, 'template_id');

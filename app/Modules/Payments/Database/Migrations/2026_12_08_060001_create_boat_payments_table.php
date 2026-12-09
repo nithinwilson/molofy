@@ -27,8 +27,10 @@ return new class extends Migration
             $table->index(['booking_id', 'status']);
         });
 
-        DB::statement("ALTER TABLE boat_payments ADD CONSTRAINT boat_payments_status_check CHECK (status IN ('pending', 'processing', 'succeeded', 'failed', 'cancelled'))");
-        DB::statement('ALTER TABLE boat_payments ADD CONSTRAINT boat_payments_amount_check CHECK (amount >= 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_payments ADD CONSTRAINT boat_payments_status_check CHECK (status IN ('pending', 'processing', 'succeeded', 'failed', 'cancelled'))");
+            DB::statement('ALTER TABLE boat_payments ADD CONSTRAINT boat_payments_amount_check CHECK (amount >= 0)');
+        }
     }
 
     public function down(): void

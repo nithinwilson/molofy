@@ -34,10 +34,12 @@ return new class extends Migration
             $table->index('boat_id');
         });
 
-        DB::statement("ALTER TABLE boat_experiences ADD CONSTRAINT boat_experiences_booking_type_check CHECK (booking_type = 'seat_based')");
-        DB::statement('ALTER TABLE boat_experiences ADD CONSTRAINT boat_experiences_duration_check CHECK (duration_minutes > 0)');
-        DB::statement('ALTER TABLE boat_experiences ADD CONSTRAINT boat_experiences_ticket_limits_check CHECK (min_tickets > 0 AND (max_tickets IS NULL OR max_tickets >= min_tickets))');
-        DB::statement('ALTER TABLE boat_experiences ADD CONSTRAINT boat_experiences_sort_order_check CHECK (sort_order >= 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_experiences ADD CONSTRAINT boat_experiences_booking_type_check CHECK (booking_type = 'seat_based')");
+            DB::statement('ALTER TABLE boat_experiences ADD CONSTRAINT boat_experiences_duration_check CHECK (duration_minutes > 0)');
+            DB::statement('ALTER TABLE boat_experiences ADD CONSTRAINT boat_experiences_ticket_limits_check CHECK (min_tickets > 0 AND (max_tickets IS NULL OR max_tickets >= min_tickets))');
+            DB::statement('ALTER TABLE boat_experiences ADD CONSTRAINT boat_experiences_sort_order_check CHECK (sort_order >= 0)');
+        }
     }
 
     public function down(): void

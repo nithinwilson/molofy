@@ -18,7 +18,8 @@ class BoatDepartureFactory extends Factory
         return [
             'experience_id' => BoatExperience::factory(),
             'boat_id' => fn (array $attributes): int => BoatExperience::query()
-                ->findOrFail($attributes['experience_id'])
+                ->whereKey($attributes['experience_id'])
+                ->firstOrFail()
                 ->boat_id,
             'departure_at' => now()->addMonth()->setTime(9, 0),
             'return_at' => now()->addMonth()->setTime(12, 0),

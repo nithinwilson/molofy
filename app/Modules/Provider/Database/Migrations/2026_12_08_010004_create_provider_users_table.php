@@ -19,7 +19,9 @@ return new class extends Migration
             $table->index('user_id');
         });
 
-        DB::statement("ALTER TABLE provider_users ADD CONSTRAINT provider_users_role_check CHECK (role IN ('owner', 'manager', 'staff', 'crew'))");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE provider_users ADD CONSTRAINT provider_users_role_check CHECK (role IN ('owner', 'manager', 'staff', 'crew'))");
+        }
     }
 
     public function down(): void

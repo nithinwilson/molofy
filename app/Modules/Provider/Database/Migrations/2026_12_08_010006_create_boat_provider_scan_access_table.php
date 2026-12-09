@@ -23,7 +23,9 @@ return new class extends Migration
             $table->index('renewed_by');
         });
 
-        DB::statement('ALTER TABLE boat_provider_scan_access ADD CONSTRAINT boat_provider_scan_access_credential_version_check CHECK (credential_version > 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_provider_scan_access ADD CONSTRAINT boat_provider_scan_access_credential_version_check CHECK (credential_version > 0)');
+        }
     }
 
     public function down(): void

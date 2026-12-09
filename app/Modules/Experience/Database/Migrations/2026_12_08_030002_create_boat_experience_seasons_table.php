@@ -20,8 +20,10 @@ return new class extends Migration
             $table->index('experience_id');
         });
 
-        DB::statement('ALTER TABLE boat_experience_seasons ADD CONSTRAINT boat_experience_seasons_dates_check CHECK (start_date <= end_date)');
-        DB::statement("ALTER TABLE boat_experience_seasons ADD CONSTRAINT boat_experience_seasons_no_overlap EXCLUDE USING gist (experience_id WITH =, daterange(start_date, end_date, '[]') WITH &&) WHERE (is_active)");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_experience_seasons ADD CONSTRAINT boat_experience_seasons_dates_check CHECK (start_date <= end_date)');
+            DB::statement("ALTER TABLE boat_experience_seasons ADD CONSTRAINT boat_experience_seasons_no_overlap EXCLUDE USING gist (experience_id WITH =, daterange(start_date, end_date, '[]') WITH &&) WHERE (is_active)");
+        }
     }
 
     public function down(): void

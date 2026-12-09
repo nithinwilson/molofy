@@ -26,7 +26,9 @@ return new class extends Migration
             $table->index(['entity_type', 'entity_id', 'created_at'], 'audit_logs_entity_created_index');
         });
 
-        DB::statement("ALTER TABLE audit_logs ADD CONSTRAINT audit_logs_actor_type_check CHECK (actor_type IN ('admin', 'provider', 'system', 'guest'))");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE audit_logs ADD CONSTRAINT audit_logs_actor_type_check CHECK (actor_type IN ('admin', 'provider', 'system', 'guest'))");
+        }
     }
 
     public function down(): void

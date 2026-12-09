@@ -32,41 +32,49 @@ class BoatDeparture extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatExperience, $this> */
     public function experience(): BelongsTo
     {
         return $this->belongsTo(BoatExperience::class, 'experience_id');
     }
 
+    /** @return BelongsTo<Boat, $this> */
     public function boat(): BelongsTo
     {
         return $this->belongsTo(Boat::class);
     }
 
+    /** @return HasMany<BoatBooking, $this> */
     public function bookings(): HasMany
     {
         return $this->hasMany(BoatBooking::class, 'departure_id');
     }
 
+    /** @return HasMany<BoatBookingHold, $this> */
     public function holds(): HasMany
     {
         return $this->hasMany(BoatBookingHold::class, 'departure_id');
     }
 
+    /** @return HasMany<BoatBookingCancellation, $this> */
     public function cancellations(): HasMany
     {
         return $this->hasMany(BoatBookingCancellation::class, 'departure_id');
     }
 
+    /** @return HasMany<BoatBookingCheckIn, $this> */
     public function checkIns(): HasMany
     {
         return $this->hasMany(BoatBookingCheckIn::class, 'departure_id');
     }
 
+    /** @return HasMany<BoatBookingMove, $this> */
     public function movesFrom(): HasMany
     {
         return $this->hasMany(BoatBookingMove::class, 'old_departure_id');
     }
 
+    /** @return HasMany<BoatBookingMove, $this> */
     public function movesTo(): HasMany
     {
         return $this->hasMany(BoatBookingMove::class, 'new_departure_id');

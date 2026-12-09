@@ -25,11 +25,13 @@ return new class extends Migration
             $table->index(['boat_id', 'departure_at', 'return_at'], 'boat_departures_boat_time_index');
         });
 
-        DB::statement("ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_status_check CHECK (status IN ('open', 'closed', 'cancelled'))");
-        DB::statement("ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_closed_at_check CHECK ((status = 'closed' AND closed_at IS NOT NULL) OR (status = 'open' AND closed_at IS NULL) OR (status = 'cancelled'))");
-        DB::statement('ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_time_check CHECK (return_at > departure_at)');
-        DB::statement('ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_capacity_check CHECK (physical_capacity > 0 AND seat_limit >= 0 AND seat_limit <= physical_capacity)');
-        DB::statement("ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_no_overlap EXCLUDE USING gist (boat_id WITH =, tstzrange(departure_at, return_at, '[)') WITH &&) WHERE (status <> 'cancelled')");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_status_check CHECK (status IN ('open', 'closed', 'cancelled'))");
+            DB::statement("ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_closed_at_check CHECK ((status = 'closed' AND closed_at IS NOT NULL) OR (status = 'open' AND closed_at IS NULL) OR (status = 'cancelled'))");
+            DB::statement('ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_time_check CHECK (return_at > departure_at)');
+            DB::statement('ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_capacity_check CHECK (physical_capacity > 0 AND seat_limit >= 0 AND seat_limit <= physical_capacity)');
+            DB::statement("ALTER TABLE boat_departures ADD CONSTRAINT boat_departures_no_overlap EXCLUDE USING gist (boat_id WITH =, tstzrange(departure_at, return_at, '[)') WITH &&) WHERE (status <> 'cancelled')");
+        }
     }
 
     public function down(): void

@@ -30,10 +30,12 @@ return new class extends Migration
             $table->index('cancelled_by');
         });
 
-        DB::statement("ALTER TABLE boat_booking_cancellations ADD CONSTRAINT boat_booking_cancellations_type_check CHECK (cancellation_type IN ('partial', 'full'))");
-        DB::statement("ALTER TABLE boat_booking_cancellations ADD CONSTRAINT boat_booking_cancellations_source_check CHECK (cancellation_source IN ('guest', 'provider', 'weather', 'no_show', 'other'))");
-        DB::statement("ALTER TABLE boat_booking_cancellations ADD CONSTRAINT boat_booking_cancellations_reason_check CHECK (btrim(reason) <> '')");
-        DB::statement('ALTER TABLE boat_booking_cancellations ADD CONSTRAINT boat_booking_cancellations_amounts_check CHECK (cancelled_amount >= 0 AND cancelled_deposit >= 0 AND cancelled_balance >= 0 AND refundable_amount >= 0 AND cancelled_amount = cancelled_deposit + cancelled_balance AND refundable_amount <= cancelled_deposit)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_booking_cancellations ADD CONSTRAINT boat_booking_cancellations_type_check CHECK (cancellation_type IN ('partial', 'full'))");
+            DB::statement("ALTER TABLE boat_booking_cancellations ADD CONSTRAINT boat_booking_cancellations_source_check CHECK (cancellation_source IN ('guest', 'provider', 'weather', 'no_show', 'other'))");
+            DB::statement("ALTER TABLE boat_booking_cancellations ADD CONSTRAINT boat_booking_cancellations_reason_check CHECK (btrim(reason) <> '')");
+            DB::statement('ALTER TABLE boat_booking_cancellations ADD CONSTRAINT boat_booking_cancellations_amounts_check CHECK (cancelled_amount >= 0 AND cancelled_deposit >= 0 AND cancelled_balance >= 0 AND refundable_amount >= 0 AND cancelled_amount = cancelled_deposit + cancelled_balance AND refundable_amount <= cancelled_deposit)');
+        }
     }
 
     public function down(): void

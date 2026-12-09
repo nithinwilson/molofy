@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import {
-    BButton,
-    BCard,
-    BCardBody,
-    BCardHeader,
-} from 'bootstrap-vue-next';
+import { BButton, BCard, BCardBody, BCardHeader } from 'bootstrap-vue-next';
 import SecurityController from '@/actions/App/Modules/Auth/Http/Controllers/Settings/SecurityController';
 import InputError from '@/theme/components/InputError.vue';
 import PasswordInput from '@/theme/components/PasswordInput.vue';
@@ -20,7 +15,6 @@ type Props = {
     ManageTwoFactorProps;
 
 const props = defineProps<Props>();
-
 </script>
 
 <template>
@@ -58,7 +52,9 @@ const props = defineProps<Props>();
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label">New password</label>
+                    <label for="password" class="form-label"
+                        >New password</label
+                    >
                     <PasswordInput
                         id="password"
                         name="password"

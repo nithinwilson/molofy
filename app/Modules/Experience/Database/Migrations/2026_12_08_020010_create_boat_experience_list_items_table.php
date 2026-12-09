@@ -19,7 +19,9 @@ return new class extends Migration
             $table->unique(['experience_id', 'list_type', 'sort_order'], 'boat_experience_list_items_order_unique');
         });
 
-        DB::statement("ALTER TABLE boat_experience_list_items ADD CONSTRAINT boat_experience_list_items_list_type_check CHECK (list_type IN ('included', 'bring'))");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_experience_list_items ADD CONSTRAINT boat_experience_list_items_list_type_check CHECK (list_type IN ('included', 'bring'))");
+        }
     }
 
     public function down(): void

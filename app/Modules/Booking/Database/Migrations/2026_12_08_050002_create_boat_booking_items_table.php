@@ -25,8 +25,10 @@ return new class extends Migration
             $table->index('experience_category_id');
         });
 
-        DB::statement('ALTER TABLE boat_booking_items ADD CONSTRAINT boat_booking_items_quantity_check CHECK (quantity > 0 AND cancelled_quantity >= 0 AND cancelled_quantity <= quantity)');
-        DB::statement('ALTER TABLE boat_booking_items ADD CONSTRAINT boat_booking_items_amounts_check CHECK (unit_price >= 0 AND line_total >= 0 AND deposit_allocated >= 0 AND line_total = quantity * unit_price)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_booking_items ADD CONSTRAINT boat_booking_items_quantity_check CHECK (quantity > 0 AND cancelled_quantity >= 0 AND cancelled_quantity <= quantity)');
+            DB::statement('ALTER TABLE boat_booking_items ADD CONSTRAINT boat_booking_items_amounts_check CHECK (unit_price >= 0 AND line_total >= 0 AND deposit_allocated >= 0 AND line_total = quantity * unit_price)');
+        }
     }
 
     public function down(): void

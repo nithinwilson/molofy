@@ -17,6 +17,7 @@ class BoatBookingConsent extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatBooking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(BoatBooking::class, 'booking_id');

@@ -9,5 +9,6 @@ class Role extends SpatieRole
 {
     use HasTranslations;
 
+    /** @var list<string> */
     public array $translatable = ['label'];
 }

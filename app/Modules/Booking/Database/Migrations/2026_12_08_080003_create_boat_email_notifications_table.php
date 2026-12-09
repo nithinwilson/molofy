@@ -31,8 +31,10 @@ return new class extends Migration
             $table->index(['status', 'scheduled_at']);
         });
 
-        DB::statement("ALTER TABLE boat_email_notifications ADD CONSTRAINT boat_email_notifications_status_check CHECK (status IN ('queued', 'sending', 'sent', 'failed', 'cancelled'))");
-        DB::statement('ALTER TABLE boat_email_notifications ADD CONSTRAINT boat_email_notifications_attempt_count_check CHECK (attempt_count >= 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_email_notifications ADD CONSTRAINT boat_email_notifications_status_check CHECK (status IN ('queued', 'sending', 'sent', 'failed', 'cancelled'))");
+            DB::statement('ALTER TABLE boat_email_notifications ADD CONSTRAINT boat_email_notifications_attempt_count_check CHECK (attempt_count >= 0)');
+        }
     }
 
     public function down(): void

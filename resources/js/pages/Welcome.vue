@@ -21,10 +21,7 @@ const { t } = useTranslations();
                     <AuthLogo />
                     <div class="d-flex align-items-center gap-2">
                         <LanguageSwitcher />
-                        <Link
-                            v-if="$page.props.auth.user"
-                            :href="dashboard()"
-                        >
+                        <Link v-if="$page.props.auth.user" :href="dashboard()">
                             <BButton variant="primary">
                                 {{ t('Dashboard') }}
                             </BButton>
@@ -45,7 +42,11 @@ const { t } = useTranslations();
                         {{ t('A clean starting point for your application.') }}
                     </p>
                     <Link v-if="!$page.props.auth.user" :href="login()">
-                        <BButton variant="primary" size="lg" class="fw-semibold">
+                        <BButton
+                            variant="primary"
+                            size="lg"
+                            class="fw-semibold"
+                        >
                             {{ t('Get started') }}
                         </BButton>
                     </Link>

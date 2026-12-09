@@ -38,12 +38,7 @@ defineProps<{
                         </p>
                     </div>
 
-                    <BAlert
-                        v-if="status"
-                        show
-                        variant="success"
-                        class="mb-3"
-                    >
+                    <BAlert v-if="status" show variant="success" class="mb-3">
                         {{ status }}
                     </BAlert>
 

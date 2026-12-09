@@ -10,10 +10,7 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
-            input: [
-                'resources/js/theme/theme.scss',
-                'resources/js/app.ts',
-            ],
+            input: ['resources/js/theme/theme.scss', 'resources/js/app.ts'],
             refresh: true,
         }),
         inertia(),

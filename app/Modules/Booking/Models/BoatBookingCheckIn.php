@@ -20,26 +20,31 @@ class BoatBookingCheckIn extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatBooking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(BoatBooking::class, 'booking_id');
     }
 
+    /** @return BelongsTo<BoatDeparture, $this> */
     public function departure(): BelongsTo
     {
         return $this->belongsTo(BoatDeparture::class, 'departure_id');
     }
 
+    /** @return BelongsTo<Provider, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function checkedInBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'checked_in_by_user_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function undoneBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'undone_by');

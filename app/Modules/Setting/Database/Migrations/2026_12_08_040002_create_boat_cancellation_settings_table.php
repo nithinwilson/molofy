@@ -22,9 +22,11 @@ return new class extends Migration
             $table->index('updated_by');
         });
 
-        DB::statement('ALTER TABLE boat_cancellation_settings ADD CONSTRAINT boat_cancellation_settings_hours_check CHECK (free_cancellation_hours >= 0)');
-        DB::statement('ALTER TABLE boat_cancellation_settings ADD CONSTRAINT boat_cancellation_settings_interval_check CHECK (effective_to IS NULL OR effective_from < effective_to)');
-        DB::statement("ALTER TABLE boat_cancellation_settings ADD CONSTRAINT boat_cancellation_settings_no_overlap EXCLUDE USING gist (tstzrange(effective_from, effective_to, '[)') WITH &&)");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_cancellation_settings ADD CONSTRAINT boat_cancellation_settings_hours_check CHECK (free_cancellation_hours >= 0)');
+            DB::statement('ALTER TABLE boat_cancellation_settings ADD CONSTRAINT boat_cancellation_settings_interval_check CHECK (effective_to IS NULL OR effective_from < effective_to)');
+            DB::statement("ALTER TABLE boat_cancellation_settings ADD CONSTRAINT boat_cancellation_settings_no_overlap EXCLUDE USING gist (tstzrange(effective_from, effective_to, '[)') WITH &&)");
+        }
     }
 
     public function down(): void

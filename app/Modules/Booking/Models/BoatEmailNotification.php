@@ -19,16 +19,19 @@ class BoatEmailNotification extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatBooking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(BoatBooking::class, 'booking_id');
     }
 
+    /** @return BelongsTo<Provider, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
     }
 
+    /** @return BelongsTo<EmailTemplate, $this> */
     public function template(): BelongsTo
     {
         return $this->belongsTo(EmailTemplate::class, 'template_id');

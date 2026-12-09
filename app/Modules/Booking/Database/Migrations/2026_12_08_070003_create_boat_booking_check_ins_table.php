@@ -29,10 +29,12 @@ return new class extends Migration
             $table->index('undone_by');
         });
 
-        DB::statement("ALTER TABLE boat_booking_check_ins ADD CONSTRAINT boat_booking_check_ins_scan_method_check CHECK (scan_method IN ('qr', 'manual'))");
-        DB::statement('ALTER TABLE boat_booking_check_ins ADD CONSTRAINT boat_booking_check_ins_counts_check CHECK (guest_count >= 0 AND seat_count >= 0)');
-        DB::statement("ALTER TABLE boat_booking_check_ins ADD CONSTRAINT boat_booking_check_ins_undo_check CHECK ((undone_at IS NULL AND undone_by IS NULL AND undo_reason IS NULL) OR (undone_at IS NOT NULL AND undone_by IS NOT NULL AND undo_reason IS NOT NULL AND btrim(undo_reason) <> ''))");
-        DB::statement('CREATE UNIQUE INDEX boat_booking_check_ins_active_booking_unique ON boat_booking_check_ins (booking_id) WHERE undone_at IS NULL');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_booking_check_ins ADD CONSTRAINT boat_booking_check_ins_scan_method_check CHECK (scan_method IN ('qr', 'manual'))");
+            DB::statement('ALTER TABLE boat_booking_check_ins ADD CONSTRAINT boat_booking_check_ins_counts_check CHECK (guest_count >= 0 AND seat_count >= 0)');
+            DB::statement("ALTER TABLE boat_booking_check_ins ADD CONSTRAINT boat_booking_check_ins_undo_check CHECK ((undone_at IS NULL AND undone_by IS NULL AND undo_reason IS NULL) OR (undone_at IS NOT NULL AND undone_by IS NOT NULL AND undo_reason IS NOT NULL AND btrim(undo_reason) <> ''))");
+            DB::statement('CREATE UNIQUE INDEX boat_booking_check_ins_active_booking_unique ON boat_booking_check_ins (booking_id) WHERE undone_at IS NULL');
+        }
     }
 
     public function down(): void

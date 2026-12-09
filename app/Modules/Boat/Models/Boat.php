@@ -25,6 +25,7 @@ class Boat extends Model
 
     protected $guarded = [];
 
+    /** @var list<string> */
     public array $translatable = [
         'description',
         'boat_type_label',
@@ -46,16 +47,19 @@ class Boat extends Model
         ];
     }
 
+    /** @return BelongsTo<Provider, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
     }
 
+    /** @return HasMany<BoatImage, $this> */
     public function images(): HasMany
     {
         return $this->hasMany(BoatImage::class);
     }
 
+    /** @return BelongsToMany<BoatAmenityCatalog, $this> */
     public function amenities(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -66,16 +70,19 @@ class Boat extends Model
         );
     }
 
+    /** @return HasMany<BoatExperience, $this> */
     public function experiences(): HasMany
     {
         return $this->hasMany(BoatExperience::class);
     }
 
+    /** @return HasMany<BoatDeparture, $this> */
     public function departures(): HasMany
     {
         return $this->hasMany(BoatDeparture::class);
     }
 
+    /** @return HasMany<BoatDepositSetting, $this> */
     public function depositSettings(): HasMany
     {
         return $this->hasMany(BoatDepositSetting::class);

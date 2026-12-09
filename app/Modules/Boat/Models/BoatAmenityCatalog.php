@@ -14,6 +14,7 @@ class BoatAmenityCatalog extends Model
 
     protected $guarded = [];
 
+    /** @var list<string> */
     public array $translatable = [
         'name',
     ];
@@ -25,6 +26,7 @@ class BoatAmenityCatalog extends Model
         ];
     }
 
+    /** @return BelongsToMany<Boat, $this> */
     public function boats(): BelongsToMany
     {
         return $this->belongsToMany(

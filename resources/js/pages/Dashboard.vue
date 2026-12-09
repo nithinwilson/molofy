@@ -3,9 +3,7 @@ import { Head, usePage } from '@inertiajs/vue3';
 import { BCard, BCardBody, BCol, BRow } from 'bootstrap-vue-next';
 import { computed } from 'vue';
 import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
-import StatCard, {
-    type StatItem,
-} from '@/theme/components/StatCard.vue';
+import StatCard, { type StatItem } from '@/theme/components/StatCard.vue';
 
 const page = usePage();
 const userName = computed(() => page.props.auth?.user?.name ?? 'there');
@@ -50,18 +48,14 @@ const stats: StatItem[] = [
         <BCardBody>
             <h4 class="mb-1">Hello, {{ userName }}</h4>
             <p class="text-muted mb-0">
-                Welcome to your dashboard. Use the sidebar to manage your account.
+                Welcome to your dashboard. Use the sidebar to manage your
+                account.
             </p>
         </BCardBody>
     </BCard>
 
     <BRow class="g-3">
-        <BCol
-            v-for="(item, index) in stats"
-            :key="index"
-            xl="4"
-            md="6"
-        >
+        <BCol v-for="(item, index) in stats" :key="index" xl="4" md="6">
             <StatCard :item="item" />
         </BCol>
     </BRow>

@@ -22,6 +22,7 @@ class BoatExperience extends Model
 
     protected $guarded = [];
 
+    /** @var list<string> */
     public array $translatable = [
         'title',
         'short_description',
@@ -39,16 +40,19 @@ class BoatExperience extends Model
         ];
     }
 
+    /** @return BelongsTo<Boat, $this> */
     public function boat(): BelongsTo
     {
         return $this->belongsTo(Boat::class);
     }
 
+    /** @return HasMany<BoatExperienceItinerary, $this> */
     public function itineraries(): HasMany
     {
         return $this->hasMany(BoatExperienceItinerary::class, 'experience_id')->orderBy('sort_order');
     }
 
+    /** @return HasMany<BoatExperienceListItem, $this> */
     public function includedItems(): HasMany
     {
         return $this->hasMany(BoatExperienceListItem::class, 'experience_id')
@@ -56,6 +60,7 @@ class BoatExperience extends Model
             ->orderBy('sort_order');
     }
 
+    /** @return HasMany<BoatExperienceListItem, $this> */
     public function bringItems(): HasMany
     {
         return $this->hasMany(BoatExperienceListItem::class, 'experience_id')
@@ -63,26 +68,31 @@ class BoatExperience extends Model
             ->orderBy('sort_order');
     }
 
+    /** @return HasMany<BoatExperienceImage, $this> */
     public function images(): HasMany
     {
         return $this->hasMany(BoatExperienceImage::class, 'experience_id');
     }
 
+    /** @return HasMany<BoatExperienceCategory, $this> */
     public function categories(): HasMany
     {
         return $this->hasMany(BoatExperienceCategory::class, 'experience_id');
     }
 
+    /** @return HasMany<BoatExperienceSeason, $this> */
     public function seasons(): HasMany
     {
         return $this->hasMany(BoatExperienceSeason::class, 'experience_id');
     }
 
+    /** @return HasMany<BoatDepositSetting, $this> */
     public function depositSettings(): HasMany
     {
         return $this->hasMany(BoatDepositSetting::class, 'experience_id');
     }
 
+    /** @return HasMany<BoatDeparture, $this> */
     public function departures(): HasMany
     {
         return $this->hasMany(BoatDeparture::class, 'experience_id');

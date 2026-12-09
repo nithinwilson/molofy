@@ -19,9 +19,7 @@ const showRecoveryInput = ref(false);
 const code = ref('');
 
 const heading = computed(() =>
-    showRecoveryInput.value
-        ? 'Recovery code'
-        : 'Two-factor verification',
+    showRecoveryInput.value ? 'Recovery code' : 'Two-factor verification',
 );
 
 const description = computed(() =>

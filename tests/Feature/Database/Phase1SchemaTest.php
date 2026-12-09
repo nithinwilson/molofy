@@ -42,7 +42,7 @@ test('a provider can attach a user with membership data', function () {
 
     expect($provider->users()->sole()->is($user))->toBeTrue()
         ->and($provider->users()->sole()->pivot->role)->toBe('owner')
-        ->and($provider->users()->sole()->pivot->is_active)->toBeTrue();
+        ->and((bool) $provider->users()->sole()->pivot->is_active)->toBeTrue();
 });
 
 test('duplicate provider membership is rejected', function () {

@@ -12,10 +12,12 @@ class BoatExperienceItinerary extends Model
 
     protected $guarded = [];
 
+    /** @var list<string> */
     public array $translatable = [
         'title',
     ];
 
+    /** @return BelongsTo<BoatExperience, $this> */
     public function experience(): BelongsTo
     {
         return $this->belongsTo(BoatExperience::class, 'experience_id');

@@ -28,16 +28,19 @@ class BoatBookingItem extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatBooking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(BoatBooking::class, 'booking_id');
     }
 
+    /** @return BelongsTo<BoatExperienceCategory, $this> */
     public function experienceCategory(): BelongsTo
     {
         return $this->belongsTo(BoatExperienceCategory::class, 'experience_category_id');
     }
 
+    /** @return HasMany<BoatBookingCancellationItem, $this> */
     public function cancellationItems(): HasMany
     {
         return $this->hasMany(BoatBookingCancellationItem::class, 'booking_item_id');

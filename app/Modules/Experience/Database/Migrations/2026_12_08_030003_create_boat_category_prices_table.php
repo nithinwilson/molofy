@@ -23,10 +23,12 @@ return new class extends Migration
             $table->index(['experience_category_id', 'start_date', 'end_date'], 'boat_category_prices_lookup_index');
         });
 
-        DB::statement("ALTER TABLE boat_category_prices ADD CONSTRAINT boat_category_prices_period_type_check CHECK (period_type IN ('season', 'month', 'week', 'day'))");
-        DB::statement('ALTER TABLE boat_category_prices ADD CONSTRAINT boat_category_prices_dates_check CHECK (start_date <= end_date)');
-        DB::statement('ALTER TABLE boat_category_prices ADD CONSTRAINT boat_category_prices_price_check CHECK (price >= 0)');
-        DB::statement("ALTER TABLE boat_category_prices ADD CONSTRAINT boat_category_prices_no_overlap EXCLUDE USING gist (experience_category_id WITH =, period_type WITH =, daterange(start_date, end_date, '[]') WITH &&)");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_category_prices ADD CONSTRAINT boat_category_prices_period_type_check CHECK (period_type IN ('season', 'month', 'week', 'day'))");
+            DB::statement('ALTER TABLE boat_category_prices ADD CONSTRAINT boat_category_prices_dates_check CHECK (start_date <= end_date)');
+            DB::statement('ALTER TABLE boat_category_prices ADD CONSTRAINT boat_category_prices_price_check CHECK (price >= 0)');
+            DB::statement("ALTER TABLE boat_category_prices ADD CONSTRAINT boat_category_prices_no_overlap EXCLUDE USING gist (experience_category_id WITH =, period_type WITH =, daterange(start_date, end_date, '[]') WITH &&)");
+        }
     }
 
     public function down(): void

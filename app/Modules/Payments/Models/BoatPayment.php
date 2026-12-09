@@ -26,11 +26,13 @@ class BoatPayment extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatBooking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(BoatBooking::class, 'booking_id');
     }
 
+    /** @return HasMany<BoatRefund, $this> */
     public function refunds(): HasMany
     {
         return $this->hasMany(BoatRefund::class, 'payment_id');

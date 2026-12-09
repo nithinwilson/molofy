@@ -1,12 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import {
-    BButton,
-    BCard,
-    BCol,
-    BContainer,
-    BRow,
-} from 'bootstrap-vue-next';
+import { BButton, BCard, BCol, BContainer, BRow } from 'bootstrap-vue-next';
 import AuthLogo from '@/theme/components/AuthLogo.vue';
 import InputError from '@/theme/components/InputError.vue';
 import PasswordInput from '@/theme/components/PasswordInput.vue';

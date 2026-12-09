@@ -30,11 +30,13 @@ class Provider extends Model
         ];
     }
 
+    /** @return HasMany<Boat, $this> */
     public function boats(): HasMany
     {
         return $this->hasMany(Boat::class);
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'provider_users')
@@ -42,36 +44,43 @@ class Provider extends Model
             ->withTimestamps();
     }
 
+    /** @return BelongsToMany<ProviderType, $this> */
     public function providerTypes(): BelongsToMany
     {
         return $this->belongsToMany(ProviderType::class, 'provider_type_assignments');
     }
 
+    /** @return HasMany<ProviderUser, $this> */
     public function memberships(): HasMany
     {
         return $this->hasMany(ProviderUser::class);
     }
 
+    /** @return HasMany<ProviderAddress, $this> */
     public function addresses(): HasMany
     {
         return $this->hasMany(ProviderAddress::class);
     }
 
+    /** @return HasOne<BoatProviderScanAccess, $this> */
     public function scanAccess(): HasOne
     {
         return $this->hasOne(BoatProviderScanAccess::class);
     }
 
+    /** @return HasMany<BoatBookingCheckIn, $this> */
     public function checkIns(): HasMany
     {
         return $this->hasMany(BoatBookingCheckIn::class);
     }
 
+    /** @return HasMany<BoatEmailNotification, $this> */
     public function notifications(): HasMany
     {
         return $this->hasMany(BoatEmailNotification::class);
     }
 
+    /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);

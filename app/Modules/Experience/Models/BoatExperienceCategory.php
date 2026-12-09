@@ -21,6 +21,7 @@ class BoatExperienceCategory extends Model
 
     protected $guarded = [];
 
+    /** @var list<string> */
     public array $translatable = [
         'name',
     ];
@@ -34,16 +35,19 @@ class BoatExperienceCategory extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatExperience, $this> */
     public function experience(): BelongsTo
     {
         return $this->belongsTo(BoatExperience::class, 'experience_id');
     }
 
+    /** @return HasMany<BoatCategoryPrice, $this> */
     public function prices(): HasMany
     {
         return $this->hasMany(BoatCategoryPrice::class, 'experience_category_id');
     }
 
+    /** @return HasMany<BoatBookingItem, $this> */
     public function bookingItems(): HasMany
     {
         return $this->hasMany(BoatBookingItem::class, 'experience_category_id');

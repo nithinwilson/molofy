@@ -40,61 +40,73 @@ class BoatBooking extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatDeparture, $this> */
     public function departure(): BelongsTo
     {
         return $this->belongsTo(BoatDeparture::class, 'departure_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_user_id');
     }
 
+    /** @return HasMany<BoatBookingItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(BoatBookingItem::class, 'booking_id');
     }
 
+    /** @return HasMany<BoatPayment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(BoatPayment::class, 'booking_id');
     }
 
+    /** @return HasMany<BoatBookingHold, $this> */
     public function holds(): HasMany
     {
         return $this->hasMany(BoatBookingHold::class, 'booking_id');
     }
 
+    /** @return HasMany<BoatBookingMove, $this> */
     public function moves(): HasMany
     {
         return $this->hasMany(BoatBookingMove::class, 'booking_id');
     }
 
+    /** @return HasMany<BoatBookingCheckIn, $this> */
     public function checkIns(): HasMany
     {
         return $this->hasMany(BoatBookingCheckIn::class, 'booking_id');
     }
 
+    /** @return HasMany<BoatBookingNote, $this> */
     public function notes(): HasMany
     {
         return $this->hasMany(BoatBookingNote::class, 'booking_id');
     }
 
+    /** @return HasMany<BoatBookingConsent, $this> */
     public function consents(): HasMany
     {
         return $this->hasMany(BoatBookingConsent::class, 'booking_id');
     }
 
+    /** @return HasMany<BoatEmailNotification, $this> */
     public function notifications(): HasMany
     {
         return $this->hasMany(BoatEmailNotification::class, 'booking_id');
     }
 
+    /** @return HasOne<BoatBookingTicket, $this> */
     public function ticket(): HasOne
     {
         return $this->hasOne(BoatBookingTicket::class, 'booking_id');
     }
 
+    /** @return HasMany<BoatBookingCancellation, $this> */
     public function cancellations(): HasMany
     {
         return $this->hasMany(BoatBookingCancellation::class, 'booking_id');

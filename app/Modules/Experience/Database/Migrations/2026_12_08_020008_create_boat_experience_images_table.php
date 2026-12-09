@@ -21,7 +21,9 @@ return new class extends Migration
             $table->index('experience_id');
         });
 
-        DB::statement('ALTER TABLE boat_experience_images ADD CONSTRAINT boat_experience_images_sort_order_check CHECK (sort_order >= 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE boat_experience_images ADD CONSTRAINT boat_experience_images_sort_order_check CHECK (sort_order >= 0)');
+        }
     }
 
     public function down(): void

@@ -18,11 +18,13 @@ class BoatBookingCancellationItem extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatBookingCancellation, $this> */
     public function cancellation(): BelongsTo
     {
         return $this->belongsTo(BoatBookingCancellation::class, 'cancellation_id');
     }
 
+    /** @return BelongsTo<BoatBookingItem, $this> */
     public function bookingItem(): BelongsTo
     {
         return $this->belongsTo(BoatBookingItem::class, 'booking_item_id');

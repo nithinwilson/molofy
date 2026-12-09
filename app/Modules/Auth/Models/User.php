@@ -16,6 +16,7 @@ use App\Modules\Setting\Models\BoatDepositSetting;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -80,6 +81,7 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /** @return BelongsToMany<Provider, $this> */
     public function providers(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -88,58 +90,81 @@ class User extends Authenticatable implements MustVerifyEmail
         )->withPivot(['role', 'is_active'])->withTimestamps();
     }
 
+    /** @return HasMany<BoatProviderScanAccess, $this> */
     public function scanAccessRenewals(): HasMany
     {
         return $this->hasMany(BoatProviderScanAccess::class, 'renewed_by');
     }
 
+    /** @return HasMany<BoatDepositSetting, $this> */
     public function updatedDepositSettings(): HasMany
     {
         return $this->hasMany(BoatDepositSetting::class, 'updated_by');
     }
 
+    /** @return HasMany<BoatCancellationSetting, $this> */
     public function updatedCancellationSettings(): HasMany
     {
         return $this->hasMany(BoatCancellationSetting::class, 'updated_by');
     }
 
+    /** @return HasMany<BoatBooking, $this> */
     public function bookings(): HasMany
     {
         return $this->hasMany(BoatBooking::class, 'customer_user_id');
     }
 
+    /** @return HasMany<BoatBookingNote, $this> */
     public function bookingNotes(): HasMany
     {
         return $this->hasMany(BoatBookingNote::class);
     }
 
+    /** @return HasMany<BoatBookingCancellation, $this> */
     public function bookingCancellations(): HasMany
     {
         return $this->hasMany(BoatBookingCancellation::class, 'cancelled_by');
     }
 
+    /** @return HasMany<BoatRefund, $this> */
     public function initiatedRefunds(): HasMany
     {
         return $this->hasMany(BoatRefund::class, 'initiated_by');
     }
 
+    /** @return HasMany<BoatBookingMove, $this> */
     public function bookingMoves(): HasMany
     {
         return $this->hasMany(BoatBookingMove::class, 'moved_by');
     }
 
+    /** @return HasMany<BoatBookingCheckIn, $this> */
     public function checkInsPerformed(): HasMany
     {
         return $this->hasMany(BoatBookingCheckIn::class, 'checked_in_by_user_id');
     }
 
+    /** @return HasMany<BoatBookingCheckIn, $this> */
     public function checkInsUndone(): HasMany
     {
         return $this->hasMany(BoatBookingCheckIn::class, 'undone_by');
     }
 
+    /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
+    }
+
+    /**
+     * Get the user's full name.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::get(
+            fn (): string => trim("{$this->first_name} {$this->last_name}"),
+        );
     }
 }

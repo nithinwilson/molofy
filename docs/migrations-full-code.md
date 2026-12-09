@@ -1,7 +1,7 @@
 # MOLOFY Phase 1 — Boat Booking Module — Full Migration Code
 
 **Supersedes the previous draft.** The client (Claudius Kleinfelder) confirmed a much narrower Phase 1 in the
-*"Phase 1 Boat Booking Module Requirements"* document (Nov 2026 follow-up): a booking interface for a **fixed
+_"Phase 1 Boat Booking Module Requirements"_ document (Nov 2026 follow-up): a booking interface for a **fixed
 set of three boats** from different operators (one large boat ≤300 guests, smaller boats ≤12 guests), Stripe
 **deposit-only** payment, QR e-tickets, two confirmation emails, and a basic administration. It explicitly
 **replaces** the earlier, broader Phase 1 baseline (provider self-registration, multi-provider marketplace,
@@ -9,16 +9,18 @@ Owner Cockpit, guest accounts, Boat Pool, roles/permissions, B2B, Camping, AI fe
 phases (Sections 4, 5, 7, 8 and 10 of the new document).
 
 **How this doc is organized.** For every table Phase 1 touches, you get two things:
+
 1. **"Already in the codebase"** — the real, current migration for that table (read from the repo, verbatim), with
    a column-by-column purpose/reference table, so this doc is a complete, standalone picture of the schema — not
    just a diff you have to mentally merge with something else.
-2. **New migration(s)** — only the columns/tables Phase 1 actually still needs, each with an explanation: *why* it's
-   needed, *which part of the requirements document* calls for it, and *how it lines up* with what already exists
+2. **New migration(s)** — only the columns/tables Phase 1 actually still needs, each with an explanation: _why_ it's
+   needed, _which part of the requirements document_ calls for it, and _how it lines up_ with what already exists
    (so nothing is duplicated — several fields the earlier draft proposed, e.g. `home_port`, `included_services`,
    `special_requests`, turned out to already exist once the real migrations were checked, and are called out below
    instead of re-added).
 
 Conventions followed (matching the existing codebase):
+
 - Anonymous migration classes (`return new class extends Migration { ... }`)
 - `$table->json(...)` for translatable/structured columns, matching the existing `spatie/laravel-translatable` usage
 - `decimal(12,2)` for new money columns, `decimal(12,4)` for stored rates (existing money columns are `decimal(10,2)`/`decimal(10,3)` until the normalization migration below runs)
@@ -33,6 +35,7 @@ Conventions followed (matching the existing codebase):
 `app/Modules/Provider/Database/Migrations/`
 
 ### Already in the codebase — `providers`
+
 ```php
 // 2026_12_01_000010_create_providers_table.php
 Schema::create('providers', function (Blueprint $table) {
@@ -42,9 +45,10 @@ Schema::create('providers', function (Blueprint $table) {
     $table->timestamps();
 });
 ```
-| Column | Purpose | Doc reference |
-|---|---|---|
-| `name` | Operator/company display name, translatable | 6.1 "For each operator: company name…" |
+
+| Column   | Purpose                                            | Doc reference                                          |
+| -------- | -------------------------------------------------- | ------------------------------------------------------ |
+| `name`   | Operator/company display name, translatable        | 6.1 "For each operator: company name…"                 |
 | `active` | Lets staff disable an operator without deleting it | implicit — supports closing a boat/operator (3.5, 9.4) |
 
 **Gap vs. Phase 1:** `providers` has no contact fields and no crew scan-access mechanism yet — both explicitly
@@ -53,6 +57,7 @@ required (6.1, 3.9). It also has none of the commercial/legal onboarding fields 
 staff, not self-registering (6.1, 7).
 
 ### New — `2026_12_04_000010_add_phase1_contact_fields_to_providers_table.php`
+
 ```php
 <?php
 
@@ -81,6 +86,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** 6.1 lists, for every operator, a "contact person, email and mobile number for booking notifications,
 accepted payment methods for the balance". None of that exists on `providers` today — it's just a name and an
 active flag.
@@ -91,6 +97,7 @@ workflow (approval, documents, `provider_user`) needs to exist yet — that's a 
 "Next-phase extension points").
 
 ### New — `2026_12_04_000020_create_operator_scan_access_table.php`
+
 ```php
 <?php
 
@@ -121,6 +128,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** "Each operator receives a private scan link protected by a PIN, which the administrator can renew" (3.9),
 and the scan page must be "protected against misuse, including repeated wrong PIN entries" (11.3). There is
 currently no table anywhere for this — crews have no `users` account (Section 5: "crews use the PIN-protected
@@ -138,6 +146,7 @@ implement the "protected against misuse" requirement directly in schema rather t
 `app/Modules/Boat/Database/Migrations/`
 
 ### Already in the codebase — `boats`, `boat_equipment`, `boat_images`
+
 ```php
 // 2026_12_01_000020_create_boats_table.php
 Schema::create('boats', function (Blueprint $table) {
@@ -185,25 +194,27 @@ Schema::create('boat_images', function (Blueprint $table) {
     $table->index(['boat_id', 'sort_order']);
 });
 ```
-| Column | Purpose | Doc reference |
-|---|---|---|
-| `provider_id` | Which operator runs this boat | 6.1 |
-| `boat_type_id` | Large vs. small boat type, and carries `boat_types.cancellation_time` (see below) | 2.1, 2.3 |
-| `name`, `description` | Translatable boat name/description | 3.2, 6.1 |
-| `languages_onboard` | Onboard languages | 6.1, 3.2 |
-| `pets_allowed` | Participation/requirement detail | 3.2 |
-| `home_port` | Already satisfies 6.1's "home port" field — **no new column needed here** | 6.1 |
-| `base_price`, `currency` | Reference price ("from" price shown on the offer list) | 3.1 |
-| `length`, `width`, `cabin`, `capacity` | Boat specs; `capacity` is the hard seat ceiling (≤300 / ≤12) | 2.3, 3.2 |
-| `skipper_included` | Whether a skipper comes with the boat — **not the same as skipper name/contact**, which is still missing | 6.1 |
-| `status` | Active/inactive flag | 9.4 ("close a departure or day") |
-| `deposit` | **Ambiguous single column** — doc comment literally says "Deposit or commission percentage", but 2.3 requires a percentage **or** a fixed amount per seat, which one decimal column can't distinguish | 2.3 |
+
+| Column                                 | Purpose                                                                                                                                                                                               | Doc reference                    |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `provider_id`                          | Which operator runs this boat                                                                                                                                                                         | 6.1                              |
+| `boat_type_id`                         | Large vs. small boat type, and carries `boat_types.cancellation_time` (see below)                                                                                                                     | 2.1, 2.3                         |
+| `name`, `description`                  | Translatable boat name/description                                                                                                                                                                    | 3.2, 6.1                         |
+| `languages_onboard`                    | Onboard languages                                                                                                                                                                                     | 6.1, 3.2                         |
+| `pets_allowed`                         | Participation/requirement detail                                                                                                                                                                      | 3.2                              |
+| `home_port`                            | Already satisfies 6.1's "home port" field — **no new column needed here**                                                                                                                             | 6.1                              |
+| `base_price`, `currency`               | Reference price ("from" price shown on the offer list)                                                                                                                                                | 3.1                              |
+| `length`, `width`, `cabin`, `capacity` | Boat specs; `capacity` is the hard seat ceiling (≤300 / ≤12)                                                                                                                                          | 2.3, 3.2                         |
+| `skipper_included`                     | Whether a skipper comes with the boat — **not the same as skipper name/contact**, which is still missing                                                                                              | 6.1                              |
+| `status`                               | Active/inactive flag                                                                                                                                                                                  | 9.4 ("close a departure or day") |
+| `deposit`                              | **Ambiguous single column** — doc comment literally says "Deposit or commission percentage", but 2.3 requires a percentage **or** a fixed amount per seat, which one decimal column can't distinguish | 2.3                              |
 
 **Gap vs. Phase 1:** `boats` is missing the skipper's name/contact (6.1), the per-boat online-seat cap (9.5), and a
-way to express a *fixed-per-seat* deposit, not just a percentage (2.3). `home_port` and `included`/onboard-language
+way to express a _fixed-per-seat_ deposit, not just a percentage (2.3). `home_port` and `included`/onboard-language
 fields turned out to already exist, so the previous draft's additions for those were dropped.
 
 ### New — `2026_12_05_000010_add_skipper_and_online_seat_cap_to_boats_table.php`
+
 ```php
 <?php
 
@@ -231,14 +242,16 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** 6.1 requires, per boat, "skipper's name and contact" — `skipper_included` only says a skipper exists, not
 who. 9.5 separately requires "Set the maximum number of seats bookable online per boat" as a boat-level cap,
 distinct from the already-existing per-departure `departure_inventory.online_capacity`.
 **Doc reference:** 6.1 (boat data fields), 9.5 (deposit and cancellation settings → online seat cap).
-**Alignment:** `max_online_seats` is the *ceiling*; the actual per-departure value the admin adjusts day to day is
+**Alignment:** `max_online_seats` is the _ceiling_; the actual per-departure value the admin adjusts day to day is
 the already-existing `departure_inventory.online_capacity` (see Trip module below) — this column just bounds it.
 
 ### New — `2026_12_05_000020_split_boats_deposit_column.php`
+
 ```php
 <?php
 
@@ -287,6 +300,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** "The deposit is set per boat or offer, as a percentage of the booking value or a fixed amount per seat"
 (2.3). The existing single `deposit` decimal column (whose own comment admits it's "Deposit or commission
 percentage") can only hold one number — it can't represent "20%" and "€15 per seat" as distinct things, and it
@@ -303,6 +317,7 @@ booking value or a fixed amount per seat").
 `app/Modules/Trip/Database/Migrations/`
 
 ### Already in the codebase — `trips`
+
 ```php
 // 2026_12_01_000030_create_trips_table.php
 Schema::create('trips', function (Blueprint $table) {
@@ -329,17 +344,18 @@ Schema::create('trips', function (Blueprint $table) {
     $table->timestamps();
 });
 ```
-| Column | Purpose | Doc reference |
-|---|---|---|
-| `title`, `subtitle`, `description` | Offer content | 3.2, 6.1 |
-| `itenary` *(sic — existing typo, kept as-is)* | Already satisfies "itinerary or stops" — **no new column needed** | 3.2, 6.1 |
-| `trip_type` | Distinguishes the one seat-based booking type Phase 1 has | 2.3, 3.5 ("no separate private-hire booking type") |
-| `duration_label` | Already satisfies "duration" display — **no new column needed** | 3.2, 6.1 |
-| `languages_onboard` | Per-offer language list (duplicates the boat-level one by design — an offer can differ) | 6.1 |
-| `departure_location_id`, `meeting_point`, `meeting_point_details` | Location + the **exact** meeting point with details (map link etc.) | 6.1, B12a |
-| `included_services`, `not_included_services`, `requirements` | Already satisfies "included services", and "what to bring"/"participation requirements" — **no new columns needed** | 3.2, 6.1 |
 
-**Gap vs. Phase 1:** critically, the document requires that *before booking and in the first confirmation* guests
+| Column                                                            | Purpose                                                                                                             | Doc reference                                      |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `title`, `subtitle`, `description`                                | Offer content                                                                                                       | 3.2, 6.1                                           |
+| `itenary` _(sic — existing typo, kept as-is)_                     | Already satisfies "itinerary or stops" — **no new column needed**                                                   | 3.2, 6.1                                           |
+| `trip_type`                                                       | Distinguishes the one seat-based booking type Phase 1 has                                                           | 2.3, 3.5 ("no separate private-hire booking type") |
+| `duration_label`                                                  | Already satisfies "duration" display — **no new column needed**                                                     | 3.2, 6.1                                           |
+| `languages_onboard`                                               | Per-offer language list (duplicates the boat-level one by design — an offer can differ)                             | 6.1                                                |
+| `departure_location_id`, `meeting_point`, `meeting_point_details` | Location + the **exact** meeting point with details (map link etc.)                                                 | 6.1, B12a                                          |
+| `included_services`, `not_included_services`, `requirements`      | Already satisfies "included services", and "what to bring"/"participation requirements" — **no new columns needed** | 3.2, 6.1                                           |
+
+**Gap vs. Phase 1:** critically, the document requires that _before booking and in the first confirmation_ guests
 see only "the general departure area", with the exact `meeting_point` reserved for the second confirmation 24h
 out (3.2, B12a) — "so that guests cannot bypass Claudius Kleinfelder before the free cancellation period ends."
 The existing single `meeting_point` column can't support that distinction; it would leak the exact point early.
@@ -347,6 +363,7 @@ There's also nowhere to store "practical arrival information (for example parkin
 confirmation, and no per-offer deposit override.
 
 ### New — `2026_12_05_000030_add_phase1_fields_to_trips_table.php`
+
 ```php
 <?php
 
@@ -377,6 +394,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** see the gap above — this is the one place where the existing schema would actively violate a stated
 requirement (leaking the exact meeting point early) if left unchanged.
 **Doc reference:** 3.2 ("Before booking and in the first confirmation, show only the general departure area… The
@@ -387,6 +405,7 @@ and are simply gated by send-timing in the app, not schema; `general_departure_a
 field.
 
 ### Already in the codebase — `departures`, `departure_inventory`, `seat_holds`, `seasons`, `trip_passenger_prices`
+
 ```php
 // 2026_12_01_000031_create_departures_table.php
 Schema::create('departures', function (Blueprint $table) {
@@ -445,15 +464,16 @@ Schema::create('trip_passenger_prices', function (Blueprint $table) {
     $table->timestamps();
 });
 ```
-| Table / column | Purpose | Doc reference |
-|---|---|---|
-| `departures.status` (plain string, not an enum) | Already takes `scheduled`/`completed`/`cancelled` — can take a new `closed` value with **no type change**, since it's a string | 9.4 |
-| `departures.canceled_date`, `notes` | Weather cancellation etc. | 3.4 ("If a departure is cancelled, for example for weather…") |
-| `departure_inventory.online_capacity` | **Already is** "the maximum number of seats that can be booked online… adjusted per departure" (9.4) — no new column needed | 9.4, 3.5 |
-| `departure_inventory.available_capacity` | **Already is** "places available to Claudius Kleinfelder" that the admin adjusts manually, e.g. after the operator sells seats at the port (9.4) — no new column needed | 3.4, 9.4 |
-| `departure_inventory.sold_count`, `held_count` | Already give the app what it needs to enforce "cannot be set below the places already sold or held" at the application layer — no new column needed | 9.4 |
-| `seat_holds.session_token`, `expires_at` | Checkout hold mechanism (B08) — **missing a uniqueness guarantee**, see below | B08, C03 |
-| `trip_passenger_prices.price` | Per-category, per-season price — **missing currency** and **missing the "does this category use a seat" flag** that 3.3's B02 and C01 call for "per offer" | B02, B03, C01 |
+
+| Table / column                                  | Purpose                                                                                                                                                                 | Doc reference                                                 |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `departures.status` (plain string, not an enum) | Already takes `scheduled`/`completed`/`cancelled` — can take a new `closed` value with **no type change**, since it's a string                                          | 9.4                                                           |
+| `departures.canceled_date`, `notes`             | Weather cancellation etc.                                                                                                                                               | 3.4 ("If a departure is cancelled, for example for weather…") |
+| `departure_inventory.online_capacity`           | **Already is** "the maximum number of seats that can be booked online… adjusted per departure" (9.4) — no new column needed                                             | 9.4, 3.5                                                      |
+| `departure_inventory.available_capacity`        | **Already is** "places available to Claudius Kleinfelder" that the admin adjusts manually, e.g. after the operator sells seats at the port (9.4) — no new column needed | 3.4, 9.4                                                      |
+| `departure_inventory.sold_count`, `held_count`  | Already give the app what it needs to enforce "cannot be set below the places already sold or held" at the application layer — no new column needed                     | 9.4                                                           |
+| `seat_holds.session_token`, `expires_at`        | Checkout hold mechanism (B08) — **missing a uniqueness guarantee**, see below                                                                                           | B08, C03                                                      |
+| `trip_passenger_prices.price`                   | Per-category, per-season price — **missing currency** and **missing the "does this category use a seat" flag** that 3.3's B02 and C01 call for "per offer"              | B02, B03, C01                                                 |
 
 **Gap vs. Phase 1:** (1) closing/reopening a departure with a reason and an audit trail isn't modeled yet — only a
 bare status string; (2) `seat_holds.session_token` has no unique index, so "the booking engine must guarantee that
@@ -463,6 +483,7 @@ described as "configured per offer" (C01), which maps onto `trip_passenger_price
 row), not onto the global `passenger_categories` table.
 
 ### New — `2026_12_05_000040_add_closing_fields_to_departures_table.php`
+
 ```php
 <?php
 
@@ -489,14 +510,16 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** "Close or reopen a departure or day, for example for weather, with a reason" (9.4); "Closing a departure
 that has bookings shows a warning and lets the administrator cancel and refund those bookings in one step" (9.4).
 **Doc reference:** 9.4 (departures, availability and operators).
 **Alignment:** `departures.status` is a plain string, so the app can start writing `'closed'` into it with no
-schema change — this migration only adds the *why/who/when* that accompanies a closure, consistent with "each
+schema change — this migration only adds the _why/who/when_ that accompanies a closure, consistent with "each
 change is recorded with the administrator and time" (9.4).
 
 ### New — `2026_12_05_000050_add_unique_index_to_seat_holds_session_token.php`
+
 ```php
 <?php
 
@@ -521,6 +544,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** "Hold the places for a limited time during payment so that simultaneous checkouts cannot sell the same
 places. This is essential for the large boat, where many guests may book the same departure at once" (B08); "Test
 the booking engine with simultaneous purchases for the last seats of a departure, including on the large boat"
@@ -529,6 +553,7 @@ the booking engine with simultaneous purchases for the last seats of a departure
 **Alignment:** closes a concrete race-condition gap in the existing table rather than adding new concepts.
 
 ### New — `2026_12_05_000060_add_currency_and_seat_usage_to_trip_passenger_prices_table.php`
+
 ```php
 <?php
 
@@ -555,6 +580,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** every other money column in the schema is getting an explicit `currency` (see Booking/Payments modules
 below) — `trip_passenger_prices.price` was the one money column left without one. Separately, "Categories that do
 not use a place, such as infants, are configured per offer" (C01) — "per offer" is `trip_passenger_prices`
@@ -571,6 +597,7 @@ could use a seat on one offer and not on another.
 `app/Modules/Catalog/Database/Migrations/`
 
 ### Already in the codebase — `locations`, `experiences`, `boat_types`, `equipment`, `passenger_categories`
+
 ```php
 // create_locations_table.php
 Schema::create('locations', function (Blueprint $table) {
@@ -609,16 +636,17 @@ Schema::create('passenger_categories', function (Blueprint $table) {
     $table->unsignedTinyInteger('to_age')->nullable(); // null = no upper age limit
 });
 ```
-| Table / column | Purpose | Doc reference |
-|---|---|---|
-| `boat_types.cancellation_time` | **Already is** the free-cancellation-period mechanism — "free cancellation is possible until 24 hours before departure… Only the Claudius Kleinfelder administration can change this period" (2.3, 9.5) | 2.3, 9.5 |
-| `passenger_categories.from_age`/`to_age` | Guest category age bands (adult/child/infant) | C01, B02 |
-| `locations`, `experiences`, `equipment` | Not called out for any Phase 1 change | — |
+
+| Table / column                           | Purpose                                                                                                                                                                                                 | Doc reference |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `boat_types.cancellation_time`           | **Already is** the free-cancellation-period mechanism — "free cancellation is possible until 24 hours before departure… Only the Claudius Kleinfelder administration can change this period" (2.3, 9.5) | 2.3, 9.5      |
+| `passenger_categories.from_age`/`to_age` | Guest category age bands (adult/child/infant)                                                                                                                                                           | C01, B02      |
+| `locations`, `experiences`, `equipment`  | Not called out for any Phase 1 change                                                                                                                                                                   | —             |
 
 **No new migrations in this module.** `boat_types.cancellation_time` already gives the admin exactly the single,
-admin-changeable value 9.5 describes; Phase 1 doesn't need a separate global setting for it. (It's a per-*boat
-type*, not a single platform-wide number — reasonable, since the document's "only the administration can change
-it" is about *who* can change it, not that there must be exactly one value system-wide.) The snapshot of this value
+admin-changeable value 9.5 describes; Phase 1 doesn't need a separate global setting for it. (It's a per-_boat
+type_, not a single platform-wide number — reasonable, since the document's "only the administration can change
+it" is about _who_ can change it, not that there must be exactly one value system-wide.) The snapshot of this value
 at booking time is added to `boat_bookings` below, so a later change to `boat_types.cancellation_time` never alters
 an existing booking's rule.
 
@@ -629,6 +657,7 @@ an existing booking's rule.
 `app/Modules/Booking/Database/Migrations/`
 
 ### Already in the codebase — `boat_bookings`, `booking_passenger_categories`, `booking_contact_details`, `tickets`
+
 ```php
 // 2026_12_01_000040_create_bookings_table.php
 Schema::create('boat_bookings', function (Blueprint $table) {
@@ -687,28 +716,30 @@ Schema::create('tickets', function (Blueprint $table) {
     $table->timestamps();
 });
 ```
-| Column | Purpose | Doc reference |
-|---|---|---|
-| `boat_bookings.booking_number` | Already gives the unique booking reference (B10's `MLF-YYYY-nnnnn` format is just an app-level generation rule for this column — no schema change) | B10, B11 |
-| `boat_bookings.status` enum | Already includes `cancelled`/`refunded`/`onboarded` — covers most of the booking lifecycle | B09, B10, 3.9 |
-| `boat_bookings.total_amount`/`online_deposit`/`balance_to_pay` | The three figures shown throughout (B03, B06) — present, but need currency (below) | B03, B06, B12 |
-| `boat_bookings.operator_id` → `users` | Pre-existing, unrelated staff-assignment hook — **not used for crew check-in**, since crews have no `users` account in Phase 1 | — |
-| `boat_bookings.checked_in_at` | **Already is** the "whole booking marked as boarded" timestamp (3.9) — no new column needed | 3.9 |
-| `booking_contact_details.referral_source`, `special_requests` | **Already satisfy** "referral source and special requests or allergies" (3.6) — no new columns needed | 3.6 |
-| `booking_contact_details.newsletter_consent` | **Already satisfies** "optional marketing consent" separate from booking acknowledgements (3.6) — no new column needed, just reused | 3.6 |
-| `booking_contact_details.street_house_number`/`postal_code_city`/`country` | **Already satisfy** the "address" field (3.6) — no new JSON `address` column needed | 3.6 |
-| `tickets.secure_token_hash`, `qr_data`, `pdf_path` | Already is exactly the QR + PDF e-ticket Phase 1 needs, one per booking — no new columns needed | 3.9, B12 |
+
+| Column                                                                     | Purpose                                                                                                                                            | Doc reference |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `boat_bookings.booking_number`                                             | Already gives the unique booking reference (B10's `MLF-YYYY-nnnnn` format is just an app-level generation rule for this column — no schema change) | B10, B11      |
+| `boat_bookings.status` enum                                                | Already includes `cancelled`/`refunded`/`onboarded` — covers most of the booking lifecycle                                                         | B09, B10, 3.9 |
+| `boat_bookings.total_amount`/`online_deposit`/`balance_to_pay`             | The three figures shown throughout (B03, B06) — present, but need currency (below)                                                                 | B03, B06, B12 |
+| `boat_bookings.operator_id` → `users`                                      | Pre-existing, unrelated staff-assignment hook — **not used for crew check-in**, since crews have no `users` account in Phase 1                     | —             |
+| `boat_bookings.checked_in_at`                                              | **Already is** the "whole booking marked as boarded" timestamp (3.9) — no new column needed                                                        | 3.9           |
+| `booking_contact_details.referral_source`, `special_requests`              | **Already satisfy** "referral source and special requests or allergies" (3.6) — no new columns needed                                              | 3.6           |
+| `booking_contact_details.newsletter_consent`                               | **Already satisfies** "optional marketing consent" separate from booking acknowledgements (3.6) — no new column needed, just reused                | 3.6           |
+| `booking_contact_details.street_house_number`/`postal_code_city`/`country` | **Already satisfy** the "address" field (3.6) — no new JSON `address` column needed                                                                | 3.6           |
+| `tickets.secure_token_hash`, `qr_data`, `pdf_path`                         | Already is exactly the QR + PDF e-ticket Phase 1 needs, one per booking — no new columns needed                                                    | 3.9, B12      |
 
 **Gap vs. Phase 1:** (1) no currency anywhere on `boat_bookings`/`booking_passenger_categories`; (2) no snapshot of
 the deposit rule or cancellation window that applied at booking time, so a later settings change could silently
 alter history (2.3, 9.5); (3) no secure-access token for the guest's "reopen the booking" link (B11), since there's
 no guest account to key access off; (4) no booking language or confirmation-email send-tracking (B12/B12a/B13);
-(5) `tickets`/`boat_bookings.checked_in_at` records *that* boarding happened but not *which operator's scan link*
+(5) `tickets`/`boat_bookings.checked_in_at` records _that_ boarding happened but not _which operator's scan link_
 did it, nor a way to undo a mistaken check-in (3.9); (6) no formal cancellation/refund-decision record with a
 mandatory justification (9.3); (7) no GDPR-friendly soft delete on the PII-holding `booking_contact_details`
 (11.3, 11.5).
 
 ### New — `2026_12_06_000010_normalize_money_precision.php`
+
 ```php
 <?php
 
@@ -748,6 +779,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** the codebase currently mixes `decimal(10,2)` (`boats.base_price`) with `decimal(10,3)` everywhere else
 (`boat_bookings`, `booking_passenger_categories`, `payments`, `refunds`, `trip_passenger_prices`). The document
 requires "the same calculation of total, deposit and balance on the trip page, in checkout, in the Stripe payment,
@@ -758,6 +790,7 @@ risks rounding differences between those surfaces.
 than `(10,…)` also gives headroom for the large boat's up-to-300-guest group totals.
 
 ### New — `2026_12_06_000020_add_currency_to_boat_bookings_table.php`
+
 ```php
 <?php
 
@@ -782,6 +815,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** `boats.currency` exists, but nothing captures the currency actually charged on a specific booking —
 needed once more than one currency is possible across operators/markets, and simply good practice for a Stripe
 amount record.
@@ -789,6 +823,7 @@ amount record.
 period" needs unambiguous currency per row).
 
 ### New — `2026_12_06_000030_add_phase1_commercial_snapshot_and_access_fields_to_boat_bookings_table.php`
+
 ```php
 <?php
 
@@ -827,7 +862,9 @@ return new class extends Migration
     }
 };
 ```
+
 **Why, column by column:**
+
 - `deposit_type_snapshot` / `deposit_value_snapshot` — "The booking stores the total, deposit and balance at the
   time of booking so that later setting changes do not alter it" (2.3). Without these, a later change to
   `boats.deposit_type`/`deposit_value` or `trips.deposit_type`/`deposit_value` would be indistinguishable from the
@@ -843,9 +880,10 @@ return new class extends Migration
 - `first_confirmation_sent_at` / `second_confirmation_sent_at` — "repeated Stripe notifications or page reloads
   must not duplicate the booking or any email" (B13), and the second confirmation must be sent "once, 24 hours
   before departure… and not for cancelled bookings" (11.6 acceptance table). Both need an idempotency marker.
-**Doc reference:** 2.3, 9.5, 11.1, B11, B12, B12a, B13.
+  **Doc reference:** 2.3, 9.5, 11.1, B11, B12, B12a, B13.
 
 ### New — `2026_12_06_000040_add_boarding_check_detail_to_boat_bookings_table.php`
+
 ```php
 <?php
 
@@ -875,9 +913,10 @@ return new class extends Migration
     }
 };
 ```
-**Why:** `checked_in_at` already marks *that* a booking boarded, satisfying "Confirming the check-in marks the
+
+**Why:** `checked_in_at` already marks _that_ a booking boarded, satisfying "Confirming the check-in marks the
 whole booking as boarded with the time, so that the same ticket cannot be used twice" (3.9). It doesn't record
-*which operator's* scan link did it (needed once more than one operator can, in principle, scan — and for the scan
+_which operator's_ scan link did it (needed once more than one operator can, in principle, scan — and for the scan
 result/history shown in 9.2), nor does the document's "The administrator can undo a check-in made by mistake"
 (3.9) have anywhere to go.
 **Doc reference:** 3.9 (QR e-ticket and boarding check).
@@ -886,6 +925,7 @@ column's location — one check-in per booking, since "one booking has one refer
 all of its tickets" (3.4).
 
 ### New — `2026_12_06_000050_create_booking_cancellations_table.php`
+
 ```php
 <?php
 
@@ -918,7 +958,8 @@ return new class extends Migration
     }
 };
 ```
-**Why:** `boat_bookings.status` already *can* end up `cancelled`/`refunded`, and `canceled_date`/`notes` exist —
+
+**Why:** `boat_bookings.status` already _can_ end up `cancelled`/`refunded`, and `canceled_date`/`notes` exist —
 but nothing captures the mandatory justification, who requested it, or the specific refund decision (full/partial/
 none) the document requires: "Cancellations are never automatic; they are processed by the Claudius Kleinfelder
 administrator and must be justified" (2.3); "Cancel a booking with a mandatory justification. The administrator
@@ -926,10 +967,11 @@ sees whether the free cancellation period still applies and refunds the deposit 
 (9.3). A date-change also needs a target departure recorded (9.3: "Move a booking to another date or departure of
 the same offer").
 **Doc reference:** 2.3, 3.7 (cancellation and booking changes), 9.3 (cancellations, refunds and changes).
-**Alignment:** this is additive context *around* the existing `status`/`canceled_date` fields, not a replacement
+**Alignment:** this is additive context _around_ the existing `status`/`canceled_date` fields, not a replacement
 for them — the app still flips `boat_bookings.status`, this table records the "why" and "by whom".
 
 ### New — `2026_12_06_000060_add_phase1_fields_to_booking_contact_details_table.php`
+
 ```php
 <?php
 
@@ -957,8 +999,9 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** "obtain the required terms and privacy acknowledgements before payment" (B06) needs a recorded timestamp
-distinct from `newsletter_consent` (which already covers the *optional* marketing consent, per 3.6: "Required
+distinct from `newsletter_consent` (which already covers the _optional_ marketing consent, per 3.6: "Required
 booking acknowledgements are separate from optional marketing consent"). Soft deletes support "the agreed handling
 of data export and deletion requests" (11.3) without a hard, unrecoverable delete of PII.
 **Doc reference:** B06 (price review / consents before payment), 3.6, 11.3, 11.5.
@@ -972,6 +1015,7 @@ address already exist on this table and are **not** duplicated here.
 `app/Modules/Payments/Database/Migrations/`
 
 ### Already in the codebase — `payments`, `refunds`
+
 ```php
 // 2026_12_01_000040_create_payments_table.php
 Schema::create('payments', function (Blueprint $table) {
@@ -994,16 +1038,18 @@ Schema::create('refunds', function (Blueprint $table) {
     $table->timestamps();
 });
 ```
-| Column | Purpose | Doc reference |
-|---|---|---|
-| `payments.stripe_payment_id` | Already links to the Stripe side for reconciliation | B07, 9.6 |
-| `payments.status` | pending/completed/failed — covers B09's "pending, successful or failed result" | B09 |
-| `refunds.reason` | Already a free-text reason — pairs with the new `booking_cancellations.refund_decision` above (that's the structured full/partial/none decision; this is Stripe's own refund note) | 9.3 |
+
+| Column                       | Purpose                                                                                                                                                                            | Doc reference |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `payments.stripe_payment_id` | Already links to the Stripe side for reconciliation                                                                                                                                | B07, 9.6      |
+| `payments.status`            | pending/completed/failed — covers B09's "pending, successful or failed result"                                                                                                     | B09           |
+| `refunds.reason`             | Already a free-text reason — pairs with the new `booking_cancellations.refund_decision` above (that's the structured full/partial/none decision; this is Stripe's own refund note) | 9.3           |
 
 **Gap vs. Phase 1:** no currency on either table (same issue as `boat_bookings`), and nowhere to record a payment
 that succeeded but couldn't safely be turned into a confirmed booking (B14).
 
 ### New — `2026_12_06_000070_add_currency_to_payments_and_refunds_tables.php`
+
 ```php
 <?php
 
@@ -1036,10 +1082,12 @@ return new class extends Migration
     }
 };
 ```
+
 **Why/Doc reference:** same as the `boat_bookings` currency column above — B03, B07, 9.6 (deposit overview "export
 to CSV" needs an explicit currency per row rather than assuming EUR forever).
 
 ### New — `2026_12_06_000080_create_payment_issues_table.php`
+
 ```php
 <?php
 
@@ -1072,6 +1120,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** "if a payment succeeds but the places cannot safely be confirmed, prevent overselling, show the case in
 the administration, inform the Claudius Kleinfelder team by email and resolve it through refund or rebooking
 rather than leaving a misleading success message" (B14); "Show unresolved payment cases clearly so that they can be
@@ -1087,6 +1136,7 @@ the case where a Stripe payment exists but a booking row might not yet (or shoul
 `app/Modules/Core/Database/Migrations/` (new module — nothing currently exists here)
 
 ### New — `2026_12_07_000010_create_platform_settings_table.php`
+
 ```php
 <?php
 
@@ -1126,6 +1176,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** "places are held for 15 minutes during payment" and "the booking cutoff and all trip times use the local
 time of the departure port (Italian time, Europe/Rome, for the boats in this phase)" are both listed as
 **assumption defaults that Claudius Kleinfelder can request changed** (C03) — so they need to be configuration,
@@ -1136,6 +1187,7 @@ catch-all settings table. `key` as the primary key (not an auto-increment id) ke
 (`platform_settings::find('seat_hold_minutes')`-style).
 
 ### New — `2026_12_07_000020_create_admin_action_logs_table.php`
+
 ```php
 <?php
 
@@ -1177,6 +1229,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** every one of these is a distinct, explicit requirement: "Each change is recorded with the administrator
 and time" (9.4, availability adjustments), "Record each settings change with the administrator and time" (9.5),
 "Record administrator actions on bookings, refunds, availability, departures and settings with user and time"
@@ -1187,6 +1240,7 @@ in every section it appears (admin + action + subject + time). This is a deliber
 polymorphic `audit_logs` design the broader marketplace plan drafted — see "Next-phase extension points".
 
 ### New — `2026_12_07_000030_create_gdpr_requests_table.php`
+
 ```php
 <?php
 
@@ -1224,6 +1278,7 @@ return new class extends Migration
     }
 };
 ```
+
 **Why:** "Provide core consent handling and the agreed handling of data export and deletion requests" (11.3).
 **Doc reference:** 11.3, 11.5.
 **Alignment:** pairs with the `booking_contact_details` soft-delete added above — a deletion request can mark that
@@ -1253,17 +1308,17 @@ rebuilding the booking foundation" (Purpose and scope baseline). Nothing below n
 here as a map from each deferred feature to where its full table design already exists, so a later phase can pick
 it up instead of re-deriving it:
 
-| Deferred feature | Where it's already designed | What Phase 1 already prepared for it |
-|---|---|---|
-| Provider self-registration, commercial onboarding, `provider_user` pivot, documents, approval workflow | `docs/migration-plan-phase1.md` §2 (`providers` commercial fields, `provider_documents`, `provider_registration_drafts`, `provider_prefill_imports`) | `providers` already has `contact_person`/`email`/`mobile_number`; the later migration only needs to *add* columns, not restructure the table |
-| Stripe Connect split payouts (full payment model, Section 10 optional add-on) | `docs/migration-plan-phase1.md` §3 (`payment_commission_snapshots`) plus `providers.stripe_account_id`/`stripe_account_status` | `payments`/`refunds`/`boat_bookings` already carry `currency`; `boat_bookings` already snapshots the deposit rule, so a payout snapshot table can sit alongside it without altering history |
-| Apple/Google Wallet passes (Section 10 optional add-on) | `docs/migration-plan-phase1.md` §3 (`add_wallet_fields_to_tickets_table`) | `tickets` already exists with `secure_token_hash`/`qr_data`/`pdf_path`; wallet columns are a pure addition |
-| Guest accounts, passkeys, saved contact details, vehicle profiles, device management, notification preferences (Section 5, later phase) | `docs/migration-plan-phase1.md` §4 (`guest_profiles`, `vehicle_profiles`, `user_devices`, `notification_preferences`, `sensitive_action_confirmations`) | `booking_contact_details` already holds the structured address/consent fields a `guest_profiles` prefill would read from |
-| Boat Pool (Section 4, Stage 2) | `docs/migration-plan-phase1.md` §5 (`pool_requests`, `pool_matches`, `pool_credit_ledger`, `pool_notifications`) | `pool_requests.original_booking_id` can point straight at the existing `boat_bookings` |
-| Owner Cockpit (Section 8, later phase) | `docs/migration-plan-phase1.md` §6 (`harbor_board_entries`, `message_templates`, `booking_messages`, `review_syncs`, `ics_feed_subscriptions`, `occupancy_boost_windows`) | All reference `boats`/`providers`/`boat_bookings` as already shaped |
-| Full Master Admin, impersonation, moderation, price-import aliases, support inbox (Section 10, later phase) | `docs/migration-plan-phase1.md` §7 | `admin_action_logs` here can be widened into the fuller polymorphic `audit_logs` design in that plan rather than replaced |
-| Roles/permissions, multi-role workspace selection (needed once Owner Cockpit/B2B/Provider logins exist) | `docs/migration-plan-phase1.md` §1 (`roles`, `permissions`, `permission_role`, `role_user`, `user_workspaces`) | Phase 1 deliberately keeps `users` to CK administrators only, so this can be introduced later without migrating existing booking data |
-| AI-assisted features (price import, occupancy extraction, etc.) | `docs/migration-plan-phase1.md` §8 (`ai_jobs`, `feedback_classifications`) | n/a — excluded outright in Phase 1 (Section 12) |
-| Newsletter/marketing | `docs/migration-plan-phase1.md` §9 (`newsletter_subscriptions`) | `booking_contact_details.newsletter_consent` already captures the opt-in at booking time for later subscription sync |
-| Camping | `docs/migration-plan-phase1.md` §10 | `payments`/`refunds` would still need the polymorphic `payable_type`/`payable_id` change from that plan's §10.6 when this is built, since Phase 1 keeps the direct `boat_booking_id` FK |
-| B2B Travel Agency & Cruise Cockpit (separate Add-on document, not part of this Phase 1) | `docs/migration-plan-phase1.md` §11 | n/a |
+| Deferred feature                                                                                                                        | Where it's already designed                                                                                                                                               | What Phase 1 already prepared for it                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Provider self-registration, commercial onboarding, `provider_user` pivot, documents, approval workflow                                  | `docs/migration-plan-phase1.md` §2 (`providers` commercial fields, `provider_documents`, `provider_registration_drafts`, `provider_prefill_imports`)                      | `providers` already has `contact_person`/`email`/`mobile_number`; the later migration only needs to _add_ columns, not restructure the table                                                |
+| Stripe Connect split payouts (full payment model, Section 10 optional add-on)                                                           | `docs/migration-plan-phase1.md` §3 (`payment_commission_snapshots`) plus `providers.stripe_account_id`/`stripe_account_status`                                            | `payments`/`refunds`/`boat_bookings` already carry `currency`; `boat_bookings` already snapshots the deposit rule, so a payout snapshot table can sit alongside it without altering history |
+| Apple/Google Wallet passes (Section 10 optional add-on)                                                                                 | `docs/migration-plan-phase1.md` §3 (`add_wallet_fields_to_tickets_table`)                                                                                                 | `tickets` already exists with `secure_token_hash`/`qr_data`/`pdf_path`; wallet columns are a pure addition                                                                                  |
+| Guest accounts, passkeys, saved contact details, vehicle profiles, device management, notification preferences (Section 5, later phase) | `docs/migration-plan-phase1.md` §4 (`guest_profiles`, `vehicle_profiles`, `user_devices`, `notification_preferences`, `sensitive_action_confirmations`)                   | `booking_contact_details` already holds the structured address/consent fields a `guest_profiles` prefill would read from                                                                    |
+| Boat Pool (Section 4, Stage 2)                                                                                                          | `docs/migration-plan-phase1.md` §5 (`pool_requests`, `pool_matches`, `pool_credit_ledger`, `pool_notifications`)                                                          | `pool_requests.original_booking_id` can point straight at the existing `boat_bookings`                                                                                                      |
+| Owner Cockpit (Section 8, later phase)                                                                                                  | `docs/migration-plan-phase1.md` §6 (`harbor_board_entries`, `message_templates`, `booking_messages`, `review_syncs`, `ics_feed_subscriptions`, `occupancy_boost_windows`) | All reference `boats`/`providers`/`boat_bookings` as already shaped                                                                                                                         |
+| Full Master Admin, impersonation, moderation, price-import aliases, support inbox (Section 10, later phase)                             | `docs/migration-plan-phase1.md` §7                                                                                                                                        | `admin_action_logs` here can be widened into the fuller polymorphic `audit_logs` design in that plan rather than replaced                                                                   |
+| Roles/permissions, multi-role workspace selection (needed once Owner Cockpit/B2B/Provider logins exist)                                 | `docs/migration-plan-phase1.md` §1 (`roles`, `permissions`, `permission_role`, `role_user`, `user_workspaces`)                                                            | Phase 1 deliberately keeps `users` to CK administrators only, so this can be introduced later without migrating existing booking data                                                       |
+| AI-assisted features (price import, occupancy extraction, etc.)                                                                         | `docs/migration-plan-phase1.md` §8 (`ai_jobs`, `feedback_classifications`)                                                                                                | n/a — excluded outright in Phase 1 (Section 12)                                                                                                                                             |
+| Newsletter/marketing                                                                                                                    | `docs/migration-plan-phase1.md` §9 (`newsletter_subscriptions`)                                                                                                           | `booking_contact_details.newsletter_consent` already captures the opt-in at booking time for later subscription sync                                                                        |
+| Camping                                                                                                                                 | `docs/migration-plan-phase1.md` §10                                                                                                                                       | `payments`/`refunds` would still need the polymorphic `payable_type`/`payable_id` change from that plan's §10.6 when this is built, since Phase 1 keeps the direct `boat_booking_id` FK     |
+| B2B Travel Agency & Cruise Cockpit (separate Add-on document, not part of this Phase 1)                                                 | `docs/migration-plan-phase1.md` §11                                                                                                                                       | n/a                                                                                                                                                                                         |

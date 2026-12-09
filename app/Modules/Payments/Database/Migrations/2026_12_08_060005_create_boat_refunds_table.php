@@ -26,9 +26,11 @@ return new class extends Migration
             $table->index('initiated_by');
         });
 
-        DB::statement("ALTER TABLE boat_refunds ADD CONSTRAINT boat_refunds_status_check CHECK (status IN ('pending', 'succeeded', 'failed', 'cancelled'))");
-        DB::statement('ALTER TABLE boat_refunds ADD CONSTRAINT boat_refunds_amount_check CHECK (amount > 0)');
-        DB::statement("ALTER TABLE boat_refunds ADD CONSTRAINT boat_refunds_reason_check CHECK (btrim(reason) <> '')");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE boat_refunds ADD CONSTRAINT boat_refunds_status_check CHECK (status IN ('pending', 'succeeded', 'failed', 'cancelled'))");
+            DB::statement('ALTER TABLE boat_refunds ADD CONSTRAINT boat_refunds_amount_check CHECK (amount > 0)');
+            DB::statement("ALTER TABLE boat_refunds ADD CONSTRAINT boat_refunds_reason_check CHECK (btrim(reason) <> '')");
+        }
     }
 
     public function down(): void

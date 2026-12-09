@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import {
-    BButton,
-    BCard,
-    BCardBody,
-    BCardHeader,
-} from 'bootstrap-vue-next';
+import { BButton, BCard, BCardBody, BCardHeader } from 'bootstrap-vue-next';
 import { useAppearance } from '@/composables/useAppearance';
 import { useTranslations } from '@/composables/useTranslations';
 import LanguageSwitcher from '@/theme/components/LanguageSwitcher.vue';
@@ -37,7 +32,9 @@ const options: { value: Appearance; label: string }[] = [
                     v-for="option in options"
                     :key="option.value"
                     :variant="
-                        appearance === option.value ? 'primary' : 'outline-primary'
+                        appearance === option.value
+                            ? 'primary'
+                            : 'outline-primary'
                     "
                     @click="updateAppearance(option.value)"
                 >

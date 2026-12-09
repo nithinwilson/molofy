@@ -26,11 +26,13 @@ class BoatExperienceSeason extends Model
         ];
     }
 
+    /** @return BelongsTo<BoatExperience, $this> */
     public function experience(): BelongsTo
     {
         return $this->belongsTo(BoatExperience::class, 'experience_id');
     }
 
+    /** @return HasMany<BoatCategoryPrice, $this> */
     public function prices(): HasMany
     {
         return $this->hasMany(BoatCategoryPrice::class, 'season_id');

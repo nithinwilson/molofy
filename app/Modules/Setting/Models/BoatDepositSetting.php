@@ -22,16 +22,19 @@ class BoatDepositSetting extends Model
         ];
     }
 
+    /** @return BelongsTo<Boat, $this> */
     public function boat(): BelongsTo
     {
         return $this->belongsTo(Boat::class);
     }
 
+    /** @return BelongsTo<BoatExperience, $this> */
     public function experience(): BelongsTo
     {
         return $this->belongsTo(BoatExperience::class, 'experience_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');

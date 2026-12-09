@@ -10,10 +10,14 @@ trait SeedsTranslations
 {
     /**
      * Return configured locale codes.
+     *
+     * @return list<string>
      */
     protected function locales(): array
     {
-        return array_keys(config('localization.supported_locales', []));
+        $supported = config('localization.supported_locales', []);
+
+        return is_array($supported) ? array_map('strval', array_keys($supported)) : [];
     }
 
     /**
@@ -24,9 +28,10 @@ trait SeedsTranslations
      */
     protected function tr(array $values): array
     {
+        $first = reset($values);
         $fallback = $values[config('app.fallback_locale')]
             ?? $values[config('app.locale')]
-            ?? reset($values);
+            ?? ($first !== false ? $first : '');
 
         $out = [];
         foreach ($this->locales() as $locale) {

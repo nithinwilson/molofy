@@ -24,7 +24,9 @@ return new class extends Migration
             $table->timestampsTz();
         });
 
-        DB::statement("ALTER TABLE providers ADD CONSTRAINT providers_status_check CHECK (status IN ('active', 'inactive'))");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE providers ADD CONSTRAINT providers_status_check CHECK (status IN ('active', 'inactive'))");
+        }
     }
 
     public function down(): void

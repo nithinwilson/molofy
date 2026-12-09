@@ -4,21 +4,21 @@ namespace Database\Seeders;
 
 use App\Modules\Boat\Models\Boat;
 use App\Modules\Boat\Models\BoatAmenityCatalog;
-use App\Modules\Provider\Models\BoatProviderScanAccess;
-use Illuminate\Support\Facades\Hash;
 use App\Modules\Experience\Models\BoatCategoryPrice;
+use App\Modules\Experience\Models\BoatDeparture;
 use App\Modules\Experience\Models\BoatExperience;
 use App\Modules\Experience\Models\BoatExperienceCategory;
 use App\Modules\Experience\Models\BoatExperienceItinerary;
 use App\Modules\Experience\Models\BoatExperienceListItem;
-use App\Modules\Experience\Models\BoatDeparture;
 use App\Modules\Experience\Models\BoatExperienceSeason;
+use App\Modules\Provider\Models\BoatProviderScanAccess;
 use App\Modules\Provider\Models\Provider;
 use App\Modules\Provider\Models\ProviderType;
 use App\Modules\Setting\Models\BoatDepositSetting;
-use Illuminate\Support\Carbon;
 use Database\Seeders\Concerns\SeedsTranslations;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 
 class DemoProviderBoatSeeder extends Seeder
 {

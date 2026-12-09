@@ -58,11 +58,18 @@ const user = computed(() => page.props.auth.user);
                 </div>
 
                 <div
-                    v-if="page.props.mustVerifyEmail && !user?.email_verified_at"
+                    v-if="
+                        page.props.mustVerifyEmail && !user?.email_verified_at
+                    "
                     class="alert alert-warning"
                 >
                     Your email is unverified.
-                    <Link :href="send()" method="post" as="button" class="btn btn-link p-0">
+                    <Link
+                        :href="send()"
+                        method="post"
+                        as="button"
+                        class="btn btn-link p-0"
+                    >
                         Resend verification email
                     </Link>
                 </div>
