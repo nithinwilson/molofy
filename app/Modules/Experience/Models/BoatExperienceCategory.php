@@ -3,7 +3,7 @@
 namespace App\Modules\Experience\Models;
 
 use App\Modules\Booking\Models\BoatBookingItem;
-use Database\Factories\BoatExperienceCategoryFactory;
+use App\Modules\Experience\Database\Factories\BoatExperienceCategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

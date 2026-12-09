@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace App\Modules\Setting\Database\Seeders;
 
 use App\Modules\Setting\Models\BoatCancellationSetting;
 use Illuminate\Database\Seeder;

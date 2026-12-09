@@ -3,9 +3,9 @@
 namespace App\Modules\Booking\Models;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Booking\Database\Factories\BoatBookingFactory;
 use App\Modules\Experience\Models\BoatDeparture;
 use App\Modules\Payments\Models\BoatPayment;
-use Database\Factories\BoatBookingFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -44,6 +44,12 @@ class BoatBooking extends Model
     public function departure(): BelongsTo
     {
         return $this->belongsTo(BoatDeparture::class, 'departure_id');
+    }
+
+    /** @return HasOne<BoatBookingContactDetail, $this> */
+    public function contactDetail(): HasOne
+    {
+        return $this->hasOne(BoatBookingContactDetail::class, 'booking_id');
     }
 
     /** @return BelongsTo<User, $this> */

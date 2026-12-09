@@ -2,12 +2,13 @@
 
 namespace App\Modules\Experience\Models;
 
-use Database\Factories\BoatExperienceSeasonFactory;
+use App\Modules\Experience\Database\Factories\BoatExperienceSeasonFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Translatable\HasTranslations;
 
 #[UseFactory(BoatExperienceSeasonFactory::class)]
 class BoatExperienceSeason extends Model
@@ -15,7 +16,14 @@ class BoatExperienceSeason extends Model
     /** @use HasFactory<BoatExperienceSeasonFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     protected $guarded = [];
+
+    /** @var list<string> */
+    public array $translatable = [
+        'name',
+    ];
 
     protected function casts(): array
     {

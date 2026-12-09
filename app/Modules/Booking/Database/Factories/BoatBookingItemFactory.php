@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Booking\Database\Factories;
 
 use App\Modules\Booking\Models\BoatBooking;
 use App\Modules\Booking\Models\BoatBookingItem;
@@ -19,7 +19,11 @@ class BoatBookingItemFactory extends Factory
         return [
             'booking_id' => BoatBooking::factory(),
             'experience_category_id' => BoatExperienceCategory::factory(),
-            'category_name_snapshot' => 'Adult',
+            'category_name_snapshot' => [
+                'de' => 'Erwachsene',
+                'en' => 'Adult',
+                'it' => 'Adulto',
+            ],
             'consumes_seat_snapshot' => true,
             'quantity' => 1,
             'cancelled_quantity' => 0,

@@ -8,7 +8,7 @@ use App\Modules\Booking\Models\BoatBookingCancellation;
 use App\Modules\Booking\Models\BoatBookingCheckIn;
 use App\Modules\Booking\Models\BoatBookingHold;
 use App\Modules\Booking\Models\BoatBookingMove;
-use Database\Factories\BoatDepartureFactory;
+use App\Modules\Experience\Database\Factories\BoatDepartureFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
