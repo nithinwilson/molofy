@@ -1,0 +1,348 @@
+<?php
+
+use App\Modules\Auth\Models\Role;
+use App\Modules\Auth\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function (): void {
+    $this->seed(RoleSeeder::class);
+    $this->seed(PermissionSeeder::class);
+});
+
+/**
+ * Create a verified platform admin with the platform_admin role.
+ */
+function makePlatformAdmin(array $attributes = []): User
+{
+    $user = User::factory()->create([
+        'is_platform_admin' => true,
+        'email_verified_at' => now(),
+        ...$attributes,
+    ]);
+
+    $user->syncRoles(['platform_admin']);
+
+    return $user;
+}
+
+describe('users index', function () {
+    test('guests are redirected to login', function () {
+        $this->get(route('users.index'))
+            ->assertRedirect(route('login'));
+    });
+
+    test('users without permission are forbidden', function () {
+        $user = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('users.index'))
+            ->assertForbidden();
+    });
+
+    test('platform admins can view the paginated list', function () {
+        $admin = makePlatformAdmin();
+
+        $this->actingAs($admin)
+            ->get(route('users.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('users/Index')
+                ->has('users.data')
+                ->has('filters', fn (Assert $filters) => $filters
+                    ->where('search', '')
+                    ->where('status', '')
+                    ->etc()));
+    });
+
+    test('platform admins can search users case-insensitively', function () {
+        $admin = makePlatformAdmin([
+            'first_name' => 'Keeper',
+            'email' => 'keeper@example.com',
+        ]);
+
+        makePlatformAdmin([
+            'first_name' => 'Molofy',
+            'last_name' => 'Admin',
+            'email' => 'molofy@example.com',
+        ]);
+
+        makePlatformAdmin([
+            'first_name' => 'Other',
+            'email' => 'other@example.com',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('users.index', ['search' => 'Molof']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('users/Index')
+                ->where('filters.search', 'Molof')
+                ->has('users.data', 1)
+                ->where('users.data.0.first_name', 'Molofy')
+                ->where('users.data.0.email', 'molofy@example.com'));
+    });
+
+    test('platform admins can filter users by status', function () {
+        $admin = makePlatformAdmin([
+            'email' => 'active-admin@example.com',
+            'is_active' => true,
+        ]);
+
+        makePlatformAdmin([
+            'email' => 'inactive@example.com',
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('users.index', ['status' => '0']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('users/Index')
+                ->where('filters.status', '0')
+                ->has('users.data', 1)
+                ->where('users.data.0.email', 'inactive@example.com')
+                ->where('users.data.0.is_active', false));
+    });
+});
+
+describe('users create', function () {
+    test('platform admins can visit the create page', function () {
+        $admin = makePlatformAdmin();
+
+        $this->actingAs($admin)
+            ->get(route('users.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('users/Create'));
+    });
+
+    test('users without permission cannot create a user', function () {
+        Notification::fake();
+
+        $user = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('users.store'), [
+                'first_name' => 'Ada',
+                'last_name' => 'Lovelace',
+                'email' => 'ada@example.com',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'ada@example.com',
+        ]);
+
+        Notification::assertNothingSent();
+    });
+
+    test('platform admins can create a user and send a password reset email', function () {
+        Notification::fake();
+
+        $admin = makePlatformAdmin();
+
+        $this->actingAs($admin)
+            ->post(route('users.store'), [
+                'first_name' => 'Ada',
+                'last_name' => 'Lovelace',
+                'email' => 'ada@example.com',
+                'phone' => '+49123456789',
+                'is_active' => true,
+            ])
+            ->assertRedirect(route('users.index'));
+
+        $created = User::query()->where('email', 'ada@example.com')->first();
+
+        expect($created)->not->toBeNull()
+            ->and($created->first_name)->toBe('Ada')
+            ->and($created->last_name)->toBe('Lovelace')
+            ->and($created->phone)->toBe('+49123456789')
+            ->and($created->is_active)->toBeTrue()
+            ->and($created->is_platform_admin)->toBeTrue()
+            ->and($created->hasRole('platform_admin'))->toBeTrue()
+            ->and($created->email_verified_at)->not->toBeNull();
+
+        Notification::assertSentTo($created, ResetPassword::class);
+    });
+
+    test('creating a user requires first name, last name and email', function () {
+        Notification::fake();
+
+        $admin = makePlatformAdmin();
+
+        $this->actingAs($admin)
+            ->from(route('users.create'))
+            ->post(route('users.store'), [
+                'first_name' => '',
+                'last_name' => '',
+                'email' => '',
+            ])
+            ->assertRedirect(route('users.create'))
+            ->assertSessionHasErrors(['first_name', 'last_name', 'email']);
+
+        Notification::assertNothingSent();
+    });
+
+    test('creating a user rejects a duplicate email', function () {
+        Notification::fake();
+
+        $admin = makePlatformAdmin([
+            'email' => 'taken@example.com',
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('users.create'))
+            ->post(route('users.store'), [
+                'first_name' => 'Ada',
+                'last_name' => 'Lovelace',
+                'email' => 'taken@example.com',
+            ])
+            ->assertRedirect(route('users.create'))
+            ->assertSessionHasErrors(['email']);
+
+        Notification::assertNothingSent();
+    });
+});
+
+describe('users edit', function () {
+    test('platform admins can visit the edit page with user props', function () {
+        $admin = makePlatformAdmin();
+        $user = makePlatformAdmin([
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
+            'email' => 'ada@example.com',
+            'phone' => '+49123456789',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('users.edit', $user))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('users/Edit')
+                ->where('user.id', $user->id)
+                ->where('user.first_name', 'Ada')
+                ->where('user.last_name', 'Lovelace')
+                ->where('user.email', 'ada@example.com')
+                ->where('user.phone', '+49123456789')
+                ->where('user.is_active', true)
+                ->has('user.roles'));
+    });
+
+    test('platform admins can update a user', function () {
+        $admin = makePlatformAdmin();
+        $user = makePlatformAdmin([
+            'first_name' => 'Old',
+            'last_name' => 'Name',
+            'email' => 'old@example.com',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('users.update', $user), [
+                'first_name' => 'New',
+                'last_name' => 'Name',
+                'email' => 'new@example.com',
+                'phone' => null,
+                'is_active' => false,
+            ])
+            ->assertRedirect(route('users.index'));
+
+        $user->refresh();
+
+        expect($user->first_name)->toBe('New')
+            ->and($user->email)->toBe('new@example.com')
+            ->and($user->phone)->toBeNull()
+            ->and($user->is_active)->toBeFalse()
+            ->and($user->email_verified_at)->toBeNull()
+            ->and($user->hasRole('platform_admin'))->toBeTrue();
+    });
+
+    test('updating a user keeps email verification when the email is unchanged', function () {
+        $admin = makePlatformAdmin();
+        $user = makePlatformAdmin([
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
+            'email' => 'ada@example.com',
+        ]);
+
+        $verifiedAt = $user->email_verified_at;
+
+        $this->actingAs($admin)
+            ->put(route('users.update', $user), [
+                'first_name' => 'Augusta',
+                'last_name' => 'Lovelace',
+                'email' => 'ada@example.com',
+                'is_active' => true,
+            ])
+            ->assertRedirect(route('users.index'));
+
+        expect($user->refresh()->email_verified_at?->eq($verifiedAt))->toBeTrue();
+    });
+
+    test('users without permission cannot update a user', function () {
+        $actor = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+        $user = makePlatformAdmin([
+            'email' => 'target@example.com',
+            'first_name' => 'Target',
+        ]);
+
+        $this->actingAs($actor)
+            ->put(route('users.update', $user), [
+                'first_name' => 'Changed',
+                'last_name' => 'User',
+                'email' => 'changed@example.com',
+            ])
+            ->assertForbidden();
+
+        expect($user->refresh()->first_name)->toBe('Target');
+    });
+});
+
+describe('users destroy', function () {
+    test('platform admins can delete another user', function () {
+        $admin = makePlatformAdmin();
+        $user = makePlatformAdmin([
+            'email' => 'delete-me@example.com',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('users.destroy', $user))
+            ->assertRedirect(route('users.index'));
+
+        $this->assertDatabaseMissing('users', [
+            'id' => $user->id,
+        ]);
+    });
+
+    test('platform admins cannot delete themselves', function () {
+        $admin = makePlatformAdmin();
+
+        $this->actingAs($admin)
+            ->delete(route('users.destroy', $admin))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $admin->id,
+        ]);
+    });
+});
+
+test('permission seeder assigns user permissions to platform admin role', function () {
+    $role = Role::query()->where('name', 'platform_admin')->first();
+
+    expect($role)->not->toBeNull()
+        ->and($role->hasPermissionTo('Users View'))->toBeTrue()
+        ->and($role->hasPermissionTo('Users Create'))->toBeTrue()
+        ->and($role->hasPermissionTo('Users Edit'))->toBeTrue();
+});

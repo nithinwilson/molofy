@@ -167,4 +167,14 @@ class User extends Authenticatable implements MustVerifyEmail
             fn (): string => trim("{$this->first_name} {$this->last_name}"),
         );
     }
+
+    /**
+     * Get the user's email.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::make(set: fn (string $value) => mb_strtolower($value));
+    }
 }

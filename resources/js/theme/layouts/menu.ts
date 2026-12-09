@@ -3,6 +3,7 @@ import { edit as appearanceEdit } from '@/routes/appearance';
 import { dashboard } from '@/routes';
 import { edit as profileEdit } from '@/routes/profile';
 import { edit as securityEdit } from '@/routes/security';
+import { index as usersIndex } from '@/routes/users';
 
 export const menuItems: MenuItemType[] = [
     {
@@ -15,6 +16,13 @@ export const menuItems: MenuItemType[] = [
         label: 'Dashboard',
         icon: 'dashboard-line',
         url: dashboard.url(),
+    },
+    {
+        slug: 'users',
+        label: 'Users',
+        icon: 'group-line',
+        url: usersIndex.url(),
+        permission: 'Users View',
     },
     {
         slug: 'settings-title',
