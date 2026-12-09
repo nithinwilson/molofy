@@ -4,7 +4,7 @@ namespace App\Modules\User\Repositories;
 
 use App\Modules\Auth\Models\User;
 use App\Repositories\CommonFilterRepository;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Data access for users.
@@ -30,15 +30,19 @@ class UserRepository
 
         $this->commonFilter->filterWithDirectFields($query, 'is_active', $filters['status'] ?? '');
 
+        $sortOrder = ($filters['sort_order'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
+
         return $query
-            ->orderBy($filters['sort_by'] ?? 'created_at', $filters['sort_order'] ?? 'desc')
-            ->orderBy('id', $filters['sort_order'] ?? 'desc')
+            ->orderBy($filters['sort_by'] ?? 'created_at', $sortOrder)
+            ->orderBy('id', $sortOrder)
             ->paginate(max(5, min(50, (int) ($filters['per_page'] ?? 10))))
             ->withQueryString();
     }
 
     /**
      * Persist a new user.
+     *
+     * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): User
     {
@@ -47,6 +51,8 @@ class UserRepository
 
     /**
      * Persist changes on the given user.
+     *
+     * @param  array<string, mixed>  $attributes
      */
     public function update(User $user, array $attributes): User
     {

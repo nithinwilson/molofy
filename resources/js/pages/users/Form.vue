@@ -50,7 +50,13 @@ watch(
                 {{ t('First name') }}
                 <span class="text-danger">*</span>
             </label>
-            <BFormInput id="first_name" v-model="firstName" name="first_name" required autocomplete="given-name" />
+            <BFormInput
+                id="first_name"
+                v-model="firstName"
+                name="first_name"
+                required
+                autocomplete="given-name"
+            />
             <InputError :message="errors.first_name" />
         </BCol>
 
@@ -59,7 +65,13 @@ watch(
                 {{ t('Last name') }}
                 <span class="text-danger">*</span>
             </label>
-            <BFormInput id="last_name" v-model="lastName" name="last_name" required autocomplete="family-name" />
+            <BFormInput
+                id="last_name"
+                v-model="lastName"
+                name="last_name"
+                required
+                autocomplete="family-name"
+            />
             <InputError :message="errors.last_name" />
         </BCol>
 
@@ -68,7 +80,14 @@ watch(
                 {{ t('Email') }}
                 <span class="text-danger">*</span>
             </label>
-            <BFormInput id="email" v-model="email" name="email" type="email" required autocomplete="email" />
+            <BFormInput
+                id="email"
+                v-model="email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+            />
             <InputError :message="errors.email" />
         </BCol>
 
@@ -76,7 +95,13 @@ watch(
             <label for="phone" class="form-label">
                 {{ t('Phone') }}
             </label>
-            <BFormInput id="phone" v-model="phone" name="phone" type="tel" autocomplete="tel" />
+            <BFormInput
+                id="phone"
+                v-model="phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+            />
             <InputError :message="errors.phone" />
         </BCol>
 
@@ -84,7 +109,12 @@ watch(
             <label for="is_active" class="form-label">
                 {{ t('Status') }}
             </label>
-            <select id="is_active" v-model="isActive" name="is_active" class="form-select">
+            <select
+                id="is_active"
+                v-model="isActive"
+                name="is_active"
+                class="form-select"
+            >
                 <option value="1">
                     {{ t('Active') }}
                 </option>
@@ -97,6 +127,10 @@ watch(
     </BRow>
 
     <p v-if="showInviteHint" class="text-muted fs-sm mt-4 mb-0">
-        {{ t('A password reset email will be sent so the user can set their password.') }}
+        {{
+            t(
+                'A password reset email will be sent so the user can set their password.',
+            )
+        }}
     </p>
 </template>

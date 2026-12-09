@@ -9,10 +9,10 @@ class CommonFilterRepository
     /**
      * Filter with direct fields on the query
      *
-     * @param  object  $query
+     * @param  mixed  $query
      * @param  string  $field
-     * @param  object  $value
-     * @return object
+     * @param  mixed  $value
+     * @return mixed
      */
     public function filterWithDirectFields($query, $field, $value)
     {
