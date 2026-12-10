@@ -2,6 +2,7 @@ import { router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import UserController from '@/actions/App/Modules/User/Http/Controllers/UserController';
 import { useTranslations } from '@/composables/useTranslations';
+import { filter as filterUsers } from '@/routes/users';
 import type { UserListFilters, UserListItem } from '@/types/user';
 
 /**
@@ -43,10 +44,11 @@ export function useUserFilters(filters: UserListFilters) {
             delete query.page;
         }
 
-        router.get(UserController.index.url(), query, {
+        router.post(filterUsers.url(), query, {
             only: ['users', 'filters'],
             preserveState: true,
             preserveScroll: true,
+            preserveUrl: true,
             replace: true,
         });
     };

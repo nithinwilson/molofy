@@ -21,18 +21,41 @@ class UserController extends Controller
      */
     public function index(Request $request): Response
     {
-        $filters = [
+        $filters = $this->filters($request);
+
+        return Inertia::render('users/Index', [
+            'users' => Inertia::defer(fn () => $this->userService->paginate($filters)),
+            'filters' => $filters,
+        ]);
+    }
+
+    /**
+     * Filter the users list via POST.
+     */
+    public function filter(Request $request): Response
+    {
+        $filters = $this->filters($request);
+
+        return Inertia::render('users/Index', [
+            'users' => $this->userService->paginate($filters),
+            'filters' => $filters,
+        ]);
+    }
+
+    /**
+     * Build list filters from the request.
+     *
+     * @return array{search: string, status: string, sort_by: string, sort_order: string, per_page: int}
+     */
+    private function filters(Request $request): array
+    {
+        return [
             'search' => $request->string('search')->trim()->toString(),
             'status' => $request->string('status')->toString(),
             'sort_by' => $request->string('sort_by', 'created_at')->toString(),
             'sort_order' => $request->string('sort_order', 'desc')->toString(),
             'per_page' => $request->integer('per_page', 10),
         ];
-
-        return Inertia::render('users/Index', [
-            'users' => $this->userService->paginate($filters),
-            'filters' => $filters,
-        ]);
     }
 
     /**

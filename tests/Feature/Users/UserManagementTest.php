@@ -53,11 +53,11 @@ describe('users index', function () {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('users/Index')
-                ->has('users.data')
                 ->has('filters', fn (Assert $filters) => $filters
                     ->where('search', '')
                     ->where('status', '')
-                    ->etc()));
+                    ->etc())
+                ->missing('users.data'));
     });
 
     test('platform admins can search users case-insensitively', function () {
@@ -78,7 +78,7 @@ describe('users index', function () {
         ]);
 
         $this->actingAs($admin)
-            ->get(route('users.index', ['search' => 'Molof']))
+            ->post(route('users.filter'), ['search' => 'Molof'])
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('users/Index')
@@ -100,7 +100,7 @@ describe('users index', function () {
         ]);
 
         $this->actingAs($admin)
-            ->get(route('users.index', ['status' => '0']))
+            ->post(route('users.filter'), ['status' => '0'])
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('users/Index')

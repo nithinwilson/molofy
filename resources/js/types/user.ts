@@ -31,7 +31,7 @@ export type UserPaginator = {
 };
 
 export type UserIndexPageProps = {
-    users: UserPaginator;
+    users?: UserPaginator;
     filters: UserListFilters;
 };
 
