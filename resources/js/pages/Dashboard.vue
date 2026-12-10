@@ -42,7 +42,7 @@ const stats: StatItem[] = [
 <template>
     <Head title="Dashboard" />
 
-    <PageBreadcrumb title="Dashboard" subtitle="Welcome" />
+    <PageBreadcrumb title="Dashboard" parent="Welcome" />
 
     <BCard no-body class="rounded-4 mb-4">
         <BCardBody>

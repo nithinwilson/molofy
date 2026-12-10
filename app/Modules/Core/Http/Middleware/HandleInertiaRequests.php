@@ -24,6 +24,7 @@ class HandleInertiaRequests
         Inertia::share([
             'auth' => fn () => [
                 'user' => $request->user(),
+                'permissions' => $request->user()?->getAllPermissions()->pluck('name')->values()->all() ?? [],
             ],
             'locale' => fn () => App::getLocale(),
             'locales' => fn () => $this->availableLocales(),
