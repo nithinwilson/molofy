@@ -1,7 +1,7 @@
 <template>
     <PageBreadcrumb
         :title="settingsTitle"
-        subtitle="Settings"
+        parent="Settings"
     />
 
     <BRow>
