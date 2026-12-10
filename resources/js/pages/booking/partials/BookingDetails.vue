@@ -4,35 +4,43 @@ import BookingInfoCard from '@/theme/components/booking/BookingInfoCard.vue'
 import BookingInfoRow from '@/theme/components/booking/BookingInfoRow.vue'
 // Temporary booking data for UI development.
 // Later, this will come from Laravel through Inertia props.
+defineProps<{
+    booking: {
+        reference: string
 
-const booking = {
-    guest: {
-        firstName: 'Anna',
-        lastName: 'Müller',
-        email: 'anna.mueller@example.com',
-        phone: '+49 151 23456789',
-    },
+        guest: {
+            firstName: string
+            lastName: string
+            email: string
+            phone: string
+        }
 
-    experience: {
-        name: 'Sunset Boat Tour',
-        operator: 'Molofy Boat Tours',
-        departure: '09 December 2026, 16:30',
-        ticketCount: 3,
-    },
+        experience: {
+            name: string
+            operator: string
+            departure: string
+            ticketCount: number
+        }
 
-    payment: {
-        total: '€150.00',
-        deposit: '€50.00',
-        balance: '€100.00',
-        status: 'Partially paid',
-    },
+        payment: {
+            total: number
+            deposit: number
+            balance: number
+            status: string
+        }
 
-    boarding: {
-        status: 'Not checked in',
-        checkedInAt: null,
-        ticketStatus: 'Issued',
-    },
-}
+        boarding: {
+            status: string
+            checkedInAt: string | null
+            ticketStatus: string
+        }
+
+        passengers: {
+            adults: number
+            children: number
+        }
+    }
+}>()
 </script>
 
 <template>
