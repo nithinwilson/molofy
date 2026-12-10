@@ -7,6 +7,7 @@ import AddInternalNotes from '@/pages/booking/partials/actions/AddInternalNotes.
 import UndoCheckIn from '@/pages/booking/partials/actions/UndoCheckIn.vue'
 import CancelBooking from '@/pages/booking/partials/actions/CancelBooking.vue'
 
+
 import { ref, onUnmounted } from 'vue'
 
 const toastMessage = ref('')
@@ -106,15 +107,15 @@ defineProps<{
 <BookingActionAccordion
     title="Resend first / second confirmation"
     icon="ri-mail-line"
+    :expandable="false"
     :on-header-click="resendConfirmation"
-    :click-only="true"
 />
 
 <BookingActionAccordion
-    title="Resend operator booking email"
+    title="Resend booking email to operator"
     icon="ri-send-plane-line"
+    :expandable="false"
     :on-header-click="resendOperatorEmail"
-    :click-only="true"
 />
 <BookingActionAccordion
 title="Add internal notes"
@@ -135,27 +136,38 @@ icon="ri-arrow-go-back-line"
 >
     <CancelBooking :booking="booking" />
 </BookingActionAccordion>
-        <div
-    v-if="showToast"
-    class="booking-toast"
-    role="status"
-    aria-live="polite"
->
-    {{ toastMessage }}
-</div>
+<Teleport to="body">
+    <div
+        v-if="showToast"
+        class="booking-toast"
+        role="status"
+        aria-live="polite"
+    >
+        {{ toastMessage }}
+    </div>
+</Teleport>
+
     </section>
 </template>
-<style scoped lang="scss">
+
+<style lang="scss">
 .booking-toast {
     position: fixed;
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 1055;
+    z-index: 99999;
+
     padding: 12px 18px;
     border-radius: 8px;
+
     background: #303944;
     color: #fff;
+
     font-size: 13px;
+    text-align: center;
+    white-space: nowrap;
+
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
 </style>
