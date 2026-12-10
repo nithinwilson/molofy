@@ -8,12 +8,12 @@ defineProps<{
 
 <template>
     <div class="d-flex justify-content-between align-items-start gap-3 py-2">
-        <span class="text-muted">
+        <dt class="text-muted fw-normal mb-0">
             {{ label }}
-        </span>
+        </dt>
 
-        <span class="text-end fw-medium">
+        <dd class="text-end fw-medium mb-0">
             {{ value ?? '—' }}
-        </span>
+        </dd>
     </div>
 </template>

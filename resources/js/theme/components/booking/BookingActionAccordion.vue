@@ -5,6 +5,8 @@ import { useId } from 'vue'
 defineProps<{
     title: string
     icon: string
+    onHeaderClick?: () => void
+    clickOnly?: boolean
 }>()
 
 const contentId = `booking-action-${useId()}`
@@ -14,6 +16,7 @@ const contentId = `booking-action-${useId()}`
     <details class="card border mb-3">
         <summary
             class="card-header bg-transparent d-flex align-items-center gap-3 py-3"
+                @click="clickOnly ? ($event.preventDefault(), onHeaderClick?.()) : undefined"
         >
             <span
                 class="d-inline-flex align-items-center justify-content-center rounded bg-warning-subtle p-2"

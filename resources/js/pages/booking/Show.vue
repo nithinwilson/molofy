@@ -14,10 +14,21 @@ const booking = {
     },
 
     experience: {
-        name: 'Discover the Caribbean of Europe',
-        operator: 'Maddalena Sea Tours',
-        departure: '12 December 2026, 09:00',
-        ticketCount: 4,
+    name: 'Discover the Caribbean of Europe',
+    operator: 'Maddalena Sea Tours',
+
+    // Existing display value
+    departure: '12 December 2026, 09:00',
+
+    // Additional structured values
+    departureDate: '2026-12-12',
+    departureTime: '09:00',
+    endTime: '16:30',
+
+    adultPrice: 150,
+    childPrice: 130,
+
+    ticketCount: 4,
     },
 
     payment: {

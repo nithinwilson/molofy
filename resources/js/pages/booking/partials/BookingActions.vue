@@ -1,6 +1,46 @@
 
 <script setup lang="ts">
 import BookingActionAccordion from '@/theme/components/booking/BookingActionAccordion.vue'
+import EditGuestDetails from '@/pages/booking/partials/actions/EditGuestDetails.vue'
+import MoveBooking from '@/pages/booking/partials/actions/MoveBooking.vue'
+import AddInternalNotes from '@/pages/booking/partials/actions/AddInternalNotes.vue'
+import UndoCheckIn from '@/pages/booking/partials/actions/UndoCheckIn.vue'
+import CancelBooking from '@/pages/booking/partials/actions/CancelBooking.vue'
+
+import { ref, onUnmounted } from 'vue'
+
+const toastMessage = ref('')
+const showToast = ref(false)
+
+let toastTimer: ReturnType<typeof setTimeout> | undefined
+
+function displayToast(message: string) {
+    toastMessage.value = message
+    showToast.value = true
+
+    if (toastTimer) {
+        clearTimeout(toastTimer)
+    }
+
+    toastTimer = setTimeout(() => {
+        showToast.value = false
+    }, 3000)
+}
+
+onUnmounted(() => {
+    if (toastTimer) {
+        clearTimeout(toastTimer)
+    }
+})
+
+
+function resendConfirmation() {
+    displayToast('Confirmation email resent successfully.')
+}
+
+function resendOperatorEmail() {
+    displayToast('Operator booking email resent successfully.')
+}
 
 defineProps<{
     booking: {
@@ -12,10 +52,15 @@ defineProps<{
             phone: string
         }
         experience: {
-            name: string
-            operator: string
-            departure: string
-            ticketCount: number
+    name: string
+    operator: string
+    departure: string
+    departureDate: string
+    departureTime: string
+    endTime: string
+    adultPrice: number
+    childPrice: number
+    ticketCount: number
         }
         payment: {
             total: number
@@ -43,53 +88,74 @@ defineProps<{
         </h2>
 
         <BookingActionAccordion
-            title="Edit guest contact details"
-            icon="ri-edit-line"
-        >
-            <p>Booking reference: {{ booking.reference }}</p>
-            <p>Guest: {{ booking.guest.firstName }} {{ booking.guest.lastName }}</p>
-        </BookingActionAccordion>
+        title="Edit guest contact details"
+        icon="ri-edit-line"
+    >
+        <EditGuestDetails :booking="booking" />
+    </BookingActionAccordion>
 
-        <BookingActionAccordion
-            title="Move booking to another departure"
-            icon="ri-calendar-event-line"
-        >
-            <p>Current departure: {{ booking.experience.departure }}</p>
-        </BookingActionAccordion>
 
-        <BookingActionAccordion
-            title="Resend first / second confirmation"
-            icon="ri-mail-line"
-        >
-            <p>Guest email: {{ booking.guest.email }}</p>
-        </BookingActionAccordion>
+    <BookingActionAccordion
+    title="Move booking to another departure"
+    icon="ri-calendar-event-line"
+>
+    <MoveBooking :booking="booking" />
+</BookingActionAccordion>
 
-        <BookingActionAccordion
-            title="Resend operator booking email"
-            icon="ri-send-plane-line"
-        >
-            <p>Operator: {{ booking.experience.operator }}</p>
-        </BookingActionAccordion>
+<!-- Resend first / second confirmation -->
+<BookingActionAccordion
+    title="Resend first / second confirmation"
+    icon="ri-mail-line"
+    :on-header-click="resendConfirmation"
+    :click-only="true"
+/>
 
-        <BookingActionAccordion
-            title="Add internal notes"
-            icon="ri-sticky-note-line"
-        >
-            <p>Booking reference: {{ booking.reference }}</p>
-        </BookingActionAccordion>
+<BookingActionAccordion
+    title="Resend operator booking email"
+    icon="ri-send-plane-line"
+    :on-header-click="resendOperatorEmail"
+    :click-only="true"
+/>
+<BookingActionAccordion
+title="Add internal notes"
+icon="ri-sticky-note-line"
+>
+<AddInternalNotes :booking="booking" />
+</BookingActionAccordion>
 
-        <BookingActionAccordion
-            title="Undo check-in"
-            icon="ri-arrow-go-back-line"
-        >
-            <p>Boarding status: {{ booking.boarding.status }}</p>
-        </BookingActionAccordion>
-
-        <BookingActionAccordion
-            title="Cancel booking and process refund"
-            icon="ri-close-circle-line"
-        >
-            <p>Booking amount: €{{ booking.payment.total }}</p>
-        </BookingActionAccordion>
+<BookingActionAccordion
+title="Cancel check-in"
+icon="ri-arrow-go-back-line"
+>
+<UndoCheckIn :booking="booking" />
+</BookingActionAccordion>
+<BookingActionAccordion
+    title="Cancel booking and process refund"
+    icon="ri-close-circle-line"
+>
+    <CancelBooking :booking="booking" />
+</BookingActionAccordion>
+        <div
+    v-if="showToast"
+    class="booking-toast"
+    role="status"
+    aria-live="polite"
+>
+    {{ toastMessage }}
+</div>
     </section>
 </template>
+<style scoped lang="scss">
+.booking-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1055;
+    padding: 12px 18px;
+    border-radius: 8px;
+    background: #303944;
+    color: #fff;
+    font-size: 13px;
+}
+</style>

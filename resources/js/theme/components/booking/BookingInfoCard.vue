@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { useId } from 'vue'
 
@@ -13,8 +14,11 @@ const titleId = `booking-card-${useId()}`
         class="card border h-100"
         :aria-labelledby="titleId"
     >
-        <div class="card-header bg-transparent">
-            <h3 :id="titleId" class="card-title mb-0">
+        <div class="card-header bg-transparent py-3">
+            <h3
+                :id="titleId"
+                class="card-title mb-0 fs-5"
+            >
                 {{ title }}
             </h3>
         </div>
