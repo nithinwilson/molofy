@@ -38,7 +38,7 @@ const options: { value: Appearance; label: string }[] = [
                     "
                     @click="updateAppearance(option.value)"
                 >
-                    {{ option.label }}
+                    {{ t(option.label) }}
                 </BButton>
             </div>
         </BCardBody>

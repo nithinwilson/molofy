@@ -9,22 +9,24 @@ import {
 } from 'bootstrap-vue-next';
 import { computed } from 'vue';
 import ProfileController from '@/actions/App/Modules/Auth/Http/Controllers/Settings/ProfileController';
+import { useTranslations } from '@/composables/useTranslations';
 import InputError from '@/theme/components/InputError.vue';
 import DeleteUser from '@/theme/features/DeleteUser.vue';
 import { send } from '@/routes/verification';
 
 const page = usePage();
+const { t } = useTranslations();
 const user = computed(() => page.props.auth.user);
 </script>
 
 <template>
-    <Head title="Profile settings" />
+    <Head :title="t('Profile settings')" />
 
     <BCard no-body class="rounded-4 mb-4">
         <BCardHeader class="border-0">
-            <h4 class="card-title mb-1">Profile information</h4>
+            <h4 class="card-title mb-1">{{ t('Profile information') }}</h4>
             <p class="text-muted mb-0 fs-sm">
-                Update your name and email address
+                {{ t('Update your name and email address') }}
             </p>
         </BCardHeader>
         <BCardBody>
@@ -33,7 +35,7 @@ const user = computed(() => page.props.auth.user);
                 #default="{ errors, processing }"
             >
                 <div class="mb-3">
-                    <label for="name" class="form-label">Name</label>
+                    <label for="name" class="form-label">{{ t('Name') }}</label>
                     <BFormInput
                         id="name"
                         name="name"
@@ -45,7 +47,7 @@ const user = computed(() => page.props.auth.user);
                 </div>
 
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
+                    <label for="email" class="form-label">{{ t('Email') }}</label>
                     <BFormInput
                         id="email"
                         type="email"
@@ -63,14 +65,14 @@ const user = computed(() => page.props.auth.user);
                     "
                     class="alert alert-warning"
                 >
-                    Your email is unverified.
+                    {{ t('Your email is unverified.') }}
                     <Link
                         :href="send()"
                         method="post"
                         as="button"
                         class="btn btn-link p-0"
                     >
-                        Resend verification email
+                        {{ t('Resend verification email') }}
                     </Link>
                 </div>
 
@@ -80,7 +82,7 @@ const user = computed(() => page.props.auth.user);
                     :disabled="processing"
                     data-test="update-profile-button"
                 >
-                    Save
+                    {{ t('Save') }}
                 </BButton>
             </Form>
         </BCardBody>

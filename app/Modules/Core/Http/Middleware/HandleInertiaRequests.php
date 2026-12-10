@@ -28,7 +28,8 @@ class HandleInertiaRequests
             ],
             'locale' => fn () => App::getLocale(),
             'locales' => fn () => $this->availableLocales(),
-            'translations' => fn () => $this->translations(App::getLocale()),
+            'translations' => Inertia::once(fn () => $this->translations(App::getLocale()))
+                ->as('translations.'.App::getLocale()),
             'errors' => function () {
                 return session('errors') ? session('errors')->getBag('default')->getMessages() : new \stdClass;
             },

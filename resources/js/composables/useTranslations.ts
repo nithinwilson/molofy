@@ -60,6 +60,8 @@ export function useTranslations() {
             update.url(),
             { locale: targetLocale },
             {
+                only: ['locale', 'locales', 'translations'],
+                preserveState: true,
                 preserveScroll: true,
                 onSuccess: () => {
                     const matched = locales.value.find(

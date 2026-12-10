@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import { BButton, BCard, BCol, BContainer, BRow } from 'bootstrap-vue-next';
+import { useTranslations } from '@/composables/useTranslations';
 import AuthLogo from '@/theme/components/AuthLogo.vue';
 import InputError from '@/theme/components/InputError.vue';
 import PasswordInput from '@/theme/components/PasswordInput.vue';
@@ -9,6 +10,8 @@ import PasskeyVerify from '@/theme/features/PasskeyVerify.vue';
 import { store } from '@/routes/password/confirm';
 import { confirm, confirmOptions } from '@/routes/passkey';
 
+const { t } = useTranslations();
+
 const passkeyRoutes = {
     options: confirmOptions(),
     submit: confirm(),
@@ -16,7 +19,7 @@ const passkeyRoutes = {
 </script>
 
 <template>
-    <Head title="Confirm password" />
+    <Head :title="t('Confirm password')" />
 
     <div class="auth-box overflow-hidden d-flex align-items-center">
         <BContainer>
@@ -24,18 +27,21 @@ const passkeyRoutes = {
                 <BCol cols="12" sm="8" md="6" xxl="4">
                     <div class="auth-brand text-center mb-4">
                         <AuthLogo />
-                        <h4 class="fw-bold mt-3">Confirm password</h4>
+                        <h4 class="fw-bold mt-3">{{ t('Confirm password') }}</h4>
                         <p class="text-muted w-lg-75 mx-auto">
-                            This is a secure area. Please confirm your password
-                            to continue.
+                            {{
+                                t(
+                                    'This is a secure area. Please confirm your password to continue.',
+                                )
+                            }}
                         </p>
                     </div>
 
                     <BCard no-body class="rounded-4 p-4">
                         <PasskeyVerify
                             :routes="passkeyRoutes"
-                            label="Confirm with a passkey"
-                            separator="Or confirm with password"
+                            :label="t('Confirm with a passkey')"
+                            :separator="t('Or confirm with password')"
                         />
 
                         <Form
@@ -43,7 +49,7 @@ const passkeyRoutes = {
                             #default="{ errors, processing }"
                         >
                             <label for="password" class="form-label">
-                                Password
+                                {{ t('Password') }}
                                 <span class="text-danger">*</span>
                             </label>
                             <PasswordInput
@@ -62,7 +68,7 @@ const passkeyRoutes = {
                                     class="fw-semibold py-2"
                                     :disabled="processing"
                                 >
-                                    Confirm
+                                    {{ t('Confirm') }}
                                 </BButton>
                             </div>
                         </Form>
