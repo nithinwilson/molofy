@@ -24,43 +24,43 @@ const props = defineProps<{
     }
 }>()
 
-// Temporary frontend activity data.
+// Temporary activity data.
 // Later, this will come from Laravel.
 const activities = computed(() => [
     {
         id: 1,
-        title: 'Guest checked in',
-        description: 'QR ticket scanned at boarding.',
         date: 'December 12, 2026',
         time: '08:45',
+        title: 'Guest checked in',
+        description: 'QR ticket scanned at boarding.',
     },
     {
         id: 2,
-        title: 'Operator notified',
-        description: `${props.booking.experience.operator} has received the booking notification.`,
         date: 'December 12, 2026',
         time: '07:03',
+        title: 'Operator notified',
+        description: `${props.booking.experience.operator} has received the booking notification.`,
     },
     {
         id: 3,
-        title: 'Confirmation email sent',
-        description: `Guest confirmation sent to ${props.booking.guest.email}.`,
         date: 'December 12, 2026',
         time: '07:02',
+        title: 'Confirmation email sent',
+        description: `Guest confirmation sent to ${props.booking.guest.email}.`,
     },
     {
         id: 4,
-        title: 'Down payment',
-        description: `€${props.booking.payment.deposit} recorded via Stripe.`,
         date: 'December 12, 2026',
         time: '07:01',
+        title: 'Down payment',
+        description: `€${props.booking.payment.deposit} recorded via Stripe.`,
     },
     {
         id: 5,
+        date: 'December 12, 2026',
+        time: '07:00 AM',
         title: 'Booking created',
         description: `${props.booking.guest.firstName} ${props.booking.guest.lastName} has reserved ${props.booking.passengers.adults + props.booking.passengers.children} places for ${props.booking.experience.name}.`,
-        date: 'December 12, 2026',
-        time: '07:00',
     },
 ])
 
@@ -69,139 +69,99 @@ const internalNote =
 </script>
 
 <template>
-    <section
-        class="card booking-history-card"
-        aria-labelledby="booking-history-heading"
-    >
-        <!-- Card heading -->
+    <section class="card mb-3">
+
+        <!-- Header -->
         <div class="card-header bg-transparent">
-            <h2
-                id="booking-history-heading"
-                class="h5 mb-1"
-            >
-                Booking process
-            </h2>
+            <h5 class="mb-1">Booking process</h5>
 
             <p class="text-muted mb-0">
-                Chronological sequence of booking, payment, email, boarding
-                and administrator actions.
+                Chronological sequence of booking, payment, email,
+                boarding and administrator actions.
             </p>
         </div>
 
-        <!-- Activity history -->
         <div class="card-body">
-            <div class="booking-history-list">
-                <article
-                    v-for="activity in activities"
-                    :key="activity.id"
-                    class="booking-history-item"
-                >
-                    <time class="booking-history-date">
-                        {{ activity.date }}
-                        <span>{{ activity.time }}</span>
-                    </time>
 
-                    <div class="booking-history-content">
-                        <h3 class="booking-history-title">
-                            {{ activity.title }}
-                        </h3>
+            <!-- Activity rows -->
+            <div
+                v-for="activity in activities"
+                :key="activity.id"
+                class="booking-history-row"
+            >
+                <!-- First column: Date and time -->
+                <time class="booking-history-date">
+                    {{ activity.date }}
+                    <span>{{ activity.time }}</span>
+                </time>
 
-                        <p class="booking-history-description">
-                            {{ activity.description }}
-                        </p>
-                    </div>
-                </article>
+                <!-- Second column: Title and description -->
+                <div class="booking-history-description">
+                    <strong>{{ activity.title }}</strong>
+                    <p>{{ activity.description }}</p>
+                </div>
             </div>
 
             <!-- Internal note -->
-            <div
-                v-if="internalNote"
-                class="booking-history-note"
-                role="note"
-            >
-                <i
-                    class="ri-information-line"
-                    aria-hidden="true"
-                ></i>
+            <div class="booking-history-note">
+                <i class="ri-information-line" aria-hidden="true"></i>
 
                 <div>
                     <strong>Internal note</strong>
-
-                    <p class="mb-0">
-                        {{ internalNote }}
-                    </p>
+                    <p>{{ internalNote }}</p>
                 </div>
             </div>
+
         </div>
     </section>
 </template>
 
 <style scoped lang="scss">
-.booking-history-card {
-    border: 1px solid var(--bs-border-color);
-    border-radius: 6px;
-    overflow: hidden;
-}
-
-.booking-history-card > .card-header {
-    padding: 14px 18px;
-    border-bottom: 1px dashed var(--bs-border-color);
-}
-
-.booking-history-card > .card-body {
-    padding: 10px 18px 18px;
-}
-
-.booking-history-item {
+.booking-history-row {
     display: grid;
-    grid-template-columns: 105px minmax(0, 1fr);
+    grid-template-columns: 125px minmax(0, 1fr);
     gap: 12px;
 
     padding: 12px 0;
     border-bottom: 1px solid var(--bs-border-color);
-
-    &:last-child {
-        border-bottom: none;
-    }
 }
 
 .booking-history-date {
-    display: flex;
-    flex-direction: column;
     color: var(--bs-secondary-color);
     font-size: 11px;
     line-height: 1.5;
-}
 
-.booking-history-content {
-    min-width: 0;
-}
-
-.booking-history-title {
-    margin-bottom: 3px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--bs-body-color);
+    span {
+        display: block;
+    }
 }
 
 .booking-history-description {
-    margin-bottom: 0;
-    color: var(--bs-secondary-color);
-    font-size: 12px;
-    line-height: 1.5;
+    strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+
+    p {
+        margin-bottom: 0;
+        color: var(--bs-secondary-color);
+        font-size: 12px;
+    }
 }
 
 .booking-history-note {
     display: flex;
     align-items: flex-start;
-    gap: 9px;
+    gap: 10px;
 
     margin-top: 12px;
-    padding: 11px;
+    padding: 12px;
 
     border-radius: 6px;
-    background: var(--bs-info-bg-subtle);
-    color: var(--bs-info-text-emphasis);
+    background: #edf3fa;
+    color: #3476c7;
 
     font-size: 12px;
 
@@ -214,16 +174,16 @@ const internalNote =
         display: block;
         margin-bottom: 2px;
     }
+
+    p {
+        margin-bottom: 0;
+    }
 }
 
 @media (max-width: 576px) {
-    .booking-history-item {
-        grid-template-columns: 85px minmax(0, 1fr);
+    .booking-history-row {
+        grid-template-columns: 95px minmax(0, 1fr);
         gap: 8px;
-    }
-
-    .booking-history-card > .card-body {
-        padding: 10px 12px 14px;
     }
 }
 </style>

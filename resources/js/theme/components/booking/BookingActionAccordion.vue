@@ -74,7 +74,7 @@ summary {
     }
 
     &:focus-visible {
-        outline: 3px solid var(--bs-primary);
+        outline: 3px solid var(--theme-primary);
         outline-offset: 3px;
         border-radius: 4px;
     }
@@ -82,7 +82,7 @@ summary {
 
 .accordion-chevron {
     font-size: 1.25rem;
-    color: var(--bs-secondary-color);
+    color: var(--theme-secondary-color);
     transition: transform 0.2s ease;
 }
 
