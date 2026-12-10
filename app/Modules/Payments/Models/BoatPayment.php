@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Modules\Payments\Models;
+
+use App\Modules\Booking\Models\BoatBooking;
+use App\Modules\Payments\Database\Factories\BoatPaymentFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[UseFactory(BoatPaymentFactory::class)]
+class BoatPayment extends Model
+{
+    /** @use HasFactory<BoatPaymentFactory> */
+    use HasFactory;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'amount' => 'decimal:2',
+            'paid_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<BoatBooking, $this> */
+    public function booking(): BelongsTo
+    {
+        return $this->belongsTo(BoatBooking::class, 'booking_id');
+    }
+
+    /** @return HasMany<BoatRefund, $this> */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(BoatRefund::class, 'payment_id');
+    }
+}

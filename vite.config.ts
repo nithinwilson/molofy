@@ -1,24 +1,24 @@
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
-import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import path from 'node:path';
+import { BootstrapVueNextResolver } from 'bootstrap-vue-next';
+import Components from 'unplugin-vue-components/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.ts'],
-            refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+            input: [
+                'resources/js/theme/theme.scss',
+                'resources/js/app.ts',
+                'resources/js/website.css',
+                'resources/js/website.ts',
             ],
+            refresh: true,
         }),
         inertia(),
-        tailwindcss(),
         vue({
             template: {
                 transformAssetUrls: {
@@ -27,10 +27,26 @@ export default defineConfig({
                 },
             },
         }),
+        Components({
+            resolvers: [BootstrapVueNextResolver()],
+        }),
         wayfinder({
             formVariants: true,
         }),
     ]),
+    resolve: {
+        alias: {
+            '@': path.resolve(__dirname, 'resources/js'),
+            '/images': path.resolve(__dirname, 'public/images'),
+        },
+    },
+    css: {
+        preprocessorOptions: {
+            scss: {
+                quietDeps: true,
+            },
+        },
+    },
     server: {
         watch: {
             ignored: [
@@ -48,11 +64,10 @@ export default defineConfig({
             'node_modules/**',
             'public/**',
             'bootstrap/ssr/**',
-            'tailwind.config.js',
             'resources/js/actions/**',
-            'resources/js/components/ui/*',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
+            'resources/js/theme/scss/**',
         ],
         options: {
             denyWarnings: true,
@@ -69,12 +84,8 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
-            'resources/js/components/ui/*',
             'resources/views/mail/*',
+            'resources/js/theme/**',
         ],
-        sortTailwindcss: {
-            functions: ['clsx', 'cn', 'cva'],
-            stylesheet: 'resources/css/app.css',
-        },
     },
 });

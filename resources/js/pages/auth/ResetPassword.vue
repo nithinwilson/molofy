@@ -1,90 +1,125 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { Form, Head, Link } from '@inertiajs/vue3';
+import {
+    BButton,
+    BCard,
+    BCol,
+    BContainer,
+    BFormInput,
+    BRow,
+} from 'bootstrap-vue-next';
+import { useTranslations } from '@/composables/useTranslations';
+import AuthLogo from '@/theme/components/AuthLogo.vue';
+import InputError from '@/theme/components/InputError.vue';
+import PasswordInput from '@/theme/components/PasswordInput.vue';
+import { currentYear, META_DATA } from '@/theme/config/constants';
 import { update } from '@/routes/password';
+import { login } from '@/routes';
 
-defineOptions({
-    layout: {
-        title: 'Reset password',
-        description: 'Please enter your new password below',
-    },
-});
-
-const props = defineProps<{
-    token: string;
+defineProps<{
     email: string;
-    passwordRules: string;
+    token: string;
 }>();
 
-const inputEmail = ref(props.email);
+const { t } = useTranslations();
 </script>
 
 <template>
-    <Head title="Reset password" />
+    <Head :title="t('Reset password')" />
 
-    <Form
-        v-bind="update.form()"
-        :transform="(data) => ({ ...data, token, email })"
-        :reset-on-success="['password', 'password_confirmation']"
-        v-slot="{ errors, processing }"
-    >
-        <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="email">Email</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    autocomplete="email"
-                    v-model="inputEmail"
-                    class="mt-1 block w-full"
-                    readonly
-                />
-                <InputError :message="errors.email" class="mt-2" />
-            </div>
+    <div class="auth-box overflow-hidden d-flex align-items-center">
+        <BContainer>
+            <BRow class="justify-content-center">
+                <BCol cols="12" sm="8" md="6" xxl="4">
+                    <div class="auth-brand text-center mb-4">
+                        <AuthLogo />
+                        <h4 class="fw-bold mt-3">{{ t('Reset password') }}</h4>
+                        <p class="text-muted w-lg-75 mx-auto">
+                            {{ t('Choose a new password for your account.') }}
+                        </p>
+                    </div>
 
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    autocomplete="new-password"
-                    class="mt-1 block w-full"
-                    autofocus
-                    placeholder="Password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password" />
-            </div>
+                    <BCard no-body class="p-4 rounded-4">
+                        <Form
+                            v-bind="update.form()"
+                            #default="{ errors, processing }"
+                        >
+                            <input type="hidden" name="token" :value="token" />
+                            <input type="hidden" name="email" :value="email" />
 
-            <div class="grid gap-2">
-                <Label for="password_confirmation"> Confirm password </Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    autocomplete="new-password"
-                    class="mt-1 block w-full"
-                    placeholder="Confirm password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password_confirmation" />
-            </div>
+                            <div class="mb-3">
+                                <label for="email-display" class="form-label">
+                                    {{ t('Email') }}
+                                </label>
+                                <BFormInput
+                                    id="email-display"
+                                    type="email"
+                                    :model-value="email"
+                                    disabled
+                                />
+                            </div>
 
-            <Button
-                type="submit"
-                class="mt-4 w-full"
-                :disabled="processing"
-                data-test="reset-password-button"
-            >
-                <Spinner v-if="processing" />
-                Reset password
-            </Button>
-        </div>
-    </Form>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">
+                                    {{ t('Password') }}
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <PasswordInput
+                                    id="password"
+                                    name="password"
+                                    required
+                                    v-focus
+                                    autocomplete="new-password"
+                                />
+                                <InputError :message="errors.password" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label
+                                    for="password_confirmation"
+                                    class="form-label"
+                                >
+                                    {{ t('Confirm password') }}
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <PasswordInput
+                                    id="password_confirmation"
+                                    name="password_confirmation"
+                                    required
+                                    autocomplete="new-password"
+                                />
+                                <InputError
+                                    :message="errors.password_confirmation"
+                                />
+                            </div>
+
+                            <div class="d-grid">
+                                <BButton
+                                    type="submit"
+                                    variant="primary"
+                                    class="fw-semibold py-2"
+                                    :disabled="processing"
+                                >
+                                    {{ t('Reset password') }}
+                                </BButton>
+                            </div>
+                        </Form>
+
+                        <p class="text-muted text-center mt-4 mb-0">
+                            <Link
+                                :href="login()"
+                                class="text-decoration-underline link-offset-3 fw-semibold"
+                            >
+                                {{ t('Back to sign in') }}
+                            </Link>
+                        </p>
+                    </BCard>
+
+                    <p class="text-center text-muted mt-4 mb-0">
+                        © {{ currentYear }} {{ META_DATA.name }}
+                    </p>
+                </BCol>
+            </BRow>
+        </BContainer>
+    </div>
 </template>

@@ -1,0 +1,676 @@
+=====FILE: app/Modules/Boat/Database/Migrations/2026_12_01_000020_create_boats_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('boats', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('provider_id')->constrained('providers');
+            $table->foreignId('boat_type_id')->constrained('boat_types');
+
+            $table->json('name');
+            $table->json('description')->nullable();
+            $table->json('languages_onboard');
+            $table->boolean('pets_allowed')->default(false);
+
+            $table->string('home_port')->nullable();
+
+            $table->decimal('base_price', 10, 2)->default(0);
+            $table->string('currency')->default('EUR')->comment('Currency of the base price');
+
+            $table->integer('length')->nullable()->comment('Length of the boat in meters');
+            $table->integer('width')->nullable()->comment('Width of the boat in meters');
+            $table->integer('cabin')->nullable()->comment('Number of cabins on the boat');
+            $table->integer('capacity')->default(0)->comment('Maximum number of passengers allowed on the boat');
+
+            $table->boolean('skipper_included')->default(false);
+
+            $table->boolean('status')->default(true)->comment('If the boat is active');
+            $table->decimal('deposit', 10, 2)->default(0)->comment('Deposit or commission percentage for the boat');
+            $table->timestamps();
+        });
+
+        Schema::create('boat_equipment', function (Blueprint $table) {
+            $table->foreignId('boat_id')->constrained('boats');
+            $table->foreignId('equipment_id')->constrained('equipment');
+            $table->primary(['boat_id', 'equipment_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('boat_equipment');
+        Schema::dropIfExists('boats');
+    }
+};
+
+=====FILE: app/Modules/Boat/Database/Migrations/2026_12_01_000021_create_boat_images_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('boat_images', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('boat_id')->constrained('boats');
+            $table->string('path')->comment('Image path relative to the public disk');
+            $table->json('caption')->nullable();
+            $table->unsignedSmallInteger('sort_order')->default(0);
+            $table->boolean('is_primary')->default(false)->comment('If this is the main image of the boat');
+
+            $table->index(['boat_id', 'sort_order']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('boat_images');
+    }
+};
+
+=====FILE: app/Modules/Booking/Database/Migrations/2026_12_01_000040_create_bookings_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('boat_bookings', function (Blueprint $table) {
+            $table->id();
+            $table->string('booking_number')->unique();
+            $table->foreignId('boat_id')->constrained('boats');
+            $table->foreignId('departure_id')->constrained('departures');
+            $table->foreignId('season_id')->nullable()->constrained('seasons')->comment('Season applied to the trip price');
+            $table->enum('status', ['pending', 'confirmed', 'onboarded', 'cancelled', 'refunded'])->default('pending');
+
+            $table->decimal('total_amount', 10, 3)->comment('Total amount to pay');
+            $table->decimal('online_deposit', 10, 3)->comment('Online deposit');
+            $table->decimal('balance_to_pay', 10, 3)->comment('Balance to pay on board');
+
+            $table->date('canceled_date')->nullable();
+            $table->text('notes')->nullable();
+
+            $table->foreignId('operator_id')->nullable()->constrained('users');
+            $table->timestamp('checked_in_at')->nullable();
+
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('boat_bookings');
+    }
+};
+
+=====FILE: app/Modules/Booking/Database/Migrations/2026_12_01_000041_create_booking_passenger_categories_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Passenger categories for a booking.
+     */
+    public function up(): void
+    {
+        Schema::create('booking_passenger_categories', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('booking_id')->constrained('boat_bookings');
+            $table->foreignId('passenger_category_id')->constrained('passenger_categories')->comment('Adult, Child, Infant');
+            $table->integer('booked_count')->default(0);
+            $table->integer('cancelled_count')->default(0);
+            $table->decimal('booking_amount', 10, 3);
+            $table->decimal('refund_amount', 10, 3)->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Drop the booking passenger categories table.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('booking_passenger_categories');
+    }
+};
+
+=====FILE: app/Modules/Booking/Database/Migrations/2026_12_01_000042_create_booking_contact_details_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Contact details for a booking.
+     */
+    public function up(): void
+    {
+        Schema::create('booking_contact_details', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('booking_id')->constrained('boat_bookings');
+            $table->string('first_name');
+            $table->string('last_name');
+            $table->string('email');
+            $table->string('telephone');
+            $table->string('referral_source')->nullable();
+            $table->string('street_house_number');
+            $table->string('postal_code_city');
+            $table->string('country');
+            $table->text('special_requests')->nullable();
+            $table->boolean('newsletter_consent')->default(false);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Drop the booking contact details table.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('booking_contact_details');
+    }
+};
+
+=====FILE: app/Modules/Booking/Database/Migrations/2026_12_01_000043_create_tickets_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('tickets', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('boat_booking_id')->constrained('boat_bookings');
+            $table->string('secure_token_hash');
+            $table->text('qr_data');
+            $table->string('pdf_path');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('tickets');
+    }
+};
+
+=====FILE: app/Modules/Catalog/Database/Migrations/2026_12_01_000002_create_locations_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('locations', function (Blueprint $table) {
+            $table->id();
+            $table->json('name');
+            $table->json('port_berth')->nullable();
+            $table->decimal('latitude', 10, 7);
+            $table->decimal('longitude', 10, 7);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('locations');
+    }
+};
+
+=====FILE: app/Modules/Catalog/Database/Migrations/2026_12_01_000003_create_experiences_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('experiences', function (Blueprint $table) {
+            $table->id();
+            $table->json('name');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('experiences');
+    }
+};
+
+=====FILE: app/Modules/Catalog/Database/Migrations/2026_12_01_000004_create_boat_types_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('boat_types', function (Blueprint $table) {
+            $table->id();
+            $table->json('name');
+
+            $table->integer('cancellation_time')->default(24)->comment('Cancellation time before the departure time in hours');
+            $table->boolean('active')->default(true)->comment('If the type is active');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('boat_types');
+    }
+};
+
+=====FILE: app/Modules/Catalog/Database/Migrations/2026_12_01_000005_create_equipment_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('equipment', function (Blueprint $table) {
+            $table->id();
+            $table->json('name');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('equipment');
+    }
+};
+
+=====FILE: app/Modules/Catalog/Database/Migrations/2026_12_01_000007_create_passenger_categories_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('passenger_categories', function (Blueprint $table) {
+            $table->id();
+            $table->json('name');
+            $table->unsignedTinyInteger('from_age')->default(0);
+            $table->unsignedTinyInteger('to_age')->nullable(); // null = no upper age limit
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('passenger_categories');
+    }
+};
+
+=====FILE: app/Modules/Operator/Database/Migrations/2026_12_02_000020_create_trip_operators_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('trip_operators', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('trip_id')->constrained('trips');
+            $table->foreignId('operator_id')->constrained('users');
+            $table->boolean('active')->default(true)->comment('If the operator is active for the trip');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('trip_operators');
+    }
+};
+
+=====FILE: app/Modules/Payments/Database/Migrations/2026_12_01_000040_create_payments_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('payments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('boat_booking_id')->constrained('boat_bookings');
+            $table->decimal('amount', 10, 3)->comment('Amount paid');
+            $table->enum('status', ['pending', 'completed', 'failed'])->default('pending');
+            $table->string('stripe_payment_id')->nullable()->comment('Stripe payment ID');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('payments');
+    }
+};
+
+=====FILE: app/Modules/Payments/Database/Migrations/2026_12_01_000041_create_refunds_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('refunds', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('payment_id')->constrained('payments');
+            $table->decimal('amount', 10, 3)->comment('Amount refunded');
+            $table->string('reason')->comment('Reason for refund');
+            $table->enum('status', ['pending', 'completed', 'failed'])->default('pending');
+            $table->string('stripe_refund_id')->nullable()->comment('Stripe refund ID');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('refunds');
+    }
+};
+
+=====FILE: app/Modules/Provider/Database/Migrations/2026_12_01_000010_create_providers_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('providers', function (Blueprint $table) {
+            $table->id();
+            $table->json('name');
+            $table->boolean('active')->default(true)->comment('If the provider is active');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('providers');
+    }
+};
+
+=====FILE: app/Modules/Trip/Database/Migrations/2026_12_01_000030_create_trips_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Available tour dates of a boat.
+     */
+    public function up(): void
+    {
+        Schema::create('trips', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('boat_id')->constrained('boats');
+
+            $table->json('title');
+            $table->json('subtitle')->nullable();
+            $table->json('description')->nullable();
+            $table->json('itenary')->nullable();
+
+            $table->string('trip_type');
+            $table->string('duration_label');
+            $table->json('languages_onboard');
+
+            $table->foreignId('departure_location_id')->constrained('locations');
+            $table->string('meeting_point');
+            $table->json('meeting_point_details')->nullable();
+
+            $table->json('included_services')->nullable();
+            $table->json('not_included_services')->nullable();
+            $table->json('requirements')->nullable();
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('trips');
+    }
+};
+
+=====FILE: app/Modules/Trip/Database/Migrations/2026_12_01_000031_create_departures_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Departures of a trip.
+     */
+    public function up(): void
+    {
+        Schema::create('departures', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('trip_id')->constrained('trips');
+
+            $table->date('departure_date');
+            $table->time('departure_time');
+            $table->date('arrival_date');
+            $table->time('arrival_time');
+
+            $table->string('status')->default('scheduled')->comment('scheduled, completed, cancelled');
+
+            $table->date('canceled_date')->nullable();
+            $table->text('notes')->nullable();
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('departures');
+    }
+};
+
+=====FILE: app/Modules/Trip/Database/Migrations/2026_12_01_000032_create_departure_inventory_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Inventory of a departure.
+     */
+    public function up(): void
+    {
+        Schema::create('departure_inventory', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('departure_id')->constrained('departures');
+
+            $table->integer('online_capacity')->default(0);
+            $table->integer('available_capacity')->default(0);
+            $table->integer('sold_count')->default(0);
+            $table->integer('held_count')->default(0);
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('departure_inventory');
+    }
+};
+
+=====FILE: app/Modules/Trip/Database/Migrations/2026_12_01_000033_create_seat_holds_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Seat holds for a departure.
+     */
+    public function up(): void
+    {
+        Schema::create('seat_holds', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('departure_id')->constrained('departures');
+
+            $table->string('session_token');
+            $table->integer('quantity');
+            $table->timestamp('expires_at');
+            $table->string('status')->default('pending');
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('seat_holds');
+    }
+};
+
+=====FILE: app/Modules/Trip/Database/Migrations/2026_12_01_000034_create_seasons_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Seasons that raise or lower trip prices by a amount.
+     */
+    public function up(): void
+    {
+        Schema::create('seasons', function (Blueprint $table) {
+            $table->id();
+            $table->json('name');
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->unsignedSmallInteger('priority')->default(0)->comment('Highest priority wins when seasons overlap');
+            $table->boolean('active')->default(true)->comment('If the season is active');
+
+            $table->index(['start_date', 'end_date']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('seasons');
+    }
+};
+
+=====FILE: app/Modules/Trip/Database/Migrations/2026_12_01_000035_create_trip_passenger_prices_table.php=====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Passenger prices for a trip.
+     */
+    public function up(): void
+    {
+        Schema::create('trip_passenger_prices', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('trip_id')->constrained('trips');
+            $table->foreignId('passenger_category_id')->constrained('passenger_categories')->comment('Adult, Child, Infant');
+            $table->foreignId('season_id')->constrained('seasons');
+            $table->decimal('price', 10, 3)->comment('Price per passenger');
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('trip_passenger_prices');
+    }
+};
+

@@ -19,13 +19,17 @@ class HandleInertiaRequests
      */
     public function handle(Request $request, Closure $next): Response
     {
+        Inertia::setRootView('app');
+
         Inertia::share([
             'auth' => fn () => [
                 'user' => $request->user(),
+                'permissions' => $request->user()?->getAllPermissions()->pluck('name')->values()->all() ?? [],
             ],
             'locale' => fn () => App::getLocale(),
             'locales' => fn () => $this->availableLocales(),
-            'translations' => fn () => $this->translations(App::getLocale()),
+            'translations' => Inertia::once(fn () => $this->translations(App::getLocale()))
+                ->as('translations.'.App::getLocale()),
             'errors' => function () {
                 return session('errors') ? session('errors')->getBag('default')->getMessages() : new \stdClass;
             },

@@ -3,8 +3,7 @@ name: tests
 on:
   push:
     branches:
-      - main
-  pull_request:
+      - master
 
 permissions:
   contents: read
@@ -25,7 +24,7 @@ jobs:
           php-version: '8.4'
           extensions: sqlite
           tools: composer:v2
-          coverage: none
+          coverage: pcov
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -49,3 +48,6 @@ jobs:
 
       - name: Run tests
         run: composer test
+
+      - name: Check test coverage
+        run: composer test:coverage

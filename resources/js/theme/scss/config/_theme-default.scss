@@ -1,0 +1,101 @@
+//
+// Default Theme Mode
+//
+
+@if $theme-default ==true {
+
+    // Background Light left-sidebar
+    html[data-menu-color='light'] {
+        --#{$prefix}sidenav-bg: #{$white};
+        --#{$prefix}sidenav-border-color: #{$gray-300};
+        --#{$prefix}sidenav-item-color: #667787;
+        --#{$prefix}sidenav-item-hover-color: #{$primary};
+        --#{$prefix}sidenav-item-hover-bg: transparent;
+        --#{$prefix}sidenav-item-active-color: #{$primary};
+        --#{$prefix}sidenav-item-active-bg: #f4f8fd;
+    }
+
+    // Dark Left Sidebar
+    html[data-menu-color='dark'] {
+        --#{$prefix}sidenav-bg: #2f3439;
+        --#{$prefix}sidenav-border-color: #2f3439;
+        --#{$prefix}sidenav-item-color: #7d8795;
+        --#{$prefix}sidenav-item-hover-color: #bccee4;
+        --#{$prefix}sidenav-item-hover-bg: #2f3742;
+        --#{$prefix}sidenav-item-active-color: #ced6df;
+        --#{$prefix}sidenav-item-active-bg: #31363d;
+    }
+
+    // Background Gray left-sidebar
+    html[data-menu-color='gray'] {
+        --#{$prefix}sidenav-bg: #f9f9f9;
+        --#{$prefix}sidenav-border-color: #e7e9eb;
+        --#{$prefix}sidenav-item-color: #{$gray-700};
+        --#{$prefix}sidenav-item-hover-color: #{$primary};
+        --#{$prefix}sidenav-item-hover-bg: #e8f7f4;
+        --#{$prefix}sidenav-item-active-color: #212b29;
+        --#{$prefix}sidenav-item-active-bg: #f1f1f1;
+    }
+
+    // Dark Mode
+    html[data-bs-theme='dark'][data-menu-color='dark'],
+    html[data-bs-theme='dark'][data-menu-color='gray'],
+    html[data-bs-theme='dark'][data-menu-color='light'] {
+        --#{$prefix}sidenav-bg: #1e1f27;
+        --#{$prefix}sidenav-border-color: #2c2d38;
+        --#{$prefix}sidenav-item-color: #8495ab;
+        --#{$prefix}sidenav-item-hover-color: #bccee4;
+        --#{$prefix}sidenav-item-hover-bg: #2f3742;
+        --#{$prefix}sidenav-item-active-color: #ced6df;
+        --#{$prefix}sidenav-item-active-bg: #22232c;
+    }
+
+    // Light Topbar
+    html[data-topbar-color='light'] {
+        --#{$prefix}topbar-bg: #ffffff;
+        --#{$prefix}topbar-item-color: #{$gray-700};
+        --#{$prefix}topbar-item-hover-color: #{$primary};
+        --#{$prefix}topbar-search-bg: transparent;
+        --#{$prefix}topbar-search-border: #e7e9eb;
+    }
+
+    // Gray Topbar
+    html[data-topbar-color='gray'] {
+        --#{$prefix}topbar-bg: #f9f9f9;
+        --#{$prefix}topbar-item-color: #{$gray-700};
+        --#{$prefix}topbar-item-hover-color: #{$primary};
+        --#{$prefix}topbar-search-bg: #f9f9f9;
+        --#{$prefix}topbar-search-border: #e3e6ef;
+    }
+
+    // Dark Topbar
+    html[data-topbar-color='dark'] {
+        --#{$prefix}topbar-bg: #2f3439;
+        --#{$prefix}topbar-item-color: #778393;
+        --#{$prefix}topbar-item-hover-color: #b4c0d3;
+        --#{$prefix}topbar-search-bg: #2f3439;
+        --#{$prefix}topbar-search-border: #3e4349;
+    }
+
+    // Topbar (Dark Mode)
+    html[data-bs-theme='dark'][data-topbar-color='light'],
+    html[data-bs-theme='dark'][data-topbar-color='dark'],
+    html[data-bs-theme='dark'][data-topbar-color='gray'] {
+        --#{$prefix}topbar-bg: #252630;
+        --#{$prefix}topbar-item-color: #adb5bf;
+        --#{$prefix}topbar-item-hover-color: #e0eeff;
+        --#{$prefix}topbar-search-bg: #2d2e3c;
+        --#{$prefix}topbar-search-border: #2d2e3c;
+    }
+}
+
+/* Dark Mode */
+@if $enable-dark-mode {
+    @include color-mode(dark, true) {
+        --#{$prefix}light: #252630;
+        --#{$prefix}light-rgb: #{to-rgb(#252630)};
+        --#{$prefix}dark: #4b4d5c;
+        --#{$prefix}dark-rgb: #{to-rgb(#4b4d5c)};
+        --#{$prefix}box-shadow: #{0px 0px 30px rgba(0, 0, 0, 0.3)};
+    }
+}

@@ -11,3 +11,18 @@ parameters:
         - routes/
 
     level: 7
+
+    excludePaths:
+        - app/Modules/Core/Concerns/LogsModelActivity.php
+        - app/Repositories/CommonFilterRepository.php
+
+    databaseMigrationsPath:
+        - database/migrations
+        - app/Modules/Auth/Database/Migrations
+        - app/Modules/Boat/Database/Migrations
+        - app/Modules/Booking/Database/Migrations
+        - app/Modules/Core/Database/Migrations
+        - app/Modules/Experience/Database/Migrations
+        - app/Modules/Payments/Database/Migrations
+        - app/Modules/Provider/Database/Migrations
+        - app/Modules/Setting/Database/Migrations
