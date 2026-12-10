@@ -19,7 +19,7 @@ import type { DepositSettingsPageProps } from '@/types/deposit-settings';
 
 const props = defineProps<DepositSettingsPageProps>();
 
-const { t } = useTranslations();
+const { t, locale } = useTranslations();
 
 const initialSetting = props.settingsByTarget[props.selectedTarget];
 
@@ -53,16 +53,22 @@ const targetGroups = computed(() => {
     }[] = [];
 
     for (const target of props.targets) {
-        let group = groups.find((item) => item.label === target.group);
+        const groupLabel = t(target.group);
+        let group = groups.find((item) => item.label === groupLabel);
 
         if (!group) {
-            group = { label: target.group, options: [] };
+            group = { label: groupLabel, options: [] };
             groups.push(group);
         }
 
         group.options.push({
             value: target.value,
-            text: target.label,
+            text:
+                target.value === 'global'
+                    ? t(target.label)
+                    : (target.labels?.[locale.value] ??
+                      target.labels?.en ??
+                      target.label),
         });
     }
 
