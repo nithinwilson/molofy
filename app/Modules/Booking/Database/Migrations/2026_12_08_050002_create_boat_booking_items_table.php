@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('booking_id')->constrained('boat_bookings')->restrictOnDelete();
             $table->foreignId('experience_category_id')->constrained('boat_experience_categories')->restrictOnDelete();
-            $table->string('category_name_snapshot');
+            $table->jsonb('category_name_snapshot');
             $table->boolean('consumes_seat_snapshot');
             $table->integer('quantity');
             $table->integer('cancelled_quantity')->default(0);

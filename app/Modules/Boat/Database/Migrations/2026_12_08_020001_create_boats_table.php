@@ -16,19 +16,18 @@ return new class extends Migration
         Schema::create('boats', function (Blueprint $table) {
             $table->id();
             $table->foreignId('provider_id')->constrained('providers')->restrictOnDelete();
-            $table->string('name');
-            $table->string('boat_type');
+            $table->jsonb('name');
+            $table->foreignId('boat_type_id')->constrained('boat_types')->restrictOnDelete();
             $table->integer('max_capacity');
             $table->integer('online_seat_limit');
             $table->decimal('length_meters', 8, 2)->nullable();
             $table->decimal('width_meters', 8, 2)->nullable();
             $table->integer('cabin_count')->nullable();
-            $table->string('home_port');
+            $table->jsonb('home_port');
             $table->jsonb('description');
-            $table->jsonb('boat_type_label');
             $table->jsonb('general_departure_area');
             $table->jsonb('meeting_instructions');
-            $table->text('exact_meeting_point');
+            $table->jsonb('exact_meeting_point');
             $table->decimal('meeting_latitude', 9, 6)->nullable();
             $table->decimal('meeting_longitude', 9, 6)->nullable();
             $table->string('skipper_name');

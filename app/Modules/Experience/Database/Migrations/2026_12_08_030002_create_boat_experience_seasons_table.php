@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('boat_experience_seasons', function (Blueprint $table) {
             $table->id();
             $table->foreignId('experience_id')->constrained('boat_experiences')->restrictOnDelete();
-            $table->string('name');
+            $table->jsonb('name');
             $table->date('start_date');
             $table->date('end_date');
             $table->boolean('is_active')->default(true);

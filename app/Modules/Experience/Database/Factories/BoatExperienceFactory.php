@@ -1,9 +1,10 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Experience\Database\Factories;
 
 use App\Modules\Boat\Models\Boat;
 use App\Modules\Experience\Models\BoatExperience;
+use App\Modules\Experience\Models\BoatExperienceType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -38,7 +39,7 @@ class BoatExperienceFactory extends Factory
                 'it' => 'Una gita con partenza e ritorno allo stesso molo.',
             ],
             'booking_type' => 'seat_based',
-            'experience_type' => 'sightseeing',
+            'experience_type_id' => BoatExperienceType::factory(),
             'duration_minutes' => 180,
             'default_departure_time' => '09:00:00',
             'default_return_time' => '12:00:00',

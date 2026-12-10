@@ -3,7 +3,7 @@
 namespace App\Modules\Payments\Models;
 
 use App\Modules\Booking\Models\BoatBooking;
-use Database\Factories\BoatPaymentFactory;
+use App\Modules\Payments\Database\Factories\BoatPaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

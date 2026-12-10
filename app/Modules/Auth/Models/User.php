@@ -2,6 +2,7 @@
 
 namespace App\Modules\Auth\Models;
 
+use App\Modules\Auth\Database\Factories\UserFactory;
 use App\Modules\Booking\Models\BoatBooking;
 use App\Modules\Booking\Models\BoatBookingCancellation;
 use App\Modules\Booking\Models\BoatBookingCheckIn;
@@ -13,7 +14,6 @@ use App\Modules\Provider\Models\BoatProviderScanAccess;
 use App\Modules\Provider\Models\Provider;
 use App\Modules\Setting\Models\BoatCancellationSetting;
 use App\Modules\Setting\Models\BoatDepositSetting;
-use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;

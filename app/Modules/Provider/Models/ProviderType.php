@@ -2,7 +2,7 @@
 
 namespace App\Modules\Provider\Models;
 
-use Database\Factories\ProviderTypeFactory;
+use App\Modules\Provider\Database\Factories\ProviderTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

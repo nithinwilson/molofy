@@ -22,7 +22,7 @@ return new class extends Migration
             $table->jsonb('meta_title')->nullable();
             $table->jsonb('meta_description')->nullable();
             $table->string('booking_type')->default('seat_based');
-            $table->string('experience_type');
+            $table->foreignId('experience_type_id')->constrained('boat_experience_types')->restrictOnDelete();
             $table->integer('duration_minutes');
             $table->time('default_departure_time')->nullable();
             $table->time('default_return_time')->nullable();

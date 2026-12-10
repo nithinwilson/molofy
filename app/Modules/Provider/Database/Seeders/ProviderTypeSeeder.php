@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace App\Modules\Provider\Database\Seeders;
 
 use App\Modules\Provider\Models\ProviderType;
 use Illuminate\Database\Seeder;
