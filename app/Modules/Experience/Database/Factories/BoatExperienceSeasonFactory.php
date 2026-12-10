@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Experience\Database\Factories;
 
 use App\Modules\Experience\Models\BoatExperience;
 use App\Modules\Experience\Models\BoatExperienceSeason;
@@ -17,7 +17,11 @@ class BoatExperienceSeasonFactory extends Factory
     {
         return [
             'experience_id' => BoatExperience::factory(),
-            'name' => 'Main season',
+            'name' => [
+                'de' => 'Hauptsaison',
+                'en' => 'Main season',
+                'it' => 'Stagione principale',
+            ],
             'start_date' => now()->startOfYear()->toDateString(),
             'end_date' => now()->endOfYear()->toDateString(),
             'is_active' => true,

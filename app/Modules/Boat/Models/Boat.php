@@ -2,11 +2,11 @@
 
 namespace App\Modules\Boat\Models;
 
+use App\Modules\Boat\Database\Factories\BoatFactory;
 use App\Modules\Experience\Models\BoatDeparture;
 use App\Modules\Experience\Models\BoatExperience;
 use App\Modules\Provider\Models\Provider;
 use App\Modules\Setting\Models\BoatDepositSetting;
-use Database\Factories\BoatFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,10 +27,12 @@ class Boat extends Model
 
     /** @var list<string> */
     public array $translatable = [
+        'name',
+        'home_port',
         'description',
-        'boat_type_label',
         'general_departure_area',
         'meeting_instructions',
+        'exact_meeting_point',
     ];
 
     protected function casts(): array
@@ -51,6 +53,12 @@ class Boat extends Model
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
+    }
+
+    /** @return BelongsTo<BoatType, $this> */
+    public function boatType(): BelongsTo
+    {
+        return $this->belongsTo(BoatType::class);
     }
 
     /** @return HasMany<BoatImage, $this> */

@@ -1,8 +1,9 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Boat\Database\Factories;
 
 use App\Modules\Boat\Models\Boat;
+use App\Modules\Boat\Models\BoatType;
 use App\Modules\Provider\Models\Provider;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -17,23 +18,26 @@ class BoatFactory extends Factory
     {
         return [
             'provider_id' => Provider::factory(),
-            'name' => fake()->words(2, true),
-            'boat_type' => 'motorboat',
+            'name' => [
+                'de' => 'Demo-Boot',
+                'en' => 'Demo boat',
+                'it' => 'Barca demo',
+            ],
+            'boat_type_id' => BoatType::factory(),
             'max_capacity' => 12,
             'online_seat_limit' => 10,
             'length_meters' => '10.50',
             'width_meters' => '3.20',
             'cabin_count' => 1,
-            'home_port' => fake()->city(),
+            'home_port' => [
+                'de' => 'Demo-Hafen',
+                'en' => 'Demo port',
+                'it' => 'Porto demo',
+            ],
             'description' => [
                 'de' => 'Demo-Boot für Rundfahrten.',
                 'en' => 'Demo boat for sightseeing trips.',
                 'it' => 'Barca demo per gite panoramiche.',
-            ],
-            'boat_type_label' => [
-                'de' => 'Motorboot',
-                'en' => 'Motorboat',
-                'it' => 'Motoscafo',
             ],
             'general_departure_area' => [
                 'de' => 'Demo-Hafen',
@@ -45,7 +49,11 @@ class BoatFactory extends Factory
                 'en' => 'Meet at pier 1.',
                 'it' => 'Incontro al molo 1.',
             ],
-            'exact_meeting_point' => fake()->address(),
+            'exact_meeting_point' => [
+                'de' => 'Demo-Pier 1',
+                'en' => 'Demo pier 1',
+                'it' => 'Molo demo 1',
+            ],
             'skipper_name' => fake()->name(),
             'skipper_phone' => fake()->e164PhoneNumber(),
             'onboard_languages' => ['de', 'en', 'it'],

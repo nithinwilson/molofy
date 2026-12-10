@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Provider\Database\Factories;
 
 use App\Modules\Provider\Models\ProviderType;
 use Illuminate\Database\Eloquent\Factories\Factory;

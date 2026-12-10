@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace App\Modules\Auth\Database\Seeders;
 
 use App\Modules\Auth\Models\User;
 use Illuminate\Database\Seeder;

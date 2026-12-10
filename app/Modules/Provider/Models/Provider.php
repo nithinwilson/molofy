@@ -7,7 +7,7 @@ use App\Modules\Boat\Models\Boat;
 use App\Modules\Booking\Models\BoatBookingCheckIn;
 use App\Modules\Booking\Models\BoatEmailNotification;
 use App\Modules\Core\Models\AuditLog;
-use Database\Factories\ProviderFactory;
+use App\Modules\Provider\Database\Factories\ProviderFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Booking\Database\Factories;
 
 use App\Modules\Booking\Models\BoatBooking;
 use App\Modules\Experience\Models\BoatDeparture;
@@ -23,10 +23,9 @@ class BoatBookingFactory extends Factory
             'booking_reference' => 'BK-'.Str::upper(fake()->unique()->bothify('??######')),
             'departure_id' => BoatDeparture::factory(),
             'customer_user_id' => null,
-            'first_name' => fake()->firstName(),
-            'last_name' => fake()->lastName(),
-            'email' => fake()->safeEmail(),
-            'mobile_number' => fake()->e164PhoneNumber(),
+            'referral_source' => null,
+            'special_requests' => null,
+            'allergies' => null,
             'locale' => 'de',
             'booking_status' => 'pending_payment',
             'total_amount' => '100.00',
@@ -43,5 +42,26 @@ class BoatBookingFactory extends Factory
             'confirmed_at' => null,
             'cancelled_at' => null,
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (BoatBooking $booking): void {
+            if ($booking->contactDetail()->exists()) {
+                return;
+            }
+
+            $booking->contactDetail()->create([
+                'first_name' => fake()->firstName(),
+                'last_name' => fake()->lastName(),
+                'email' => fake()->safeEmail(),
+                'mobile_number' => fake()->e164PhoneNumber(),
+                'address_line_1' => fake()->streetAddress(),
+                'address_line_2' => null,
+                'city' => fake()->city(),
+                'postal_code' => fake()->postcode(),
+                'country_code' => fake()->countryCode(),
+            ]);
+        });
     }
 }

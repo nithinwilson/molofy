@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Payments\Database\Factories;
 
 use App\Modules\Booking\Models\BoatBooking;
 use App\Modules\Payments\Models\BoatPayment;
