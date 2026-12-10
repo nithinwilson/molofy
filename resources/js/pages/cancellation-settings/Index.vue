@@ -65,7 +65,7 @@ function submit(): void {
 <template>
     <PageBreadcrumb
         :title="t('Cancellation Settings')"
-        :description="
+        :subtitle="
             t(
                 'Define the free cancellation window and default refund behaviour.',
             )

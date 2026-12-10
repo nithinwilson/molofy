@@ -106,7 +106,7 @@ function submit(): void {
 <template>
     <PageBreadcrumb
         :title="t('Deposit Settings')"
-        :description="
+        :subtitle="
             t('Configure deposit calculation per boat or experience.')
         "
     />
