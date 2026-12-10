@@ -12,6 +12,19 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class UserRepository
 {
     /**
+     * Columns allowed for sorting on the users index.
+     *
+     * @var list<string>
+     */
+    private const SORTABLE_COLUMNS = [
+        'first_name',
+        'last_name',
+        'email',
+        'phone',
+        'created_at',
+    ];
+
+    /**
      * Create a new user repository instance.
      */
     public function __construct(private readonly CommonFilterRepository $commonFilter) {}
@@ -24,16 +37,22 @@ class UserRepository
      */
     public function paginate(array $filters): LengthAwarePaginator
     {
-        $query = User::with('roles:id,name');
+        $query = User::query()
+            ->where('is_platform_admin', true)
+            ->with('roles:id,name');
 
-        $this->commonFilter->searchToMultipleFields($query, ['first_name', 'last_name', 'email'], $filters['search'] ?? '');
+        $this->commonFilter->searchToMultipleFields($query, ['first_name', 'last_name', 'email', 'phone'], $filters['search'] ?? '');
 
         $this->commonFilter->filterWithDirectFields($query, 'is_active', $filters['status'] ?? '');
+
+        $sortBy = in_array($filters['sort_by'] ?? '', self::SORTABLE_COLUMNS, true)
+            ? $filters['sort_by']
+            : 'created_at';
 
         $sortOrder = ($filters['sort_order'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         return $query
-            ->orderBy($filters['sort_by'] ?? 'created_at', $sortOrder)
+            ->orderBy($sortBy, $sortOrder)
             ->orderBy('id', $sortOrder)
             ->paginate(max(5, min(50, (int) ($filters['per_page'] ?? 10))))
             ->withQueryString();
