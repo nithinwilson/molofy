@@ -19,6 +19,10 @@ class UseWebsiteRootView
     {
         Inertia::setRootView('website');
 
-        return $next($request);
+        try {
+            return $next($request);
+        } finally {
+            Inertia::setRootView('app');
+        }
     }
 }

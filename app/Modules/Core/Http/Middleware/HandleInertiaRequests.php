@@ -19,6 +19,8 @@ class HandleInertiaRequests
      */
     public function handle(Request $request, Closure $next): Response
     {
+        Inertia::setRootView('app');
+
         Inertia::share([
             'auth' => fn () => [
                 'user' => $request->user(),
