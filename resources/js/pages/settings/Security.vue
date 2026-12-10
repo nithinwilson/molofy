@@ -54,9 +54,9 @@ const { t } = useTranslations();
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label"
-                        >{{ t('New password') }}</label
-                    >
+                    <label for="password" class="form-label">{{
+                        t('New password')
+                    }}</label>
                     <PasswordInput
                         id="password"
                         name="password"

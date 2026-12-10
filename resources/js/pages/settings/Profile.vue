@@ -47,7 +47,9 @@ const user = computed(() => page.props.auth.user);
                 </div>
 
                 <div class="mb-3">
-                    <label for="email" class="form-label">{{ t('Email') }}</label>
+                    <label for="email" class="form-label">{{
+                        t('Email')
+                    }}</label>
                     <BFormInput
                         id="email"
                         type="email"

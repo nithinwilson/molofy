@@ -112,9 +112,7 @@ function submit(): void {
 <template>
     <PageBreadcrumb
         :title="t('Deposit Settings')"
-        :subtitle="
-            t('Configure deposit calculation per boat or experience.')
-        "
+        :subtitle="t('Configure deposit calculation per boat or experience.')"
     />
 
     <BCard no-body class="rounded-4 shadow-sm deposit-settings-card">

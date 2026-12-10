@@ -27,7 +27,9 @@ const passkeyRoutes = {
                 <BCol cols="12" sm="8" md="6" xxl="4">
                     <div class="auth-brand text-center mb-4">
                         <AuthLogo />
-                        <h4 class="fw-bold mt-3">{{ t('Confirm password') }}</h4>
+                        <h4 class="fw-bold mt-3">
+                            {{ t('Confirm password') }}
+                        </h4>
                         <p class="text-muted w-lg-75 mx-auto">
                             {{
                                 t(

@@ -1,8 +1,6 @@
-export type FilterColProps = {
-    sm?: number | string;
-    md?: number | string;
-    lg?: number | string;
-};
+import type { ColBreakpointProps } from 'bootstrap-vue-next';
+
+export type FilterColProps = Pick<ColBreakpointProps, 'sm' | 'md' | 'lg'>;
 
 export type FilterField =
     | {
