@@ -53,7 +53,8 @@ const can = (permission: string): boolean =>
     <div>
 
         <Head :title="t('Users')" />
-        <PageBreadcrumb :title="t('Users')" :subtitle="t('Administration')" />
+        <PageBreadcrumb :title="t('Users')" :subtitle="t('Manage users, their status and access.')"
+            :parent="t('Administration')" />
 
         <FilterBar v-model="filters" :fields="filterFields" />
 

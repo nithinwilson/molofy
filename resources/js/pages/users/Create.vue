@@ -14,7 +14,8 @@ const { t } = useTranslations();
     <div>
 
         <Head :title="t('Create user')" />
-        <PageBreadcrumb :title="t('Create user')" :subtitle="t('Users')" :subtitle-url="UserController.index.url()" />
+        <PageBreadcrumb :title="t('Create user')" :subtitle="t('Add a new user and send them a password reset email.')
+            " :parent="t('Users')" :parent-url="UserController.index.url()" />
 
         <Form id="create-user-form" v-bind="UserController.store.form()" #default="{ errors, processing }">
             <BCard no-body>

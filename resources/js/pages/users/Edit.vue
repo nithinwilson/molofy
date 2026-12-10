@@ -17,7 +17,8 @@ const { t } = useTranslations();
     <div>
 
         <Head :title="t('Edit user')" />
-        <PageBreadcrumb :title="t('Edit user')" :subtitle="t('Users')" :subtitle-url="UserController.index.url()" />
+        <PageBreadcrumb :title="t('Edit user')" :subtitle="t('Update the details and status of this user.')"
+            :parent="t('Users')" :parent-url="UserController.index.url()" />
 
         <Form id="edit-user-form" :action="UserController.update(props.user.id)" #default="{ errors, processing }">
             <BCard no-body>
