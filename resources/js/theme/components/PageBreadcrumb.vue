@@ -1,8 +1,9 @@
 <template>
   <Head :title="title" />
-  <div class="page-title-head d-flex align-items-center">
+  <div class="page-title-head d-flex align-items-center" :class="{ 'py-2': description }">
     <div class="flex-grow-1">
       <h4 class="fs-sm page-main-title fw-bold m-0">{{ title }}</h4>
+      <p v-if="description" class="text-muted fs-sm mb-0">{{ description }}</p>
     </div>
 
     <div class="text-end">
@@ -29,6 +30,7 @@ type PropsType = {
   title: string
   subtitle?: string
   subtitleUrl?: string
+  description?: string
 }
 
 const props = defineProps<PropsType>()

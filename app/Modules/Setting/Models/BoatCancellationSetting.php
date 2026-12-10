@@ -3,11 +3,15 @@
 namespace App\Modules\Setting\Models;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Core\Concerns\LogsModelActivity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BoatCancellationSetting extends Model
 {
+    use LogsModelActivity;
+
     protected $guarded = [];
 
     protected function casts(): array
@@ -18,7 +22,22 @@ class BoatCancellationSetting extends Model
         ];
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * Limit the query to the open-ended global setting.
+     *
+     * @param  Builder<BoatCancellationSetting>  $query
+     * @return Builder<BoatCancellationSetting>
+     */
+    public function scopeActiveGlobal(Builder $query): Builder
+    {
+        return $query->where('scope_type', 'global')->whereNull('effective_to');
+    }
+
+    /**
+     * Get the user who last updated this cancellation setting.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
