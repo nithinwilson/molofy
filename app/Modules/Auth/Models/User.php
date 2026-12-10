@@ -169,6 +169,16 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Get the user's creation date formatted for display.
+     *
+     * @return Attribute<non-falsy-string|null, never>
+     */
+    protected function createdDate(): Attribute
+    {
+        return Attribute::get(fn (): ?string => $this->created_at?->format('d M Y'));
+    }
+
+    /**
      * Get the user's email.
      *
      * @return Attribute<string, never>

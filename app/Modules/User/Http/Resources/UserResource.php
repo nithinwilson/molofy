@@ -29,7 +29,7 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'is_active' => (bool) $this->is_active,
             'roles' => $this->roles->pluck('name')->all(),
-            'created_at' => $this->created_at?->toIso8601String(),
+            'created_date' => $this->created_date,
         ];
     }
 }

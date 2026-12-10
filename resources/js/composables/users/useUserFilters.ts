@@ -1,74 +1,75 @@
 import { router } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import UserController from '@/actions/App/Modules/User/Http/Controllers/UserController';
 import { useTranslations } from '@/composables/useTranslations';
 import { filter as filterUsers } from '@/routes/users';
-import type { UserListFilters, UserListItem } from '@/types/user';
+import type { UserListItem } from '@/types/user';
+
+type DefaultSort = { sortBy: string; sortOrder: 'asc' | 'desc' };
 
 /**
- * Manage users index search, status, pagination, and delete visits.
+ * Manage users index filters, sorting, pagination, and delete visits.
  */
-export function useUserFilters(filters: UserListFilters) {
+export function useUserFilters(defaultSort: DefaultSort) {
     const { t } = useTranslations();
 
-    const searchQuery = ref(filters.search ?? '');
-    const statusFilter = ref(filters.status ?? '');
-    const perPage = ref(filters.per_page ?? 10);
+    const filters = ref<Record<string, string>>({ search: '', status: '' });
+    const perPage = ref(10);
+    const sortBy = ref(defaultSort.sortBy);
+    const sortOrder = ref(defaultSort.sortOrder);
 
-    let searchTimeout: ReturnType<typeof setTimeout> | undefined;
+    let cancelFetch: (() => void) | undefined;
 
     /**
-     * Visit the users index with the current filters.
+     * Load the users list with the current filters.
      */
-    const visit = (
-        overrides: Record<string, string | number | null> = {},
-    ): void => {
-        const query: Record<string, string | number> = {
-            per_page: perPage.value,
-            ...overrides,
-        };
+    const fetchUsers = (page = 1): void => {
+        // Send only the filters that have a value.
+        const data: Record<string, string | number> = Object.fromEntries(
+            Object.entries(filters.value).filter(([, value]) => value !== ''),
+        );
+        data.per_page = perPage.value;
+        data.sort_by = sortBy.value;
+        data.sort_order = sortOrder.value;
 
-        if (searchQuery.value) {
-            query.search = searchQuery.value;
-        } else {
-            delete query.search;
+        if (page > 1) {
+            data.page = page;
         }
 
-        if (statusFilter.value !== '') {
-            query.status = statusFilter.value;
-        } else {
-            delete query.status;
-        }
-
-        if (!query.page || query.page === 1) {
-            delete query.page;
-        }
-
-        router.post(filterUsers.url(), query, {
-            only: ['users', 'filters'],
+        router.post(filterUsers.url(), data, {
+            only: ['users'],
             preserveState: true,
             preserveScroll: true,
             preserveUrl: true,
             replace: true,
+            onCancelToken: ({ cancel }) => {
+                cancelFetch = cancel;
+            },
         });
     };
 
-    watch(searchQuery, () => {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(() => visit({ page: 1 }), 300);
-    });
+    onMounted(() => fetchUsers());
+    onBeforeUnmount(() => cancelFetch?.());
 
-    watch([statusFilter, perPage], () => visit({ page: 1 }));
+    watch([filters, perPage, sortBy, sortOrder], () => fetchUsers());
+
+    /**
+     * Apply the sort chosen in the data table.
+     */
+    const onSort = (by: string, order: 'asc' | 'desc'): void => {
+        sortBy.value = by;
+        sortOrder.value = order;
+    };
 
     /**
      * Change the current users list page.
      */
     const onPageChange = (page: number): void => {
-        visit({ page });
+        fetchUsers(page);
     };
 
     /**
-     * Confirm and delete the selected user.
+     * Confirm and delete the selected user, then reload the list.
      */
     const destroyUser = (user: UserListItem): void => {
         if (!window.confirm(t('Are you sure you want to delete this user?'))) {
@@ -77,13 +78,14 @@ export function useUserFilters(filters: UserListFilters) {
 
         router.delete(UserController.destroy.url(user.id), {
             preserveScroll: true,
+            onSuccess: () => fetchUsers(),
         });
     };
 
     return {
-        searchQuery,
-        statusFilter,
+        filters,
         perPage,
+        onSort,
         onPageChange,
         destroyUser,
     };

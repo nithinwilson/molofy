@@ -7,18 +7,10 @@ export type UserListItem = {
     phone: string | null;
     is_active: boolean;
     roles: string[];
-    created_at: string | null;
+    created_date: string | null;
 };
 
-export type UserFormData = Omit<UserListItem, 'name' | 'created_at'>;
-
-export type UserListFilters = {
-    search?: string | null;
-    status?: string | null;
-    sort_by?: string | null;
-    sort_order?: string | null;
-    per_page?: number | null;
-};
+export type UserFormData = Omit<UserListItem, 'name' | 'created_date'>;
 
 export type UserPaginator = {
     data: UserListItem[];
@@ -32,7 +24,6 @@ export type UserPaginator = {
 
 export type UserIndexPageProps = {
     users?: UserPaginator;
-    filters: UserListFilters;
 };
 
 export type UserEditPageProps = {

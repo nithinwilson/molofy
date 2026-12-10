@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { BButton, BCard, BCardBody, BCol, BRow } from 'bootstrap-vue-next';
+import { BButton, BCard, BCardBody, BCardHeader } from 'bootstrap-vue-next';
 import UserController from '@/actions/App/Modules/User/Http/Controllers/UserController';
 import { useTranslations } from '@/composables/useTranslations';
 import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
@@ -15,68 +15,31 @@ const { t } = useTranslations();
 
 <template>
     <div>
+
         <Head :title="t('Edit user')" />
-        <PageBreadcrumb
-            :title="t('Edit user')"
-            :subtitle="t('Users')"
-            :subtitle-url="UserController.index.url()"
-        />
+        <PageBreadcrumb :title="t('Edit user')" :subtitle="t('Users')" :subtitle-url="UserController.index.url()" />
 
-        <Form
-            id="edit-user-form"
-            :action="UserController.update(props.user.id)"
-            #default="{ errors, processing }"
-        >
-            <BRow class="justify-content-center">
-                <BCol xxl="10">
-                    <BRow>
-                        <BCol xl="9">
-                            <BCard no-body>
-                                <BCardBody class="p-4">
-                                    <UserForm
-                                        :user="props.user"
-                                        :errors="errors"
-                                        show-roles
-                                    />
-                                </BCardBody>
-                            </BCard>
-                        </BCol>
+        <Form id="edit-user-form" :action="UserController.update(props.user.id)" #default="{ errors, processing }">
+            <BCard no-body>
+                <BCardHeader class="border-light">
+                    <h4 class="card-title mb-0">{{ t('Edit user') }}</h4>
+                </BCardHeader>
 
-                        <BCol xl="3" class="d-print-none">
-                            <BCard class="card-top-sticky" no-body>
-                                <BCardBody>
-                                    <div
-                                        class="justify-content-center d-flex flex-column gap-2"
-                                    >
-                                        <Link
-                                            :href="UserController.index.url()"
-                                            class="btn btn-light"
-                                        >
-                                            <Icon
-                                                icon="arrow-left-line"
-                                                class="me-1"
-                                            />
-                                            {{ t('Back to users') }}
-                                        </Link>
-                                        <BButton
-                                            type="submit"
-                                            variant="primary"
-                                            class="btn-lg"
-                                            :disabled="processing"
-                                        >
-                                            <Icon
-                                                icon="save-line"
-                                                class="me-1"
-                                            />
-                                            {{ t('Save changes') }}
-                                        </BButton>
-                                    </div>
-                                </BCardBody>
-                            </BCard>
-                        </BCol>
-                    </BRow>
-                </BCol>
-            </BRow>
+                <BCardBody class="p-4">
+                    <UserForm :user="props.user" :errors="errors" />
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+                        <BButton type="submit" variant="primary" :disabled="processing">
+                            <Icon icon="save-line" class="me-1" />
+                            {{ t('Save changes') }}
+                        </BButton>
+                        <Link :href="UserController.index.url()" class="btn btn-light">
+                            <Icon icon="arrow-left-line" class="me-1" />
+                            {{ t('Back to users') }}
+                        </Link>
+                    </div>
+                </BCardBody>
+            </BCard>
         </Form>
     </div>
 </template>

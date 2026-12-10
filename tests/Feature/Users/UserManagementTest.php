@@ -53,11 +53,7 @@ describe('users index', function () {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('users/Index')
-                ->has('filters', fn (Assert $filters) => $filters
-                    ->where('search', '')
-                    ->where('status', '')
-                    ->etc())
-                ->missing('users.data'));
+                ->missing('users'));
     });
 
     test('platform admins can search users case-insensitively', function () {
@@ -82,7 +78,6 @@ describe('users index', function () {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('users/Index')
-                ->where('filters.search', 'Molof')
                 ->has('users.data', 1)
                 ->where('users.data.0.first_name', 'Molofy')
                 ->where('users.data.0.email', 'molofy@example.com'));
@@ -104,10 +99,24 @@ describe('users index', function () {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('users/Index')
-                ->where('filters.status', '0')
                 ->has('users.data', 1)
                 ->where('users.data.0.email', 'inactive@example.com')
                 ->where('users.data.0.is_active', false));
+    });
+
+    test('platform admins can sort users by first name', function () {
+        $admin = makePlatformAdmin(['first_name' => 'Bravo']);
+
+        makePlatformAdmin(['first_name' => 'Alpha']);
+        makePlatformAdmin(['first_name' => 'Charlie']);
+
+        $this->actingAs($admin)
+            ->post(route('users.filter'), ['sort_by' => 'first_name', 'sort_order' => 'asc'])
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('users.data.0.first_name', 'Alpha')
+                ->where('users.data.1.first_name', 'Bravo')
+                ->where('users.data.2.first_name', 'Charlie'));
     });
 });
 
