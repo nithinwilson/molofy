@@ -55,5 +55,7 @@
     "A password reset email will be sent so the user can set their password.": "Eine E-Mail zum Zurücksetzen des Passworts wird gesendet, damit der Benutzer sein Passwort festlegen kann.",
     "User created successfully. A password reset email has been sent.": "Benutzer erfolgreich erstellt. Eine E-Mail zum Zurücksetzen des Passworts wurde gesendet.",
     "User updated successfully.": "Benutzer erfolgreich aktualisiert.",
-    "User deleted successfully.": "Benutzer erfolgreich gelöscht."
+    "User deleted successfully.": "Benutzer erfolgreich gelöscht.",
+    "Search name, email or mobile...": "Name, E-Mail oder Handynummer suchen...",
+    "Rows per page": "Zeilen pro Seite"
 }
