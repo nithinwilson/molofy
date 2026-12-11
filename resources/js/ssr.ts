@@ -1,7 +1,6 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import ThemeAppLayout from '@/theme/layouts/ThemeAppLayout.vue';
 import ThemeAuthLayout from '@/theme/layouts/ThemeAuthLayout.vue';
-import ThemeSettingsLayout from '@/theme/layouts/ThemeSettingsLayout.vue';
 import ThemeWebsiteLayout from '@/theme/layouts/ThemeWebsiteLayout.vue';
 import { setupThemeApp } from '@/theme/bootstrap';
 
@@ -15,8 +14,6 @@ void createInertiaApp({
                 return ThemeWebsiteLayout;
             case name.startsWith('auth/'):
                 return ThemeAuthLayout;
-            case name.startsWith('settings/'):
-                return [ThemeAppLayout, ThemeSettingsLayout];
             default:
                 return ThemeAppLayout;
         }
