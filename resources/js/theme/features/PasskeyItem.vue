@@ -53,7 +53,12 @@ const handleDelete = () => {
             <Icon icon="delete-bin-line" />
         </BButton>
 
-        <BModal v-model="showModal" title="Remove passkey" ok-only>
+        <BModal
+            v-model="showModal"
+            title="Remove passkey"
+            ok-only
+            teleport-disabled
+        >
             <p>
                 Remove &quot;{{ passkey.name }}&quot;? You will no longer be able
                 to use it to sign in.

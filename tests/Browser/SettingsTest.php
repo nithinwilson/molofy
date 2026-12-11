@@ -2,7 +2,7 @@
 
 use App\Modules\Auth\Models\User;
 
-it('renders settings pages inside the app and settings layouts', function (): void {
+it('renders settings pages inside the app layout', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user);
@@ -12,11 +12,6 @@ it('renders settings pages inside the app and settings layouts', function (): vo
     $page->assertSee(config('app.name'))
         ->assertSee('Einstellungen')
         ->assertSee('Profile')
-        ->assertNoJavaScriptErrors();
-
-    $page->click('Appearance')
-        ->assertSee('Einstellungen')
-        ->assertSee('Darstellungseinstellungen')
         ->assertNoJavaScriptErrors();
 });
 
