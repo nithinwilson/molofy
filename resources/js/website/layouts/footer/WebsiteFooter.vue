@@ -4,8 +4,8 @@ import { home } from '@/routes';
 import {
     bookingHref,
     websiteMenu,
-} from '@/theme/layouts/components/website-header/data';
-import FooterBottom from './components/FooterBottom.vue';
+} from '@/website/layouts/header/data';
+import FooterBottom from './FooterBottom.vue';
 import {
     footerBlurb,
     footerContact,
@@ -91,7 +91,7 @@ import {
 </template>
 
 <style lang="scss">
-@use '../../../../website/abstracts/variables' as *;
+@use '../../abstracts/variables' as *;
 
 .brand {
     display: inline-flex;

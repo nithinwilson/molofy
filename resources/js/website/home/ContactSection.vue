@@ -46,7 +46,7 @@ import SectionHead from './SectionHead.vue';
 </template>
 
 <style lang="scss">
-@use '../../../website/abstracts/variables' as *;
+@use '../abstracts/variables' as *;
 
 .contact {
     position: relative;

@@ -60,7 +60,7 @@ function closeLightbox(): void {
 </template>
 
 <style lang="scss">
-@use '../../../website/abstracts/variables' as *;
+@use '../abstracts/variables' as *;
 
 .gallery-grid {
     display: grid;

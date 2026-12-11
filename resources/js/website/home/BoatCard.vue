@@ -61,7 +61,7 @@ defineProps<{
 </template>
 
 <style lang="scss">
-@use '../../../website/abstracts/variables' as *;
+@use '../abstracts/variables' as *;
 
 .boat-card {
     display: flex;

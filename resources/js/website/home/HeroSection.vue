@@ -70,7 +70,7 @@
 </template>
 
 <style lang="scss">
-@use '../../../website/abstracts/variables' as *;
+@use '../abstracts/variables' as *;
 
 .page-main:has(.hero) {
     padding-top: 0;

@@ -26,7 +26,7 @@ import { featuredBoats } from './data';
 </template>
 
 <style lang="scss">
-@use '../../../website/abstracts/variables' as *;
+@use '../abstracts/variables' as *;
 
 .boats {
     background: linear-gradient(180deg, $cream 0%, $cream-200 100%);

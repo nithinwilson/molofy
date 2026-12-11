@@ -1,5 +1,5 @@
 import { createInertiaApp } from '@inertiajs/vue3';
-import ThemeWebsiteLayout from '@/theme/layouts/ThemeWebsiteLayout.vue';
+import ThemeWebsiteLayout from '@/website/layouts/ThemeWebsiteLayout.vue';
 
 // Emit local woff2 into the build so blade Vite::asset() + inline @font-face can resolve them.
 import.meta.glob('../fonts/website/**/*.{woff,woff2,ttf}', {

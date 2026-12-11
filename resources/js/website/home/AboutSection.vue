@@ -72,7 +72,7 @@ import { aboutChecks, aboutStats } from './data';
 </template>
 
 <style lang="scss">
-@use '../../../website/abstracts/variables' as *;
+@use '../abstracts/variables' as *;
 
 .about__grid {
     display: grid;

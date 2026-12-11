@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import WebsiteFooter from '@/theme/layouts/components/website-footer/index.vue';
-import WebsiteHeader from '@/theme/layouts/components/website-header/index.vue';
+import WebsiteFooter from '@/website/layouts/footer/WebsiteFooter.vue';
+import WebsiteHeader from '@/website/layouts/header/WebsiteHeader.vue';
 </script>
 
 <template>

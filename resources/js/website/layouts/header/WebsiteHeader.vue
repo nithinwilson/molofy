@@ -254,7 +254,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss">
-@use '../../../../website/abstracts/variables' as *;
+@use '../../abstracts/variables' as *;
 
 .site-header {
     position: relative;

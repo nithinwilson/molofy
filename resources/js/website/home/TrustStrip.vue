@@ -19,7 +19,7 @@ import { trustItems } from './data';
 </template>
 
 <style lang="scss">
-@use '../../../website/abstracts/variables' as *;
+@use '../abstracts/variables' as *;
 
 .trust-strip {
     position: relative;
