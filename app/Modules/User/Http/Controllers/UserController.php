@@ -65,6 +65,8 @@ class UserController extends Controller
      */
     public function edit(User $user): Response
     {
+        abort_unless($user->is_platform_admin, 404);
+
         return Inertia::render('users/Edit', [
             'user' => UserResource::make($user->load('roles:id,name'))->resolve(),
         ]);
@@ -75,6 +77,8 @@ class UserController extends Controller
      */
     public function update(UserValidationRequest $request, User $user): RedirectResponse
     {
+        abort_unless($user->is_platform_admin, 404);
+
         $this->userService->update($user, $request->validated());
 
         return $this->redirectWithToast('users.index', __('User updated successfully.'));
@@ -85,6 +89,7 @@ class UserController extends Controller
      */
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        abort_unless($user->is_platform_admin, 404);
         abort_if($user->is($request->user()), 403);
 
         $this->userService->delete($user);

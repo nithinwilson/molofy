@@ -5,6 +5,7 @@ use App\Modules\Auth\Models\Role;
 use App\Modules\Auth\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -118,6 +119,37 @@ describe('users index', function () {
                 ->where('users.data.1.first_name', 'Bravo')
                 ->where('users.data.2.first_name', 'Charlie'));
     });
+
+    test('filter excludes non-platform-admin users and ignores invalid sort columns', function () {
+        $admin = makePlatformAdmin(['email' => 'admin@example.com']);
+        User::factory()->create([
+            'is_platform_admin' => false,
+            'email' => 'customer@example.com',
+            'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('users.filter'), ['sort_by' => 'non_existent_column'])
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.email', 'admin@example.com'));
+    });
+
+    test('platform admins can search users by phone', function () {
+        $admin = makePlatformAdmin(['phone' => '+49111111111']);
+        makePlatformAdmin([
+            'email' => 'phone-match@example.com',
+            'phone' => '+49987654321',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('users.filter'), ['search' => '987654'])
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.email', 'phone-match@example.com'));
+    });
 });
 
 describe('users create', function () {
@@ -212,7 +244,7 @@ describe('users create', function () {
             ->post(route('users.store'), [
                 'first_name' => 'Ada',
                 'last_name' => 'Lovelace',
-                'email' => 'taken@example.com',
+                'email' => 'TAKEN@EXAMPLE.COM',
             ])
             ->assertRedirect(route('users.create'))
             ->assertSessionHasErrors(['email']);
@@ -247,6 +279,8 @@ describe('users edit', function () {
     });
 
     test('platform admins can update a user', function () {
+        Notification::fake();
+
         $admin = makePlatformAdmin();
         $user = makePlatformAdmin([
             'first_name' => 'Old',
@@ -273,6 +307,32 @@ describe('users edit', function () {
             ->and($user->is_active)->toBeFalse()
             ->and($user->email_verified_at)->toBeNull()
             ->and($user->hasRole('platform_admin'))->toBeTrue();
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+    });
+
+    test('non-platform-admin users cannot be edited or deleted via user management', function () {
+        $admin = makePlatformAdmin();
+        $customer = User::factory()->create([
+            'is_platform_admin' => false,
+            'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('users.edit', $customer))
+            ->assertNotFound();
+
+        $this->actingAs($admin)
+            ->put(route('users.update', $customer), [
+                'first_name' => 'Customer',
+                'last_name' => 'User',
+                'email' => $customer->email,
+            ])
+            ->assertNotFound();
+
+        $this->actingAs($admin)
+            ->delete(route('users.destroy', $customer))
+            ->assertNotFound();
     });
 
     test('updating a user keeps email verification when the email is unchanged', function () {

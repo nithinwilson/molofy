@@ -88,6 +88,10 @@ class UserService
 
         $user->syncRoles([self::ADMIN_ROLE]);
 
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
+
         return $user;
     }
 

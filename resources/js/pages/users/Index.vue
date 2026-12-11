@@ -28,13 +28,17 @@ const filterFields = computed<FilterField[]>(() => [
     {
         type: 'search',
         key: 'search',
+        label: t('Search'),
         placeholder: t('Search name, email or mobile...'),
+        cols: { sm: 12, md: 6, lg: 5 },
     },
     {
         type: 'select',
         key: 'status',
-        placeholder: t('Status'),
+        label: t('Status'),
+        placeholder: t('All statuses'),
         icon: 'shield-check-line',
+        cols: { sm: 6, md: 3, lg: 3 },
         options: [
             { value: '1', label: t('Active') },
             { value: '0', label: t('Inactive') },
@@ -174,6 +178,7 @@ const can = (permission: string): boolean =>
                             <Icon icon="edit-box-line" class="fs-lg" />
                         </Link>
                         <BButton
+                            v-if="item.id !== page.props.auth.user?.id"
                             variant="light"
                             class="btn-icon btn-sm rounded-circle"
                             :title="t('Delete')"

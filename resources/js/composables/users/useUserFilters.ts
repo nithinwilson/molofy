@@ -21,11 +21,14 @@ export function useUserFilters(defaultSort: DefaultSort) {
     const sortOrder = ref(defaultSort.sortOrder);
 
     let cancelFetch: (() => void) | undefined;
+    let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 
     /**
      * Load the users list with the current filters.
      */
     const fetchUsers = (page = 1): void => {
+        cancelFetch?.();
+
         // Send only the filters that have a value.
         const data: Record<string, string | number> = Object.fromEntries(
             Object.entries(filters.value).filter(([, value]) => value !== ''),
@@ -51,9 +54,21 @@ export function useUserFilters(defaultSort: DefaultSort) {
     };
 
     onMounted(() => fetchUsers());
-    onBeforeUnmount(() => cancelFetch?.());
+    onBeforeUnmount(() => {
+        clearTimeout(debounceTimer);
+        cancelFetch?.();
+    });
 
-    watch([filters, perPage, sortBy, sortOrder], () => fetchUsers());
+    watch(
+        filters,
+        () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => fetchUsers(), 250);
+        },
+        { deep: true },
+    );
+
+    watch([perPage, sortBy, sortOrder], () => fetchUsers());
 
     /**
      * Apply the sort chosen in the data table.
