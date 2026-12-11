@@ -55,6 +55,7 @@
     "After the cancellation deadline / No-show": "After the cancellation deadline / No-show",
     "No refund by default, unless the administrator approves a justified exception.": "No refund by default, unless the administrator approves a justified exception.",
     "Cancellations are processed manually by the administrator. Setting changes apply to new bookings only.": "Cancellations are processed manually by the administrator. Setting changes apply to new bookings only.",
-    "Last updated by {name} on {date}.": "Last updated by {name} on {date}.",
-    "Cancellation settings saved.": "Cancellation settings saved."
+    "Cancellation settings saved.": "Cancellation settings saved.",
+    "Last updated by {name} on {date}, at {time}.": "Last updated by {name} on {date}, at {time}.",
+    "Last updated on {date}, at {time}.": "Last updated on {date}, at {time}."
 }

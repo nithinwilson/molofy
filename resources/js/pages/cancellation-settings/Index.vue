@@ -40,19 +40,29 @@ const rules = computed(() => [
 ]);
 
 const lastUpdated = computed(() => {
-    if (!props.setting?.updated_by_name || !props.setting.updated_at) {
+    if (!props.setting?.updated_at) {
         return null;
     }
 
-    const date = new Intl.DateTimeFormat(locale.value.replace('_', '-'), {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    }).format(new Date(props.setting.updated_at));
+    const updatedAt = new Date(props.setting.updated_at);
+    const format = (options: Intl.DateTimeFormatOptions) =>
+        new Intl.DateTimeFormat(locale.value.replace('_', '-'), options).format(
+            updatedAt,
+        );
+    const values = {
+        date: format({ dateStyle: 'long' }),
+        time: format({ timeStyle: 'short' }),
+    };
+    const name = props.setting.updated_by_name;
 
-    return t('Last updated by {name} on {date}.', {
-        name: props.setting.updated_by_name,
-        date,
-    });
+    // Keep {name} unreplaced so the template can show it in bold.
+    const [before, after = ''] = (
+        name
+            ? t('Last updated by {name} on {date}, at {time}.', values)
+            : t('Last updated on {date}, at {time}.', values)
+    ).split('{name}');
+
+    return { before, name, after };
 });
 
 function submit(): void {
@@ -141,7 +151,11 @@ function submit(): void {
                 </BButton>
 
                 <p v-if="lastUpdated" class="text-muted small mt-2 mb-0">
-                    {{ lastUpdated }}
+                    {{ lastUpdated.before }}
+                    <strong v-if="lastUpdated.name" class="text-body">
+                        {{ lastUpdated.name }}
+                    </strong>
+                    {{ lastUpdated.after }}
                 </p>
             </form>
         </BCardBody>
