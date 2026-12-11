@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             BoatTypeSeeder::class,
             BoatExperienceTypeSeeder::class,
             RoleSeeder::class,
+            PermissionSeeder::class,
             PlatformAdminSeeder::class,
             BoatCancellationSettingSeeder::class,
             EmailTemplateSeeder::class,

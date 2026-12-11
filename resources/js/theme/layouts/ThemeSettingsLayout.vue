@@ -1,7 +1,7 @@
 <template>
     <PageBreadcrumb
         :title="settingsTitle"
-        subtitle="Settings"
+        :parent="t('Settings')"
     />
 
     <BRow>
@@ -18,7 +18,7 @@
                         }"
                     >
                         <Icon :icon="item.icon" class="fs-lg" />
-                        <span>{{ item.label }}</span>
+                        <span>{{ t(item.label) }}</span>
                     </Link>
                 </div>
             </BCard>
@@ -33,6 +33,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import { BCard, BCol, BRow } from 'bootstrap-vue-next';
 import { computed } from 'vue';
+import { useTranslations } from '@/composables/useTranslations';
 import Icon from '@/theme/components/wrappers/Icon.vue';
 import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
 import { edit as appearanceEdit } from '@/routes/appearance';
@@ -40,19 +41,20 @@ import { edit as profileEdit } from '@/routes/profile';
 import { edit as securityEdit } from '@/routes/security';
 
 const page = usePage();
+const { t } = useTranslations();
 
 const settingsTitle = computed(() => {
     const path = page.url.split('?')[0];
 
     if (path.includes('/settings/security')) {
-        return 'Security';
+        return t('Security');
     }
 
     if (path.includes('/settings/appearance')) {
-        return 'Appearance';
+        return t('Appearance');
     }
 
-    return 'Profile';
+    return t('Profile');
 });
 
 const navItems = [
