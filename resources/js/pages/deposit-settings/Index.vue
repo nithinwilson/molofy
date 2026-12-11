@@ -12,6 +12,7 @@ import {
 import { computed, watch } from 'vue';
 import { useTranslations } from '@/composables/useTranslations';
 import InputError from '@/theme/components/InputError.vue';
+import LastUpdated from '@/theme/components/LastUpdated.vue';
 import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
 import Icon from '@/theme/components/wrappers/Icon.vue';
 import BoatDepositSettingController from '@/actions/App/Modules/Setting/Http/Controllers/BoatDepositSettingController';
@@ -221,6 +222,8 @@ function submit(): void {
                 >
                     {{ t('Save settings') }}
                 </BButton>
+
+                <LastUpdated :setting="settingsByTarget[form.target]" />
 
                 <p class="text-muted text-center small mt-3 mb-0">
                     {{

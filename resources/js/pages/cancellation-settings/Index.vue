@@ -11,6 +11,7 @@ import {
 import { computed } from 'vue';
 import { useTranslations } from '@/composables/useTranslations';
 import InputError from '@/theme/components/InputError.vue';
+import LastUpdated from '@/theme/components/LastUpdated.vue';
 import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
 import Icon from '@/theme/components/wrappers/Icon.vue';
 import BoatCancellationSettingController from '@/actions/App/Modules/Setting/Http/Controllers/BoatCancellationSettingController';
@@ -18,7 +19,7 @@ import type { CancellationSettingsPageProps } from '@/types/cancellation-setting
 
 const props = defineProps<CancellationSettingsPageProps>();
 
-const { t, locale } = useTranslations();
+const { t } = useTranslations();
 
 const form = useForm({
     free_cancellation_hours: props.setting?.free_cancellation_hours ?? 24,
@@ -38,32 +39,6 @@ const rules = computed(() => [
         ),
     },
 ]);
-
-const lastUpdated = computed(() => {
-    if (!props.setting?.updated_at) {
-        return null;
-    }
-
-    const updatedAt = new Date(props.setting.updated_at);
-    const format = (options: Intl.DateTimeFormatOptions) =>
-        new Intl.DateTimeFormat(locale.value.replace('_', '-'), options).format(
-            updatedAt,
-        );
-    const values = {
-        date: format({ dateStyle: 'long' }),
-        time: format({ timeStyle: 'short' }),
-    };
-    const name = props.setting.updated_by_name;
-
-    // Keep {name} unreplaced so the template can show it in bold.
-    const [before, after = ''] = (
-        name
-            ? t('Last updated by {name} on {date}, at {time}.', values)
-            : t('Last updated on {date}, at {time}.', values)
-    ).split('{name}');
-
-    return { before, name, after };
-});
 
 function submit(): void {
     form.put(BoatCancellationSettingController.update.url(), {
@@ -150,13 +125,7 @@ function submit(): void {
                     {{ t('Save settings') }}
                 </BButton>
 
-                <p v-if="lastUpdated" class="text-muted small mt-2 mb-0">
-                    {{ lastUpdated.before }}
-                    <strong v-if="lastUpdated.name" class="text-body">
-                        {{ lastUpdated.name }}
-                    </strong>
-                    {{ lastUpdated.after }}
-                </p>
+                <LastUpdated :setting="setting" />
             </form>
         </BCardBody>
     </BCard>
