@@ -49,7 +49,10 @@ defineProps<{
 
             <!-- Guest details -->
             <div class="col-12 col-md-6">
-                <BookingInfoCard title="Guest details">
+                <BookingInfoCard
+                    title="Guest details"
+                    :subtitle="`${booking.guest.firstName} ${booking.guest.lastName}`"
+                >
                     <dl class="mb-0">
                         <BookingInfoRow
                             label="First name"
@@ -76,7 +79,10 @@ defineProps<{
 
             <!-- Experience details -->
             <div class="col-12 col-md-6">
-                <BookingInfoCard title="Experience details">
+                <BookingInfoCard
+                    title="Experience details"
+                    :subtitle="booking.experience.name"
+                >
                     <dl class="mb-0">
                         <BookingInfoRow
                             label="Experience"
@@ -103,7 +109,10 @@ defineProps<{
 
             <!-- Payment details -->
             <div class="col-12 col-md-6">
-                <BookingInfoCard title="Payment details">
+                <BookingInfoCard
+                    title="Payment details"
+                    :subtitle="booking.payment.status"
+                >
                     <dl class="mb-0">
                         <BookingInfoRow
                             label="Total amount"
@@ -130,7 +139,10 @@ defineProps<{
 
             <!-- Boarding details -->
             <div class="col-12 col-md-6">
-                <BookingInfoCard title="Boarding details">
+                <BookingInfoCard
+                    title="Boarding details"
+                    :subtitle="booking.boarding.status"
+                >
                     <dl class="mb-0">
                         <BookingInfoRow
                             label="Boarding status"
