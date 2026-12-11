@@ -1,12 +1,12 @@
 @font-face {
     font-family: 'molofy-icons';
     src:
-        url('../../fonts/website/icons/molofy-icons.woff2') format('woff2'),
-        url('../../fonts/website/icons/molofy-icons.woff') format('woff'),
-        url('../../fonts/website/icons/molofy-icons.ttf') format('truetype');
+        url('../../../fonts/website/icons/molofy-icons.woff2') format('woff2'),
+        url('../../../fonts/website/icons/molofy-icons.woff') format('woff'),
+        url('../../../fonts/website/icons/molofy-icons.ttf') format('truetype');
     font-weight: normal;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 
 [class^='icon-'],
@@ -19,8 +19,8 @@
     font-variant: normal;
     text-transform: none;
     line-height: 1;
-    font-size: 1.15em;
-    vertical-align: -0.125em;
+    font-size: 18px;
+    vertical-align: -2px;
     flex-shrink: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

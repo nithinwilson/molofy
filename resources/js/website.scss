@@ -1,10 +1,9 @@
-// Public website — Bootstrap + Molofy chrome (no admin theme.scss).
+// Public website — Bootstrap + Molofy styles (no admin theme.scss).
 
 @use 'bootstrap/dist/css/bootstrap.min.css';
-@use 'website/variables';
-@use 'website/base';
-@use 'website/icons';
-@use 'website/buttons';
-@use 'website/topbar';
-@use 'website/header';
-@use 'website/footer';
+@use 'website/abstracts/variables';
+@use 'website/abstracts/css-vars';
+@use 'website/base/base';
+@use 'website/base/icons';
+@use 'website/components/buttons';
+@use 'website/components/sections';
