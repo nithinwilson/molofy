@@ -59,19 +59,26 @@ export function useTranslations() {
     });
 
     function t(key: string, replacements?: ReplacementValues): string {
-        let message = translations.value[key] ?? key;
+        const message = translations.value[key] ?? key;
 
         if (!replacements) {
             return message;
         }
 
-        for (const [param, value] of Object.entries(replacements)) {
-            message = message
-                .replaceAll(`:${param}`, String(value))
-                .replaceAll(`{${param}}`, String(value));
-        }
+        return message.replace(
+            /:([a-zA-Z0-9_]+)|\{([a-zA-Z0-9_]+)\}/g,
+            (
+                full,
+                colonKey: string | undefined,
+                braceKey: string | undefined,
+            ) => {
+                const param = colonKey ?? braceKey;
 
-        return message;
+                return param !== undefined && Object.hasOwn(replacements, param)
+                    ? String(replacements[param])
+                    : full;
+            },
+        );
     }
 
     function setLocale(targetLocale: string): void {
@@ -83,7 +90,7 @@ export function useTranslations() {
             update.url(),
             { locale: targetLocale },
             {
-                only: ['locale', 'locales'],
+                only: ['locale'],
                 preserveState: true,
                 preserveScroll: true,
                 onSuccess: () => {

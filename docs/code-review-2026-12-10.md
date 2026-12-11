@@ -38,13 +38,13 @@ Sort columns are whitelisted in `UserRepository`, self-deletion is blocked, and 
 
 ## Security findings
 
-| # | Severity | Finding | Where | Fix |
-| --- | --- | --- | --- | --- |
-| S1 | High, once built | No payment webhook route, signature check or controller yet. The unique `(provider, external_event_id)` key on `payment_webhook_events` is a good start. | Payments module | Verify the signature on the raw body, compute prices server-side, enforce idempotency and expire holds. |
-| S2 | Medium | The toast helper puts `data.message` into `innerHTML`. Safe today, but a flash that carries a boat or customer name becomes XSS. | `resources/js/lib/flashToast.ts` | Use `textContent` or escape the message. |
-| S3 | Medium | `LocaleController` hard-codes the cookie `secure` flag to `false`. `SESSION_SECURE_COOKIE` is unset in `.env.example`. | `LocaleController`, `config/session.php` | Derive `secure` from the request and document the production values. |
-| S4 | Low | The seeder's local default password is guarded by `isLocal()`. `updateOrCreate` resets the password on every run. | `PlatformAdminSeeder` | Keep the guard and keep the seeder out of production runs. |
-| S5 | Low | `auth.user` shares the full User model to the frontend. Secrets are hidden, but other fields are exposed. | `HandleInertiaRequests` | Share an explicit resource with only the fields the UI needs. |
+| #   | Severity         | Finding                                                                                                                                                  | Where                                    | Fix                                                                                                     |
+| --- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| S1  | High, once built | No payment webhook route, signature check or controller yet. The unique `(provider, external_event_id)` key on `payment_webhook_events` is a good start. | Payments module                          | Verify the signature on the raw body, compute prices server-side, enforce idempotency and expire holds. |
+| S2  | Medium           | The toast helper puts `data.message` into `innerHTML`. Safe today, but a flash that carries a boat or customer name becomes XSS.                         | `resources/js/lib/flashToast.ts`         | Use `textContent` or escape the message.                                                                |
+| S3  | Medium           | `LocaleController` hard-codes the cookie `secure` flag to `false`. `SESSION_SECURE_COOKIE` is unset in `.env.example`.                                   | `LocaleController`, `config/session.php` | Derive `secure` from the request and document the production values.                                    |
+| S4  | Low              | The seeder's local default password is guarded by `isLocal()`. `updateOrCreate` resets the password on every run.                                        | `PlatformAdminSeeder`                    | Keep the guard and keep the seeder out of production runs.                                              |
+| S5  | Low              | `auth.user` shares the full User model to the frontend. Secrets are hidden, but other fields are exposed.                                                | `HandleInertiaRequests`                  | Share an explicit resource with only the fields the UI needs.                                           |
 
 Good controls: permission middleware on each admin route group, throttled password reset, password confirmation on the security page, and no secrets in git.
 
