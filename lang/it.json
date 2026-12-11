@@ -55,6 +55,8 @@
     "A password reset email will be sent so the user can set their password.": "Verrà inviata un'email di reimpostazione password affinché l'utente possa impostare la propria password.",
     "User created successfully. A password reset email has been sent.": "Utente creato con successo. È stata inviata un'email di reimpostazione password.",
     "User updated successfully.": "Utente aggiornato con successo.",
+    "Profile updated successfully.": "Profilo aggiornato con successo.",
+    "Password updated successfully.": "Password aggiornata con successo.",
     "User deleted successfully.": "Utente eliminato con successo.",
     "Search name, email or mobile...": "Cerca nome, email o cellulare...",
     "Rows per page": "Righe per pagina",
@@ -79,6 +81,7 @@
     "Profile settings": "Impostazioni profilo",
     "Profile information": "Informazioni del profilo",
     "Update your name and email address": "Aggiorna il tuo nome e indirizzo email",
+    "Update your name, email address and phone number": "Aggiorna il tuo nome, indirizzo email e numero di telefono",
     "Your email is unverified.": "La tua email non è verificata.",
     "Resend verification email": "Invia nuovamente l'email di verifica",
     "Security settings": "Impostazioni di sicurezza",
@@ -245,5 +248,7 @@
     ":type · Capacity :count. Set departure and return times as well as the online space limit for each experience.": ":type · Capacità :count. Imposta gli orari di partenza e rientro e il limite di posti online per ogni esperienza.",
     "Card": "Carta",
     "Renew": "Rinnova",
-    "Delete user": "Elimina utente"
+    "Delete user": "Elimina utente",
+    "Last updated by {name} on {date}, at {time}.": "Ultimo aggiornamento di {name} il {date}, alle {time}.",
+    "Last updated on {date}, at {time}.": "Ultimo aggiornamento il {date}, alle {time}."
 }
