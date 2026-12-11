@@ -100,10 +100,10 @@ onUnmounted(() => {
         </div>
 
         <!-- Form actions -->
-        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+        <div class="d-flex justify-content-end gap-2 border-top border-dashed pt-3">
             <button
                 type="button"
-                class="btn btn-light"
+                class="btn btn-default"
                 @click="resetNote"
             >
                 Reset
@@ -111,7 +111,7 @@ onUnmounted(() => {
 
             <button
                 type="button"
-                class="btn btn-warning"
+                class="btn btn-primary"
                 @click="saveNote"
             >
                 Save note
@@ -121,7 +121,7 @@ onUnmounted(() => {
         <!-- Success notification -->
         <div
             v-if="showSuccess"
-            class="alert alert-success mt-3 mb-0"
+            class="alert alert-success alert-bordered border-start border-success mt-3 mb-0"
             role="status"
             aria-live="polite"
         >

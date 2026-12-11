@@ -502,7 +502,7 @@ function resetForm() {
         </section>
 
         <!-- Information -->
-        <div class="alert alert-success small" role="note">
+        <div class="alert alert-success alert-bordered border-start border-success small" role="note">
             <i class="ri-check-line me-2" aria-hidden="true"></i>
             Existing deposit and booking price will be retained.
             Moving is only allowed to experiences with the same ticket prices
@@ -561,7 +561,7 @@ function resetForm() {
         <!-- Feedback -->
         <div
             v-if="formMessage"
-            class="alert alert-success"
+            class="alert alert-success alert-bordered border-start border-success"
             role="status"
             aria-live="polite"
         >
@@ -569,12 +569,12 @@ function resetForm() {
         </div>
 
         <!-- Actions -->
-        <div class="d-flex justify-content-end gap-2 border-top pt-3">
-            <button type="reset" class="btn btn-light">
+        <div class="d-flex justify-content-end gap-2 border-top border-dashed pt-3">
+            <button type="reset" class="btn btn-default">
                 Reset
             </button>
 
-            <button type="submit" class="btn btn-warning">
+            <button type="submit" class="btn btn-primary">
                 Confirm &amp; move booking
             </button>
         </div>

@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import Icon from '@/theme/components/wrappers/Icon.vue'
 
 interface Guest {
     firstName: string
@@ -256,10 +257,15 @@ function resetForm() {
                 </label>
 
                 <div class="input-group">
+                    <span class="input-group-text" aria-hidden="true">
+                        <Icon icon="phone" set="lucide" />
+                    </span>
+
                     <select
                         id="guest-country-code"
                         v-model="form.countryCode"
                         class="form-select"
+                        style="max-width: 8rem"
                         aria-label="Phone country calling code"
                     >
                         <option value="+49">DE +49</option>
@@ -297,10 +303,10 @@ function resetForm() {
 
         <!-- Information message -->
         <div
-            class="alert alert-info d-flex align-items-start gap-2 mt-4 mb-3"
+            class="alert alert-info d-flex align-items-center gap-2 mt-4 mb-3"
             role="note"
         >
-            <i class="ri-information-line" aria-hidden="true"></i>
+            <Icon icon="info" set="lucide" class="fs-xl" />
 
             <span class="small">
                 Updating guest contact details will not affect the booking,
@@ -311,7 +317,7 @@ function resetForm() {
         <!-- Form feedback -->
         <div
             v-if="formMessage"
-            class="alert alert-success"
+            class="alert alert-success alert-bordered border-start border-success"
             role="status"
             aria-live="polite"
         >
@@ -319,17 +325,17 @@ function resetForm() {
         </div>
 
         <!-- Actions -->
-        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+        <div class="d-flex justify-content-end gap-2 border-top border-dashed pt-3">
             <button
                 type="reset"
-                class="btn btn-light"
+                class="btn btn-default"
             >
                 Reset
             </button>
 
             <button
                 type="submit"
-                class="btn btn-warning"
+                class="btn btn-primary"
             >
                 Save changes
             </button>

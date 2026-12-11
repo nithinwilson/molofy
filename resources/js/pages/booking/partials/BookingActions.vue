@@ -9,6 +9,7 @@ import CancelBooking from '@/pages/booking/partials/actions/CancelBooking.vue'
 
 
 import { ref, onUnmounted } from 'vue'
+import Icon from '@/theme/components/wrappers/Icon.vue'
 
 const toastMessage = ref('')
 const showToast = ref(false)
@@ -89,63 +90,79 @@ defineProps<{
         </h2>
 
         <BookingActionAccordion
-        title="Edit guest contact details"
-        icon="ri-edit-line"
-    >
-        <EditGuestDetails :booking="booking" />
-    </BookingActionAccordion>
+            title="Edit guest contact details"
+            subtitle="Update name, email, and phone"
+            icon="pencil"
+            icon-class="bg-primary-subtle text-primary"
+        >
+            <EditGuestDetails :booking="booking" />
+        </BookingActionAccordion>
 
+        <BookingActionAccordion
+            title="Move booking to another departure"
+            subtitle="Same ticket prices, another departure"
+            icon="calendar-days"
+            icon-class="bg-info-subtle text-info"
+        >
+            <MoveBooking :booking="booking" />
+        </BookingActionAccordion>
 
-    <BookingActionAccordion
-    title="Move booking to another departure"
-    icon="ri-calendar-event-line"
->
-    <MoveBooking :booking="booking" />
-</BookingActionAccordion>
+        <BookingActionAccordion
+            title="Resend first / second confirmation"
+            subtitle="Send the confirmation email again"
+            icon="mail"
+            icon-class="bg-success-subtle text-success"
+            :expandable="false"
+            :on-header-click="resendConfirmation"
+        />
 
-<!-- Resend first / second confirmation -->
-<BookingActionAccordion
-    title="Resend first / second confirmation"
-    icon="ri-mail-line"
-    :expandable="false"
-    :on-header-click="resendConfirmation"
-/>
+        <BookingActionAccordion
+            title="Resend booking email to operator"
+            subtitle="Notify the operator again"
+            icon="send"
+            icon-class="bg-purple-subtle text-purple"
+            :expandable="false"
+            :on-header-click="resendOperatorEmail"
+        />
 
-<BookingActionAccordion
-    title="Resend booking email to operator"
-    icon="ri-send-plane-line"
-    :expandable="false"
-    :on-header-click="resendOperatorEmail"
-/>
-<BookingActionAccordion
-title="Add internal notes"
-icon="ri-sticky-note-line"
->
-<AddInternalNotes :booking="booking" />
-</BookingActionAccordion>
+        <BookingActionAccordion
+            title="Add internal notes"
+            subtitle="Visible to staff only"
+            icon="sticky-note"
+            icon-class="bg-warning-subtle text-warning"
+        >
+            <AddInternalNotes :booking="booking" />
+        </BookingActionAccordion>
 
-<BookingActionAccordion
-title="Cancel check-in"
-icon="ri-arrow-go-back-line"
->
-<UndoCheckIn :booking="booking" />
-</BookingActionAccordion>
-<BookingActionAccordion
-    title="Cancel booking and process refund"
-    icon="ri-close-circle-line"
->
-    <CancelBooking :booking="booking" />
-</BookingActionAccordion>
-<Teleport to="body">
-    <div
-        v-if="showToast"
-        class="booking-toast"
-        role="status"
-        aria-live="polite"
-    >
-        {{ toastMessage }}
-    </div>
-</Teleport>
+        <BookingActionAccordion
+            title="Cancel check-in"
+            subtitle="Clear boarding without changing payment"
+            icon="undo-2"
+            icon-class="bg-secondary-subtle text-secondary"
+        >
+            <UndoCheckIn :booking="booking" />
+        </BookingActionAccordion>
+
+        <BookingActionAccordion
+            title="Cancel booking and process refund"
+            subtitle="Cancel tickets and preview the refund"
+            icon="circle-x"
+            icon-class="bg-danger-subtle text-danger"
+        >
+            <CancelBooking :booking="booking" />
+        </BookingActionAccordion>
+
+        <Teleport to="body">
+            <div
+                v-if="showToast"
+                class="booking-toast alert alert-success alert-bordered border-start border-success d-flex align-items-center gap-2 mb-0"
+                role="status"
+                aria-live="polite"
+            >
+                <Icon icon="circle-check" set="lucide" class="fs-xl" />
+                <span>{{ toastMessage }}</span>
+            </div>
+        </Teleport>
 
     </section>
 </template>
@@ -157,17 +174,7 @@ icon="ri-arrow-go-back-line"
     left: 50%;
     transform: translateX(-50%);
     z-index: 99999;
-
-    padding: 12px 18px;
-    border-radius: 8px;
-
-    background: #303944;
-    color: #fff;
-
-    font-size: 13px;
-    text-align: center;
-    white-space: nowrap;
-
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    min-width: 280px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 </style>

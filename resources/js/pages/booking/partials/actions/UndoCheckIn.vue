@@ -179,7 +179,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Notice -->
-        <div class="alert alert-warning mb-3" role="note">
+        <div class="alert alert-warning alert-bordered border-start border-warning mb-3" role="note">
             <div class="d-flex gap-2">
                 <i class="ri-alert-line" aria-hidden="true"></i>
 
@@ -197,7 +197,7 @@ onUnmounted(() => {
         <!-- Success message -->
         <div
             v-if="showSuccess"
-            class="alert alert-success"
+            class="alert alert-success alert-bordered border-start border-success"
             role="status"
             aria-live="polite"
         >
@@ -209,10 +209,10 @@ onUnmounted(() => {
         </div>
 
         <!-- Form actions -->
-        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+        <div class="d-flex justify-content-end gap-2 border-top border-dashed pt-3">
             <button
                 type="button"
-                class="btn btn-light"
+                class="btn btn-default"
                 @click="resetForm"
             >
                 Reset
@@ -220,7 +220,7 @@ onUnmounted(() => {
 
             <button
                 type="button"
-                class="btn btn-warning"
+                class="btn btn-primary"
                 @click="confirmCancellation"
             >
                 Confirm check-in cancellation

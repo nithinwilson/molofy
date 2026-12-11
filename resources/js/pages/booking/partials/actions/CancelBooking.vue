@@ -413,7 +413,7 @@ function confirmCancellation() {
         <!-- Success message -->
         <div
             v-if="showSuccess"
-            class="alert alert-success"
+            class="alert alert-success alert-bordered border-start border-success"
             role="status"
             aria-live="polite"
         >
@@ -424,10 +424,10 @@ function confirmCancellation() {
         </div>
 
         <!-- Actions -->
-        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+        <div class="d-flex justify-content-end gap-2 border-top border-dashed pt-3">
             <button
                 type="button"
-                class="btn btn-light"
+                class="btn btn-default"
                 @click="resetForm"
             >
                 Reset
@@ -435,7 +435,7 @@ function confirmCancellation() {
 
             <button
                 type="button"
-                class="btn btn-warning"
+                class="btn btn-primary"
                 @click="confirmCancellation"
             >
                 Confirm cancellation
