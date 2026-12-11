@@ -53,7 +53,7 @@ defineProps<{
                 </p>
                 <Link :href="boatShow(boat.id)" class="btn-outline btn-sm">
                     View details
-                    <i class=" icon icon-arrow-right" aria-hidden="true"></i>
+                    <i class="icon icon-arrow-right" aria-hidden="true"></i>
                 </Link>
             </div>
         </div>

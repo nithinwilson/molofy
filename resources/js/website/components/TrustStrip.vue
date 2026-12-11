@@ -107,7 +107,7 @@ import { trustItems } from '@/website/data/home';
     font-size: $text-sm;
     font-weight: 400;
     color: $muted;
-    .icon{
+    .icon {
         font-size: $text-icon-lg;
         color: $gold;
     }

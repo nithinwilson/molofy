@@ -33,11 +33,7 @@
                 >
                     <div class="search-field">
                         <label for="searchDate">When</label>
-                        <input
-                            id="searchDate"
-                            type="date"
-                            name="date"
-                        />
+                        <input id="searchDate" type="date" name="date" />
                     </div>
                     <div class="search-field">
                         <label for="searchGuests">Guests</label>

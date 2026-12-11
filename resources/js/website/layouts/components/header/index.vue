@@ -217,10 +217,7 @@ onBeforeUnmount(() => {
                 <div class="container nav-dropdown__inner">
                     <nav aria-label="Mobile navigation">
                         <ul class="nav-dropdown__list">
-                            <li
-                                v-for="item in websiteMenu"
-                                :key="item.href"
-                            >
+                            <li v-for="item in websiteMenu" :key="item.href">
                                 <Link
                                     :href="item.href"
                                     class="nav-dropdown__link"

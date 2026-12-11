@@ -22,7 +22,10 @@ import { howSteps, whyCards } from '@/website/data/home';
                     class="why-card"
                 >
                     <span class="why-card__icon">
-                        <i :class="`icon icon-${card.icon}`" aria-hidden="true"></i>
+                        <i
+                            :class="`icon icon-${card.icon}`"
+                            aria-hidden="true"
+                        ></i>
                     </span>
                     <h3>{{ card.title }}</h3>
                     <p>{{ card.text }}</p>
@@ -131,7 +134,7 @@ import { howSteps, whyCards } from '@/website/data/home';
             color: $navy;
         }
     }
-    .icon{
+    .icon {
         font-size: 24px;
     }
 

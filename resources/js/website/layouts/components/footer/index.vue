@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { home } from '@/routes';
-import {
-    bookingHref,
-    websiteMenu,
-} from '@/website/data/header';
+import { bookingHref, websiteMenu } from '@/website/data/header';
 import FooterBottom from './FooterBottom.vue';
 import {
     footerBlurb,
@@ -76,10 +73,7 @@ import {
                 <h3>Contact</h3>
                 <ul>
                     <li v-for="item in footerContact" :key="item.href">
-                        <i
-                            :class="`icon-${item.icon}`"
-                            aria-hidden="true"
-                        ></i>
+                        <i :class="`icon-${item.icon}`" aria-hidden="true"></i>
                         <a :href="item.href">{{ item.label }}</a>
                     </li>
                 </ul>

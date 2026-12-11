@@ -17,10 +17,7 @@ withDefaults(
 </script>
 
 <template>
-    <div
-        class="section-head"
-        :class="{ 'section-head--center': center }"
-    >
+    <div class="section-head" :class="{ 'section-head--center': center }">
         <span class="eyebrow" :class="{ 'eyebrow--light': light }">{{
             eyebrow
         }}</span>
