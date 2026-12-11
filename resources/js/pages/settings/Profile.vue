@@ -9,12 +9,14 @@ import {
 } from 'bootstrap-vue-next';
 import { computed, ref } from 'vue';
 import ProfileController from '@/actions/App/Modules/Auth/Http/Controllers/Settings/ProfileController';
+import { useTranslations } from '@/composables/useTranslations';
 import InputError from '@/theme/components/InputError.vue';
 import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
 import DeleteUser from '@/theme/features/DeleteUser.vue';
 import { send } from '@/routes/verification';
 
 const page = usePage();
+const { t } = useTranslations();
 const user = computed(() => page.props.auth.user);
 const name = ref(String(user.value?.first_name ?? ''));
 const email = ref(user.value?.email ?? '');
@@ -22,15 +24,15 @@ const email = ref(user.value?.email ?? '');
 
 <template>
     <div>
-        <Head title="Profile settings" />
+        <Head :title="t('Profile settings')" />
 
-        <PageBreadcrumb title="Profile" parent="Settings" />
+        <PageBreadcrumb :title="t('Profile')" :parent="t('Settings')" />
 
         <BCard no-body class="rounded-4 mb-4">
             <BCardHeader class="border-0">
-                <h4 class="card-title mb-1">Profile information</h4>
+                <h4 class="card-title mb-1">{{ t('Profile information') }}</h4>
                 <p class="text-muted mb-0 fs-sm">
-                    Update your name and email address
+                    {{ t('Update your name and email address') }}
                 </p>
             </BCardHeader>
             <BCardBody>
@@ -39,7 +41,9 @@ const email = ref(user.value?.email ?? '');
                     #default="{ errors, processing }"
                 >
                     <div class="mb-3">
-                        <label for="name" class="form-label">Name</label>
+                        <label for="name" class="form-label">{{
+                            t('Name')
+                        }}</label>
                         <BFormInput
                             id="name"
                             name="name"
@@ -51,7 +55,9 @@ const email = ref(user.value?.email ?? '');
                     </div>
 
                     <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
+                        <label for="email" class="form-label">{{
+                            t('Email')
+                        }}</label>
                         <BFormInput
                             id="email"
                             type="email"
@@ -70,14 +76,14 @@ const email = ref(user.value?.email ?? '');
                         "
                         class="alert alert-warning"
                     >
-                        Your email is unverified.
+                        {{ t('Your email is unverified.') }}
                         <Link
                             :href="send()"
                             method="post"
                             as="button"
                             class="btn btn-link p-0"
                         >
-                            Resend verification email
+                            {{ t('Resend verification email') }}
                         </Link>
                     </div>
 
@@ -87,7 +93,7 @@ const email = ref(user.value?.email ?? '');
                         :disabled="processing"
                         data-test="update-profile-button"
                     >
-                        Save
+                        {{ t('Save') }}
                     </BButton>
                 </Form>
             </BCardBody>

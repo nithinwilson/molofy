@@ -1,4 +1,6 @@
 import type { MenuItemType } from '@/theme/types';
+import { edit as cancellationSettingsEdit } from '@/routes/cancellation-settings';
+import { edit as depositSettingsEdit } from '@/routes/deposit-settings';
 import { dashboard } from '@/routes';
 import { index as usersIndex } from '@/routes/users';
 
@@ -25,5 +27,17 @@ export const menuItems: MenuItemType[] = [
         slug: 'settings-title',
         label: 'Settings',
         isTitle: true,
+    },
+    {
+        slug: 'deposit-settings',
+        label: 'Deposit Settings',
+        icon: 'money-euro-circle-line',
+        url: depositSettingsEdit.url(),
+    },
+    {
+        slug: 'cancellation-settings',
+        label: 'Cancellation Settings',
+        icon: 'calendar-close-line',
+        url: cancellationSettingsEdit.url(),
     },
 ];

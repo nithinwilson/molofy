@@ -1,7 +1,7 @@
 <template>
 
   <Head :title="title" />
-  <div class="page-title-head d-flex align-items-center">
+  <div class="page-title-head d-flex align-items-center" :class="{ 'py-2': subtitle }">
     <div class="flex-grow-1">
       <h4 class="fs-sm page-main-title fw-bold m-0">{{ title }}</h4>
       <p v-if="subtitle" class="text-muted fs-xs mb-0 mt-1">{{ subtitle }}</p>
@@ -31,6 +31,7 @@ type PropsType = {
   title: string
   /** Short description shown under the title. */
   subtitle?: string
+  subtitleUrl?: string
   /** Parent page label shown in the breadcrumb trail. */
   parent?: string
   parentUrl?: string

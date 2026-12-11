@@ -2,6 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Auth\Database\Seeders\PlatformAdminSeeder;
+use App\Modules\Auth\Database\Seeders\RoleSeeder;
+use App\Modules\Boat\Database\Seeders\BoatTypeSeeder;
+use App\Modules\Core\Database\Seeders\EmailTemplateSeeder;
+use App\Modules\Experience\Database\Seeders\BoatExperienceTypeSeeder;
+use App\Modules\Provider\Database\Seeders\ProviderTypeSeeder;
+use App\Modules\Setting\Database\Seeders\BoatCancellationSettingSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -16,6 +23,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             ProviderTypeSeeder::class,
+            BoatTypeSeeder::class,
+            BoatExperienceTypeSeeder::class,
             RoleSeeder::class,
             PermissionSeeder::class,
             PlatformAdminSeeder::class,

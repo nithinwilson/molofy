@@ -2,33 +2,36 @@
 import { Form, Head } from '@inertiajs/vue3';
 import { BButton, BCard, BCardBody, BCardHeader } from 'bootstrap-vue-next';
 import SecurityController from '@/actions/App/Modules/Auth/Http/Controllers/Settings/SecurityController';
+import { useTranslations } from '@/composables/useTranslations';
 import InputError from '@/theme/components/InputError.vue';
 import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
 import PasswordInput from '@/theme/components/PasswordInput.vue';
-import ManagePasskeys from '@/theme/features/ManagePasskeys.vue';
-import ManageTwoFactor from '@/theme/features/ManageTwoFactor.vue';
-import type { Props as ManagePasskeysProps } from '@/theme/features/ManagePasskeys.vue';
-import type { Props as ManageTwoFactorProps } from '@/theme/features/ManageTwoFactor.vue';
+// import ManagePasskeys from '@/theme/features/ManagePasskeys.vue';
+// import ManageTwoFactor from '@/theme/features/ManageTwoFactor.vue';
+// import type { Props as ManagePasskeysProps } from '@/theme/features/ManagePasskeys.vue';
+// import type { Props as ManageTwoFactorProps } from '@/theme/features/ManageTwoFactor.vue';
 
 type Props = {
     passwordRules: string;
-} & ManagePasskeysProps &
-    ManageTwoFactorProps;
+};
+// } & ManagePasskeysProps &
+//     ManageTwoFactorProps;
 
 const props = defineProps<Props>();
+const { t } = useTranslations();
 </script>
 
 <template>
     <div>
-        <Head title="Security settings" />
+        <Head :title="t('Security settings')" />
 
-        <PageBreadcrumb title="Security" parent="Settings" />
+        <PageBreadcrumb :title="t('Security')" :parent="t('Settings')" />
 
         <BCard no-body class="rounded-4 mb-4">
             <BCardHeader class="border-0">
-                <h4 class="card-title mb-1">Update password</h4>
+                <h4 class="card-title mb-1">{{ t('Update password') }}</h4>
                 <p class="text-muted mb-0 fs-sm">
-                    Use a long, random password to stay secure
+                    {{ t('Use a long, random password to stay secure') }}
                 </p>
             </BCardHeader>
             <BCardBody>
@@ -45,7 +48,7 @@ const props = defineProps<Props>();
                 >
                     <div class="mb-3">
                         <label for="current_password" class="form-label">
-                            Current password
+                            {{ t('Current password') }}
                         </label>
                         <PasswordInput
                             id="current_password"
@@ -56,9 +59,9 @@ const props = defineProps<Props>();
                     </div>
 
                     <div class="mb-3">
-                        <label for="password" class="form-label"
-                            >New password</label
-                        >
+                        <label for="password" class="form-label">{{
+                            t('New password')
+                        }}</label>
                         <PasswordInput
                             id="password"
                             name="password"
@@ -70,7 +73,7 @@ const props = defineProps<Props>();
 
                     <div class="mb-3">
                         <label for="password_confirmation" class="form-label">
-                            Confirm password
+                            {{ t('Confirm password') }}
                         </label>
                         <PasswordInput
                             id="password_confirmation"
@@ -87,7 +90,7 @@ const props = defineProps<Props>();
                         :disabled="processing"
                         data-test="update-password-button"
                     >
-                        Save password
+                        {{ t('Save password') }}
                     </BButton>
                 </Form>
             </BCardBody>

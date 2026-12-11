@@ -2,13 +2,14 @@
 
 namespace App\Modules\Booking\Models;
 
+use App\Modules\Booking\Database\Factories\BoatBookingItemFactory;
 use App\Modules\Experience\Models\BoatExperienceCategory;
-use Database\Factories\BoatBookingItemFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Translatable\HasTranslations;
 
 #[UseFactory(BoatBookingItemFactory::class)]
 class BoatBookingItem extends Model
@@ -16,7 +17,14 @@ class BoatBookingItem extends Model
     /** @use HasFactory<BoatBookingItemFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     protected $guarded = [];
+
+    /** @var list<string> */
+    public array $translatable = [
+        'category_name_snapshot',
+    ];
 
     protected function casts(): array
     {

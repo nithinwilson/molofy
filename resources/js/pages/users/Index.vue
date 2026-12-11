@@ -28,13 +28,17 @@ const filterFields = computed<FilterField[]>(() => [
     {
         type: 'search',
         key: 'search',
+        label: t('Search'),
         placeholder: t('Search name, email or mobile...'),
+        cols: { sm: 12, md: 6, lg: 5 },
     },
     {
         type: 'select',
         key: 'status',
-        placeholder: t('Status'),
+        label: t('Status'),
+        placeholder: t('All statuses'),
         icon: 'shield-check-line',
+        cols: { sm: 6, md: 3, lg: 3 },
         options: [
             { value: '1', label: t('Active') },
             { value: '0', label: t('Inactive') },
@@ -51,30 +55,52 @@ const can = (permission: string): boolean =>
 
 <template>
     <div>
-
         <Head :title="t('Users')" />
-        <PageBreadcrumb :title="t('Users')" :subtitle="t('Manage users, their status and access.')"
-            :parent="t('Administration')" />
+        <PageBreadcrumb
+            :title="t('Users')"
+            :subtitle="t('Manage users, their status and access.')"
+            :parent="t('Administration')"
+        />
 
         <FilterBar v-model="filters" :fields="filterFields" />
 
         <BCard no-body>
-            <BCardHeader class="border-light d-flex align-items-center justify-content-between gap-2">
-                <select v-model="perPage" class="form-select form-control" style="width: 5rem"
-                    :aria-label="t('Rows per page')">
-                    <option v-for="size in perPageOptions" :key="size" :value="size">
+            <BCardHeader
+                class="border-light d-flex align-items-center justify-content-between gap-2"
+            >
+                <select
+                    v-model="perPage"
+                    class="form-select form-control"
+                    style="width: 5rem"
+                    :aria-label="t('Rows per page')"
+                >
+                    <option
+                        v-for="size in perPageOptions"
+                        :key="size"
+                        :value="size"
+                    >
                         {{ size }}
                     </option>
                 </select>
 
-                <Link v-if="can('Users Create')" :href="UserController.create.url()"
-                    class="btn btn-secondary rounded-circle btn-icon ms-auto flex-shrink-0" :title="t('Create user')">
+                <Link
+                    v-if="can('Users Create')"
+                    :href="UserController.create.url()"
+                    class="btn btn-secondary rounded-circle btn-icon ms-auto flex-shrink-0"
+                    :title="t('Create user')"
+                >
                     <Icon icon="add-line" class="fs-lg" />
                 </Link>
             </BCardHeader>
 
-            <DataTable :paginator="users" :label="t('users')" :default-sort-by="defaultSort.sortBy"
-                :default-sort-order="defaultSort.sortOrder" @page-change="onPageChange" @sort="onSort">
+            <DataTable
+                :paginator="users"
+                :label="t('users')"
+                :default-sort-by="defaultSort.sortBy"
+                :default-sort-order="defaultSort.sortOrder"
+                @page-change="onPageChange"
+                @sort="onSort"
+            >
                 <th data-col-name="first_name" :sortable="true">
                     {{ t('Name') }}
                 </th>
@@ -93,7 +119,9 @@ const can = (permission: string): boolean =>
                 <template #cell(first_name)="{ item }">
                     <div class="d-flex align-items-center gap-2">
                         <div class="avatar-sm">
-                            <span class="avatar-title bg-secondary text-white fw-bold rounded-circle">
+                            <span
+                                class="avatar-title bg-secondary text-white fw-bold rounded-circle"
+                            >
                                 {{ getInitials(item.name) }}
                             </span>
                         </div>
@@ -106,7 +134,11 @@ const can = (permission: string): boolean =>
                 </template>
 
                 <template #cell(email)="{ item }">
-                    <Link v-if="can('Users Edit')" :href="UserController.edit.url(item.id)" class="link-reset">
+                    <Link
+                        v-if="can('Users Edit')"
+                        :href="UserController.edit.url(item.id)"
+                        class="link-reset"
+                    >
                         {{ item.email }}
                     </Link>
                     <span v-else>{{ item.email }}</span>
@@ -121,22 +153,37 @@ const can = (permission: string): boolean =>
                 </template>
 
                 <template #cell(status)="{ item }">
-                    <span class="badge badge-label" :class="item.is_active
-                            ? 'bg-success-subtle text-success'
-                            : 'bg-danger-subtle text-danger'
-                        ">
+                    <span
+                        class="badge badge-label"
+                        :class="
+                            item.is_active
+                                ? 'bg-success-subtle text-success'
+                                : 'bg-danger-subtle text-danger'
+                        "
+                    >
                         {{ item.is_active ? t('Active') : t('Inactive') }}
                     </span>
                 </template>
 
                 <template #cell(action)="{ item }">
-                    <div v-if="can('Users Edit')" class="d-flex align-items-center justify-content-center gap-1">
-                        <Link :href="UserController.edit.url(item.id)"
-                            class="btn btn-light btn-icon btn-sm rounded-circle" :title="t('Edit')">
+                    <div
+                        v-if="can('Users Edit')"
+                        class="d-flex align-items-center justify-content-center gap-1"
+                    >
+                        <Link
+                            :href="UserController.edit.url(item.id)"
+                            class="btn btn-light btn-icon btn-sm rounded-circle"
+                            :title="t('Edit')"
+                        >
                             <Icon icon="edit-box-line" class="fs-lg" />
                         </Link>
-                        <BButton variant="light" class="btn-icon btn-sm rounded-circle" :title="t('Delete')"
-                            @click="destroyUser(item)">
+                        <BButton
+                            v-if="item.id !== page.props.auth.user?.id"
+                            variant="light"
+                            class="btn-icon btn-sm rounded-circle"
+                            :title="t('Delete')"
+                            @click="destroyUser(item)"
+                        >
                             <Icon icon="delete-bin-line" class="fs-lg" />
                         </BButton>
                     </div>

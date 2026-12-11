@@ -3,8 +3,8 @@
 namespace App\Modules\Experience\Models;
 
 use App\Modules\Boat\Models\Boat;
+use App\Modules\Experience\Database\Factories\BoatExperienceFactory;
 use App\Modules\Setting\Models\BoatDepositSetting;
-use Database\Factories\BoatExperienceFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -44,6 +44,12 @@ class BoatExperience extends Model
     public function boat(): BelongsTo
     {
         return $this->belongsTo(Boat::class);
+    }
+
+    /** @return BelongsTo<BoatExperienceType, $this> */
+    public function experienceType(): BelongsTo
+    {
+        return $this->belongsTo(BoatExperienceType::class, 'experience_type_id');
     }
 
     /** @return HasMany<BoatExperienceItinerary, $this> */

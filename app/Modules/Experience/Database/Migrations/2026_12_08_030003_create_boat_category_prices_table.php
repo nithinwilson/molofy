@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('experience_category_id')->constrained('boat_experience_categories')->restrictOnDelete();
             $table->foreignId('season_id')->nullable()->constrained('boat_experience_seasons')->restrictOnDelete();
-            $table->string('period_type');
+            $table->string('period_type')->comment('season: for the season, month: for the month, week: for the week, day: for the day');
             $table->date('start_date');
             $table->date('end_date');
             $table->decimal('price', 12, 2);

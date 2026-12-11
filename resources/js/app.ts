@@ -3,7 +3,6 @@ import '@/theme/theme.scss';
 import { initializeFlashToast } from '@/lib/flashToast';
 import ThemeAppLayout from '@/theme/layouts/ThemeAppLayout.vue';
 import ThemeAuthLayout from '@/theme/layouts/ThemeAuthLayout.vue';
-import ThemeGuestLayout from '@/theme/layouts/ThemeGuestLayout.vue';
 import { setupThemeApp } from '@/theme/bootstrap';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -12,8 +11,6 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'Welcome':
-                return ThemeGuestLayout;
             case name.startsWith('auth/'):
                 return ThemeAuthLayout;
             default:

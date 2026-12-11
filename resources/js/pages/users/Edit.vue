@@ -15,12 +15,19 @@ const { t } = useTranslations();
 
 <template>
     <div>
-
         <Head :title="t('Edit user')" />
-        <PageBreadcrumb :title="t('Edit user')" :subtitle="t('Update the details and status of this user.')"
-            :parent="t('Users')" :parent-url="UserController.index.url()" />
+        <PageBreadcrumb
+            :title="t('Edit user')"
+            :subtitle="t('Update the details and status of this user.')"
+            :parent="t('Users')"
+            :parent-url="UserController.index.url()"
+        />
 
-        <Form id="edit-user-form" :action="UserController.update(props.user.id)" #default="{ errors, processing }">
+        <Form
+            id="edit-user-form"
+            v-bind="UserController.update.form(props.user.id)"
+            #default="{ errors, processing }"
+        >
             <BCard no-body>
                 <BCardHeader class="border-light">
                     <h4 class="card-title mb-0">{{ t('Edit user') }}</h4>
@@ -30,11 +37,18 @@ const { t } = useTranslations();
                     <UserForm :user="props.user" :errors="errors" />
 
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
-                        <BButton type="submit" variant="primary" :disabled="processing">
+                        <BButton
+                            type="submit"
+                            variant="primary"
+                            :disabled="processing"
+                        >
                             <Icon icon="save-line" class="me-1" />
                             {{ t('Save changes') }}
                         </BButton>
-                        <Link :href="UserController.index.url()" class="btn btn-light">
+                        <Link
+                            :href="UserController.index.url()"
+                            class="btn btn-light"
+                        >
                             <Icon icon="arrow-left-line" class="me-1" />
                             {{ t('Back to users') }}
                         </Link>
