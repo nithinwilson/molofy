@@ -3,6 +3,7 @@ import { edit as appearanceEdit } from '@/routes/appearance';
 import { dashboard } from '@/routes';
 import { edit as profileEdit } from '@/routes/profile';
 import { edit as securityEdit } from '@/routes/security';
+import { index as providersIndex } from '@/routes/providers';
 import { index as usersIndex } from '@/routes/users';
 
 export const menuItems: MenuItemType[] = [
@@ -23,6 +24,13 @@ export const menuItems: MenuItemType[] = [
         icon: 'group-line',
         url: usersIndex.url(),
         permission: 'Users View',
+    },
+    {
+        slug: 'providers',
+        label: 'Providers',
+        icon: 'ship-line',
+        url: providersIndex.url(),
+        permission: 'Providers View',
     },
     {
         slug: 'settings-title',

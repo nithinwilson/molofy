@@ -16,6 +16,9 @@ class PermissionSeeder extends Seeder
         'Users View',
         'Users Create',
         'Users Edit',
+        'Providers View',
+        'Providers Edit',
+        'Boats Edit',
     ];
 
     /**
