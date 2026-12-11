@@ -83,6 +83,7 @@ export default defineConfig({
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
             '.github/**',
+            'components.d.ts',
             'composer.json',
             'resources/views/mail/*',
             'resources/js/theme/**',
