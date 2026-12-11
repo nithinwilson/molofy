@@ -5,6 +5,23 @@ import type { LocaleDirection, SupportedLocale, TranslationMap } from '@/types';
 
 type ReplacementValues = Record<string, string | number>;
 
+const fallbackLocale = 'en';
+
+const localeModules = import.meta.glob<TranslationMap>('../../../lang/*.json', {
+    eager: true,
+    import: 'default',
+});
+
+const translationsByLocale: Record<string, TranslationMap> = {};
+
+for (const [path, messages] of Object.entries(localeModules)) {
+    const match = /\/([^/]+)\.json$/.exec(path);
+
+    if (match?.[1]) {
+        translationsByLocale[match[1]] = messages;
+    }
+}
+
 function applyDocumentLocale(code: string, dir: LocaleDirection): void {
     if (typeof document === 'undefined') {
         return;
@@ -25,9 +42,15 @@ export function useTranslations() {
         () => (page.props.locales as SupportedLocale[] | undefined) ?? [],
     );
 
-    const translations = computed<TranslationMap>(
-        () => (page.props.translations as TranslationMap | undefined) ?? {},
-    );
+    const translations = computed<TranslationMap>(() => {
+        const fallback = translationsByLocale[fallbackLocale] ?? {};
+        const active =
+            locale.value === fallbackLocale
+                ? {}
+                : (translationsByLocale[locale.value] ?? {});
+
+        return { ...fallback, ...active };
+    });
 
     const direction = computed<LocaleDirection>(() => {
         const active = locales.value.find((item) => item.code === locale.value);
@@ -60,7 +83,7 @@ export function useTranslations() {
             update.url(),
             { locale: targetLocale },
             {
-                only: ['locale', 'locales', 'translations'],
+                only: ['locale', 'locales'],
                 preserveState: true,
                 preserveScroll: true,
                 onSuccess: () => {
