@@ -1,0 +1,29 @@
+@use 'variables' as *;
+
+.notice-bar {
+    background: $navy-950;
+    color: $gold-300;
+    font-size: 12.5px;
+
+    @media (max-width: $bp-sm) {
+        font-size: 11.5px;
+    }
+}
+
+.notice-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 0;
+    text-align: center;
+
+    [class^='icon-'] {
+        font-size: 16px;
+        color: $gold;
+
+        @media (max-width: $bp-sm) {
+            display: none;
+        }
+    }
+}

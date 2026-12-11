@@ -1,0 +1,49 @@
+// Website design tokens.
+$navy-950: #061426;
+$navy-900: #081b31;
+$navy: #0c2340;
+$navy-700: #163556;
+$gold: #d4a63c;
+$gold-600: #b88a22;
+$gold-300: #e7c77c;
+$cream: #fcf8f1;
+$line: #ebe2d2;
+$ink: #0c2340;
+$text: #46546a;
+$muted: #7c879a;
+$white: #ffffff;
+$font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+$font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$radius: 12px;
+$radius-sm: 6px;
+$shadow: 0 14px 34px -14px rgba(12, 35, 64, 0.22);
+$top-h: 112px;
+$ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+$bp-xl: 1100px;
+$bp-lg: 980px;
+$bp-md: 760px;
+$bp-sm: 560px;
+
+:root {
+    --navy-950: #{$navy-950};
+    --navy-900: #{$navy-900};
+    --navy: #{$navy};
+    --navy-700: #{$navy-700};
+    --gold: #{$gold};
+    --gold-600: #{$gold-600};
+    --gold-300: #{$gold-300};
+    --cream: #{$cream};
+    --line: #{$line};
+    --ink: #{$ink};
+    --text: #{$text};
+    --muted: #{$muted};
+    --white: #{$white};
+    --font-serif: #{$font-serif};
+    --font-sans: #{$font-sans};
+    --radius: #{$radius};
+    --radius-sm: #{$radius-sm};
+    --shadow: #{$shadow};
+    --top-h: #{$top-h};
+    --ease: #{$ease};
+}

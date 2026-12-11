@@ -1,0 +1,244 @@
+@use 'variables' as *;
+
+.site-top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    background: $navy;
+    border-bottom: 1px solid rgba($gold, 0.55);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 76px;
+
+    @media (max-width: $bp-lg) {
+        gap: 12px;
+        height: 64px;
+    }
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: $white;
+}
+
+.brand-mark {
+    width: 26px;
+    height: auto;
+    display: block;
+}
+
+.brand-name {
+    font-family: $font-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: $white;
+
+    @media (max-width: $bp-sm) {
+        font-size: 1.35rem;
+    }
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    margin-left: auto;
+
+    @media (max-width: $bp-xl) {
+        gap: 20px;
+    }
+
+    @media (max-width: $bp-lg) {
+        display: none;
+    }
+}
+
+.nav-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.site-nav-link {
+    position: relative;
+    display: block;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba($white, 0.85);
+    transition: color 0.2s;
+
+    @media (max-width: $bp-xl) {
+        padding-inline: 10px;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 2px;
+        height: 1.5px;
+        background: $gold;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s $ease;
+    }
+
+    &:hover,
+    &.is-active {
+        color: $white;
+
+        &::after {
+            transform: scaleX(1);
+        }
+    }
+}
+
+.nav-cta {
+    padding: 11px 20px;
+    font-size: 12.5px;
+
+    [class^='icon-'] {
+        font-size: 16px;
+    }
+}
+
+.lang-menu {
+    position: relative;
+
+    @media (max-width: $bp-lg) {
+        margin-left: auto;
+    }
+}
+
+.lang-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid rgba($white, 0.25);
+    border-radius: 10px;
+    background: transparent;
+    color: $white;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+        border-color 0.2s,
+        background-color 0.2s;
+
+    &:hover,
+    &[aria-expanded='true'] {
+        border-color: $gold;
+        background: rgba($white, 0.06);
+    }
+
+    [class^='icon-'] {
+        font-size: 16px;
+        color: $gold;
+    }
+
+    .lang-caret {
+        font-size: 14px;
+        color: rgba($white, 0.7);
+        transition: transform 0.25s $ease;
+    }
+
+    &[aria-expanded='true'] .lang-caret {
+        transform: rotate(180deg);
+    }
+}
+
+.lang-list {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 5;
+    min-width: 180px;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid $line;
+    border-radius: $radius;
+    background: $white;
+    box-shadow: $shadow;
+}
+
+.lang-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: $navy;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background: $cream;
+    }
+
+    &[aria-current='true'] {
+        font-weight: 600;
+    }
+
+    small {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: $muted;
+    }
+
+    [class^='icon-'] {
+        font-size: 16px;
+        color: $gold-600;
+    }
+}
+
+.nav-toggle {
+    display: none;
+    width: 44px;
+    height: 44px;
+    padding: 11px 10px;
+    border: 1px solid rgba($white, 0.25);
+    border-radius: 10px;
+    background: transparent;
+    flex-direction: column;
+    justify-content: space-between;
+
+    @media (max-width: $bp-lg) {
+        display: flex;
+    }
+
+    span {
+        display: block;
+        height: 2px;
+        border-radius: 2px;
+        background: $white;
+
+        &:nth-child(2) {
+            width: 70%;
+            margin-left: auto;
+        }
+    }
+}
+
+.drawer-head,
+.drawer-contact {
+    display: none;
+}
