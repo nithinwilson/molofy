@@ -35,17 +35,20 @@ export const menuItems: MenuItemType[] = [
         slug: 'settings-title',
         label: 'Settings',
         isTitle: true,
+        permission: 'Settings View',
     },
     {
         slug: 'deposit-settings',
         label: 'Deposit Settings',
         icon: 'money-euro-circle-line',
         url: depositSettingsEdit.url(),
+        permission: 'Settings View',
     },
     {
         slug: 'cancellation-settings',
         label: 'Cancellation Settings',
         icon: 'calendar-close-line',
         url: cancellationSettingsEdit.url(),
+        permission: 'Settings View',
     },
 ];

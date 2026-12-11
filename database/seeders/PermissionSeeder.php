@@ -19,6 +19,8 @@ class PermissionSeeder extends Seeder
         'Providers View',
         'Providers Edit',
         'Boats Edit',
+        'Settings View',
+        'Settings Edit',
     ];
 
     /**

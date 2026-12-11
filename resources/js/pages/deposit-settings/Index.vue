@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
 import {
     BAlert,
     BButton,
@@ -20,7 +20,14 @@ import type { DepositSettingsPageProps } from '@/types/deposit-settings';
 
 const props = defineProps<DepositSettingsPageProps>();
 
+const page = usePage();
 const { t, locale } = useTranslations();
+
+/**
+ * Check whether the authenticated user has the given permission.
+ */
+const can = (permission: string): boolean =>
+    page.props.auth.permissions.includes(permission);
 
 const initialSetting = props.settingsByTarget[props.selectedTarget];
 
@@ -101,6 +108,10 @@ function onTargetChange(value: string): void {
 }
 
 function submit(): void {
+    if (!can('Settings Edit')) {
+        return;
+    }
+
     form.put(BoatDepositSettingController.update.url(), {
         preserveScroll: true,
         preserveState: true,
@@ -220,6 +231,7 @@ function submit(): void {
                 </BAlert>
 
                 <BButton
+                    v-if="can('Settings Edit')"
                     type="submit"
                     class="w-100 btn-deposit-save"
                     :disabled="form.processing"
