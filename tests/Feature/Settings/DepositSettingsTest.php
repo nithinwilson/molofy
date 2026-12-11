@@ -70,10 +70,10 @@ test('the page lists targets and returns only active settings', function () {
             ->where('targets.2.value', 'experience-'.$experience->id)
             ->where('targets.2.label', 'Demo trip')
             ->where('selectedTarget', 'global')
-            ->where('settingsByTarget', [
-                'global' => ['rule_type' => 'percentage', 'value' => '15.00'],
-                'boat-'.$boat->id => ['rule_type' => 'fixed_per_seat', 'value' => '12.50'],
-            ])
+            ->has('settingsByTarget', 2)
+            ->where('settingsByTarget.global.value', '15.00')
+            ->where('settingsByTarget.boat-'.$boat->id.'.value', '12.50')
+            ->where('settingsByTarget.global.updated_by_name', null)
         );
 });
 
@@ -91,7 +91,10 @@ test('a deposit can be saved for each target type', function (string $rule, stri
             ->assertInertia(fn (Assert $page) => $page
                 ->where('selectedTarget', $target)
                 ->hasFlash('toast', ['type' => 'success', 'message' => 'Deposit settings saved.'])
-                ->where('settingsByTarget.'.$target, ['rule_type' => $rule, 'value' => number_format((float) $value, 2, '.', '')])
+                ->where('settingsByTarget.'.$target.'.rule_type', $rule)
+                ->where('settingsByTarget.'.$target.'.value', number_format((float) $value, 2, '.', ''))
+                ->where('settingsByTarget.'.$target.'.updated_by_name', $this->user->name)
+                ->whereType('settingsByTarget.'.$target.'.updated_at', 'string')
             );
     }
 

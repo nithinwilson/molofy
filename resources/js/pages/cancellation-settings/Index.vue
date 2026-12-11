@@ -11,6 +11,7 @@ import {
 import { computed } from 'vue';
 import { useTranslations } from '@/composables/useTranslations';
 import InputError from '@/theme/components/InputError.vue';
+import LastUpdated from '@/theme/components/LastUpdated.vue';
 import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
 import Icon from '@/theme/components/wrappers/Icon.vue';
 import BoatCancellationSettingController from '@/actions/App/Modules/Setting/Http/Controllers/BoatCancellationSettingController';
@@ -18,7 +19,7 @@ import type { CancellationSettingsPageProps } from '@/types/cancellation-setting
 
 const props = defineProps<CancellationSettingsPageProps>();
 
-const { t, locale } = useTranslations();
+const { t } = useTranslations();
 
 const form = useForm({
     free_cancellation_hours: props.setting?.free_cancellation_hours ?? 24,
@@ -38,22 +39,6 @@ const rules = computed(() => [
         ),
     },
 ]);
-
-const lastUpdated = computed(() => {
-    if (!props.setting?.updated_by_name || !props.setting.updated_at) {
-        return null;
-    }
-
-    const date = new Intl.DateTimeFormat(locale.value.replace('_', '-'), {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    }).format(new Date(props.setting.updated_at));
-
-    return t('Last updated by {name} on {date}.', {
-        name: props.setting.updated_by_name,
-        date,
-    });
-});
 
 function submit(): void {
     form.put(BoatCancellationSettingController.update.url(), {
@@ -140,9 +125,7 @@ function submit(): void {
                     {{ t('Save settings') }}
                 </BButton>
 
-                <p v-if="lastUpdated" class="text-muted small mt-2 mb-0">
-                    {{ lastUpdated }}
-                </p>
+                <LastUpdated :setting="setting" />
             </form>
         </BCardBody>
     </BCard>

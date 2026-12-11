@@ -197,6 +197,7 @@
     "After the cancellation deadline / No-show": "Dopo la scadenza di cancellazione / No-show",
     "No refund by default, unless the administrator approves a justified exception.": "Nessun rimborso per impostazione predefinita, salvo eccezione giustificata approvata dall'amministratore.",
     "Cancellations are processed manually by the administrator. Setting changes apply to new bookings only.": "Le cancellazioni sono gestite manualmente dall'amministratore. Le modifiche si applicano solo alle nuove prenotazioni.",
-    "Last updated by {name} on {date}.": "Ultimo aggiornamento di {name} il {date}.",
-    "Cancellation settings saved.": "Impostazioni di cancellazione salvate."
+    "Cancellation settings saved.": "Impostazioni di cancellazione salvate.",
+    "Last updated by {name} on {date}, at {time}.": "Ultimo aggiornamento di {name} il {date}, alle {time}.",
+    "Last updated on {date}, at {time}.": "Ultimo aggiornamento il {date}, alle {time}."
 }

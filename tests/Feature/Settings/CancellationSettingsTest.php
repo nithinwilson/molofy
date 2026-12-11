@@ -54,6 +54,20 @@ test('the page shows the active setting', function () {
 });
 
 /**
+ * A setting nobody has edited yet (for example the seeded one) still returns its update time, with no editor name.
+ */
+test('the page returns the update time when no user has edited the setting', function () {
+    globalCancellationSetting();
+
+    $this->actingAs($this->user)
+        ->get(route('cancellation-settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('setting.updated_by_name', null)
+            ->whereType('setting.updated_at', 'string')
+        );
+});
+
+/**
  * Saving updates the active row, records the user and flashes a success toast.
  */
 test('saving updates the active setting', function () {

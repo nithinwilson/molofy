@@ -197,6 +197,7 @@
     "After the cancellation deadline / No-show": "Nach der Stornierungsfrist / Nichterscheinen",
     "No refund by default, unless the administrator approves a justified exception.": "Standardmäßig keine Rückerstattung, es sei denn, der Administrator genehmigt eine begründete Ausnahme.",
     "Cancellations are processed manually by the administrator. Setting changes apply to new bookings only.": "Stornierungen werden manuell vom Administrator bearbeitet. Änderungen gelten nur für neue Buchungen.",
-    "Last updated by {name} on {date}.": "Zuletzt aktualisiert von {name} am {date}.",
-    "Cancellation settings saved.": "Stornierungseinstellungen gespeichert."
+    "Cancellation settings saved.": "Stornierungseinstellungen gespeichert.",
+    "Last updated by {name} on {date}, at {time}.": "Zuletzt aktualisiert von {name} am {date} um {time}.",
+    "Last updated on {date}, at {time}.": "Zuletzt aktualisiert am {date} um {time}."
 }
