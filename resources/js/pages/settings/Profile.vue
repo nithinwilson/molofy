@@ -5,21 +5,29 @@ import {
     BCard,
     BCardBody,
     BCardHeader,
+    BCol,
     BFormInput,
+    BRow,
 } from 'bootstrap-vue-next';
 import { computed, ref } from 'vue';
 import ProfileController from '@/actions/App/Modules/Auth/Http/Controllers/Settings/ProfileController';
 import { useTranslations } from '@/composables/useTranslations';
 import InputError from '@/theme/components/InputError.vue';
 import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
-import DeleteUser from '@/theme/features/DeleteUser.vue';
+// import DeleteUser from '@/theme/features/DeleteUser.vue';
 import { send } from '@/routes/verification';
+import type { ProfileEditPageProps } from '@/types/user';
+
+const props = defineProps<ProfileEditPageProps>();
 
 const page = usePage();
 const { t } = useTranslations();
+
 const user = computed(() => page.props.auth.user);
-const name = ref(String(user.value?.first_name ?? ''));
-const email = ref(user.value?.email ?? '');
+const firstName = ref(props.profile.first_name ?? '');
+const lastName = ref(props.profile.last_name ?? '');
+const email = ref(props.profile.email ?? '');
+const phone = ref(props.profile.phone ?? '');
 </script>
 
 <template>
@@ -32,7 +40,7 @@ const email = ref(user.value?.email ?? '');
             <BCardHeader class="border-0">
                 <h4 class="card-title mb-1">{{ t('Profile information') }}</h4>
                 <p class="text-muted mb-0 fs-sm">
-                    {{ t('Update your name and email address') }}
+                    {{ t('Update your name, email address and phone number') }}
                 </p>
             </BCardHeader>
             <BCardBody>
@@ -40,34 +48,67 @@ const email = ref(user.value?.email ?? '');
                     v-bind="ProfileController.update.form()"
                     #default="{ errors, processing }"
                 >
-                    <div class="mb-3">
-                        <label for="name" class="form-label">{{
-                            t('Name')
-                        }}</label>
-                        <BFormInput
-                            id="name"
-                            name="name"
-                            v-model="name"
-                            required
-                            autocomplete="name"
-                        />
-                        <InputError :message="errors.name" />
-                    </div>
+                    <BRow class="g-3 mb-3">
+                        <BCol md="6">
+                            <label for="first_name" class="form-label">
+                                {{ t('First name') }}
+                                <span class="text-danger">*</span>
+                            </label>
+                            <BFormInput
+                                id="first_name"
+                                name="first_name"
+                                v-model="firstName"
+                                required
+                                autocomplete="given-name"
+                            />
+                            <InputError :message="errors.first_name" />
+                        </BCol>
 
-                    <div class="mb-3">
-                        <label for="email" class="form-label">{{
-                            t('Email')
-                        }}</label>
-                        <BFormInput
-                            id="email"
-                            type="email"
-                            name="email"
-                            v-model="email"
-                            required
-                            autocomplete="username"
-                        />
-                        <InputError :message="errors.email" />
-                    </div>
+                        <BCol md="6">
+                            <label for="last_name" class="form-label">
+                                {{ t('Last name') }}
+                                <span class="text-danger">*</span>
+                            </label>
+                            <BFormInput
+                                id="last_name"
+                                name="last_name"
+                                v-model="lastName"
+                                required
+                                autocomplete="family-name"
+                            />
+                            <InputError :message="errors.last_name" />
+                        </BCol>
+
+                        <BCol md="6">
+                            <label for="email" class="form-label">
+                                {{ t('Email') }}
+                                <span class="text-danger">*</span>
+                            </label>
+                            <BFormInput
+                                id="email"
+                                type="email"
+                                name="email"
+                                v-model="email"
+                                required
+                                autocomplete="username"
+                            />
+                            <InputError :message="errors.email" />
+                        </BCol>
+
+                        <BCol md="6">
+                            <label for="phone" class="form-label">
+                                {{ t('Phone') }}
+                            </label>
+                            <BFormInput
+                                id="phone"
+                                type="tel"
+                                name="phone"
+                                v-model="phone"
+                                autocomplete="tel"
+                            />
+                            <InputError :message="errors.phone" />
+                        </BCol>
+                    </BRow>
 
                     <div
                         v-if="
@@ -99,6 +140,6 @@ const email = ref(user.value?.email ?? '');
             </BCardBody>
         </BCard>
 
-        <DeleteUser />
+        <!-- <DeleteUser /> -->
     </div>
 </template>

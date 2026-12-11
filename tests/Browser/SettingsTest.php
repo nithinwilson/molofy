@@ -22,10 +22,13 @@ it('may update the profile from settings', function (): void {
 
     $page = visit(route('profile.edit'));
 
-    $page->fill('name', 'Taylor Otwell')
+    $page->fill('first_name', 'Taylor')
+        ->fill('last_name', 'Otwell')
+        ->fill('phone', '+39 333 1234567')
         ->click('@update-profile-button')
         ->assertPathIs('/settings/profile')
         ->assertNoJavaScriptErrors();
 
     expect($user->fresh()?->name)->toBe('Taylor Otwell');
+    expect($user->fresh()?->phone)->toBe('+39 333 1234567');
 });
