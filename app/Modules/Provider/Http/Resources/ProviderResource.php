@@ -27,12 +27,12 @@ class ProviderResource extends JsonResource
             ...$this->resource->only(['id', 'company_name', 'contact_person', 'email', 'phone']),
             'accepted_payment_methods' => $this->accepted_payment_methods ?? [],
             'boats_count' => $this->boats->count(),
-            'experiences_count' => $this->boats->sum(fn(Boat $boat): int => $boat->experiences->count()),
-            'boats' => $this->boats->map(fn(Boat $boat): array => [
+            'experiences_count' => $this->boats->sum(fn (Boat $boat): int => $boat->experiences->count()),
+            'boats' => $this->boats->map(fn (Boat $boat): array => [
                 ...$boat->only(['id', 'name', 'max_capacity', 'online_seat_limit']),
                 'boat_type' => $boat->boatType->name,
                 'is_active' => (bool) $boat->is_active,
-                'experiences' => $boat->experiences->map(fn(BoatExperience $experience): array => [
+                'experiences' => $boat->experiences->map(fn (BoatExperience $experience): array => [
                     ...$experience->only(['id', 'title']),
                     'default_departure_time' => $this->formatTime($experience->default_departure_time),
                     'default_return_time' => $this->formatTime($experience->default_return_time),

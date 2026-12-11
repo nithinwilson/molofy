@@ -28,7 +28,7 @@ class ProviderBoatValidationRequest extends FormRequest
         $belongsToBoat = Rule::exists('boat_experiences', 'id')->where('boat_id', $boat->id);
 
         return [
-            'online_seat_limit' => ['required', 'integer', 'min:0', 'max:' . $boat->max_capacity],
+            'online_seat_limit' => ['required', 'integer', 'min:0', 'max:'.$boat->max_capacity],
             'experiences' => ['present', 'array'],
             'experiences.*.id' => ['required', 'integer', 'distinct', $belongsToBoat],
             'experiences.*.default_departure_time' => ['present', 'nullable', 'date_format:H:i'],

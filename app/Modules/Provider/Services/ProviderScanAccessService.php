@@ -41,17 +41,17 @@ class ProviderScanAccessService
         $base = trim((string) config('molofy.provider_scan_path'), '/');
 
         if (! preg_match('#^https?://#i', $base)) {
-            $base = rtrim((string) config('app.url'), '/') . '/' . $base;
+            $base = rtrim((string) config('app.url'), '/').'/'.$base;
         }
 
         $prefix = Str::of(Str::slug($companyName))
             ->explode('-')
-            ->map(fn(string $word): string => Str::substr($word, 0, 1))
+            ->map(fn (string $word): string => Str::substr($word, 0, 1))
             ->take(5)
             ->implode('') ?: '';
 
         do {
-            $link = $base . '/' . $prefix . '-' . Str::lower(Str::random(6));
+            $link = $base.'/'.$prefix.'-'.Str::lower(Str::random(6));
         } while ($this->providerRepository->scanLinkExists($link));
 
         return $link;

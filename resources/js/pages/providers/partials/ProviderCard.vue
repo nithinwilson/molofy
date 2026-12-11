@@ -35,7 +35,9 @@ const boatSubtitle = (boat: ProviderBoat): string =>
         <div class="d-flex align-items-center justify-content-between gap-2">
             <div class="d-flex align-items-center gap-2">
                 <span class="avatar-sm">
-                    <span class="avatar-title bg-warning-subtle text-warning rounded">
+                    <span
+                        class="avatar-title bg-warning-subtle text-warning rounded"
+                    >
                         <Icon icon="ship-line" class="fs-lg" />
                     </span>
                 </span>
@@ -52,8 +54,14 @@ const boatSubtitle = (boat: ProviderBoat): string =>
                     </span>
                 </div>
             </div>
-            <BButton variant="light" size="sm" class="btn-icon" :title="t('View operator')"
-                :aria-label="t('View operator')" @click="emit('view', provider)">
+            <BButton
+                variant="light"
+                size="sm"
+                class="btn-icon"
+                :title="t('View operator')"
+                :aria-label="t('View operator')"
+                @click="emit('view', provider)"
+            >
                 <Icon icon="eye-line" class="fs-lg" />
             </BButton>
         </div>
@@ -62,39 +70,62 @@ const boatSubtitle = (boat: ProviderBoat): string =>
             {{ t('Boats & experiences') }}
         </div>
 
-        <div v-for="boat in provider.boats" :key="boat.id" class="border rounded-3 p-2 mb-2">
-            <div class="d-flex align-items-center justify-content-between gap-2">
+        <div
+            v-for="boat in provider.boats"
+            :key="boat.id"
+            class="border rounded-3 p-2 mb-2"
+        >
+            <div
+                class="d-flex align-items-center justify-content-between gap-2"
+            >
                 <div class="d-flex align-items-center gap-2">
                     <span class="avatar-sm">
-                        <span class="avatar-title bg-warning-subtle text-warning rounded">
+                        <span
+                            class="avatar-title bg-warning-subtle text-warning rounded"
+                        >
                             <Icon icon="sailboat-line" class="fs-lg" />
                         </span>
                     </span>
                     <div>
                         <div class="fw-semibold">
                             {{ boat.name }}
-                            <span v-if="!boat.is_active" class="badge badge-label bg-danger-subtle text-danger ms-1">
+                            <span
+                                v-if="!boat.is_active"
+                                class="badge badge-label bg-danger-subtle text-danger ms-1"
+                            >
                                 {{ t('Inactive') }}
                             </span>
                         </div>
                         <span class="text-muted fs-xs">{{
                             boatSubtitle(boat)
-                            }}</span>
+                        }}</span>
                     </div>
                 </div>
-                <BButton v-if="canEditBoats" variant="light" size="sm" class="btn-icon text-warning"
-                    :title="t('Edit boat experiences')" :aria-label="t('Edit boat experiences')"
-                    @click="emit('edit-boat', provider, boat)">
+                <BButton
+                    v-if="canEditBoats"
+                    variant="light"
+                    size="sm"
+                    class="btn-icon text-warning"
+                    :title="t('Edit boat experiences')"
+                    :aria-label="t('Edit boat experiences')"
+                    @click="emit('edit-boat', provider, boat)"
+                >
                     <Icon icon="edit-line" class="fs-lg" />
                 </BButton>
             </div>
 
-            <div v-for="experience in boat.experiences" :key="experience.id"
-                class="d-flex align-items-center justify-content-between gap-2 border rounded-2 px-2 py-1 mt-2">
+            <div
+                v-for="experience in boat.experiences"
+                :key="experience.id"
+                class="d-flex align-items-center justify-content-between gap-2 border rounded-2 px-2 py-1 mt-2"
+            >
                 <div>
                     <div class="fs-sm">
                         {{ experience.title }}
-                        <span v-if="!experience.is_active" class="badge badge-label bg-danger-subtle text-danger ms-1">
+                        <span
+                            v-if="!experience.is_active"
+                            class="badge badge-label bg-danger-subtle text-danger ms-1"
+                        >
                             {{ t('Inactive') }}
                         </span>
                     </div>
@@ -116,10 +147,14 @@ const boatSubtitle = (boat: ProviderBoat): string =>
         </div>
 
         <template v-if="provider.scan_access?.scan_link">
-            <div class="d-flex align-items-center justify-content-between gap-2 bg-light rounded-3 p-2 mb-2">
+            <div
+                class="d-flex align-items-center justify-content-between gap-2 bg-light rounded-3 p-2 mb-2"
+            >
                 <div class="d-flex align-items-center gap-2 text-truncate">
                     <span class="avatar-sm flex-shrink-0">
-                        <span class="avatar-title bg-warning-subtle text-warning rounded">
+                        <span
+                            class="avatar-title bg-warning-subtle text-warning rounded"
+                        >
                             <Icon icon="link" class="fs-lg" />
                         </span>
                     </span>
@@ -132,16 +167,29 @@ const boatSubtitle = (boat: ProviderBoat): string =>
                         </div>
                     </div>
                 </div>
-                <BButton variant="light" size="sm" class="btn-icon" :title="copied ? t('Copied') : t('Copy link')"
-                    :aria-label="t('Copy link')" @click="copyLink(provider.scan_access.scan_link)">
-                    <Icon :icon="copied ? 'check-line' : 'file-copy-line'" class="fs-lg" />
+                <BButton
+                    variant="light"
+                    size="sm"
+                    class="btn-icon"
+                    :title="copied ? t('Copied') : t('Copy link')"
+                    :aria-label="t('Copy link')"
+                    @click="copyLink(provider.scan_access.scan_link)"
+                >
+                    <Icon
+                        :icon="copied ? 'check-line' : 'file-copy-line'"
+                        class="fs-lg"
+                    />
                 </BButton>
             </div>
 
-            <div class="d-flex align-items-center justify-content-between gap-2 bg-light rounded-3 p-2 mb-2">
+            <div
+                class="d-flex align-items-center justify-content-between gap-2 bg-light rounded-3 p-2 mb-2"
+            >
                 <div class="d-flex align-items-center gap-2">
                     <span class="avatar-sm">
-                        <span class="avatar-title bg-warning-subtle text-warning rounded">
+                        <span
+                            class="avatar-title bg-warning-subtle text-warning rounded"
+                        >
                             <Icon icon="lock-line" class="fs-lg" />
                         </span>
                     </span>
@@ -161,10 +209,19 @@ const boatSubtitle = (boat: ProviderBoat): string =>
                         </div>
                     </div>
                 </div>
-                <BButton v-if="provider.scan_access.pin" variant="light" size="sm" class="btn-icon"
+                <BButton
+                    v-if="provider.scan_access.pin"
+                    variant="light"
+                    size="sm"
+                    class="btn-icon"
                     :title="pinVisible ? t('Hide PIN') : t('Show PIN')"
-                    :aria-label="pinVisible ? t('Hide PIN') : t('Show PIN')" @click="togglePin">
-                    <Icon :icon="pinVisible ? 'eye-off-line' : 'eye-line'" class="fs-lg" />
+                    :aria-label="pinVisible ? t('Hide PIN') : t('Show PIN')"
+                    @click="togglePin"
+                >
+                    <Icon
+                        :icon="pinVisible ? 'eye-off-line' : 'eye-line'"
+                        class="fs-lg"
+                    />
                 </BButton>
             </div>
         </template>
@@ -172,7 +229,13 @@ const boatSubtitle = (boat: ProviderBoat): string =>
             {{ t('No scan link issued yet. Renew to create one.') }}
         </p>
 
-        <BButton v-if="canRenew" variant="light" class="w-100" :disabled="renewing" @click="emit('renew', provider)">
+        <BButton
+            v-if="canRenew"
+            variant="light"
+            class="w-100"
+            :disabled="renewing"
+            @click="emit('renew', provider)"
+        >
             <Icon icon="refresh-line" class="me-1" />
             {{ t('Renew scan link and PIN') }}
         </BButton>

@@ -72,16 +72,26 @@ const copyScanLink = (): void => {
         </template>
 
         <template v-if="provider">
-            <div v-for="row in rows" :key="row.label" class="d-flex flex-wrap justify-content-between gap-3 py-2">
+            <div
+                v-for="row in rows"
+                :key="row.label"
+                class="d-flex flex-wrap justify-content-between gap-3 py-2"
+            >
                 <span class="text-muted">{{ row.label }}</span>
                 <span class="fw-medium text-end text-break">{{
                     row.value || '—'
-                    }}</span>
+                }}</span>
             </div>
 
-            <div v-if="paymentLabels.length" class="d-flex flex-wrap gap-2 mt-2">
-                <span v-for="label in paymentLabels" :key="label"
-                    class="badge badge-label bg-light text-body rounded-pill px-3 py-2">
+            <div
+                v-if="paymentLabels.length"
+                class="d-flex flex-wrap gap-2 mt-2"
+            >
+                <span
+                    v-for="label in paymentLabels"
+                    :key="label"
+                    class="badge badge-label bg-light text-body rounded-pill px-3 py-2"
+                >
                     {{ label }}
                 </span>
             </div>
@@ -91,7 +101,11 @@ const copyScanLink = (): void => {
             <BButton variant="light" @click="open = false">
                 {{ t('Close') }}
             </BButton>
-            <BButton v-if="provider?.scan_access?.scan_link" variant="primary" @click="copyScanLink">
+            <BButton
+                v-if="provider?.scan_access?.scan_link"
+                variant="primary"
+                @click="copyScanLink"
+            >
                 {{ copied ? t('Copied') : t('Copy scan link') }}
             </BButton>
         </template>

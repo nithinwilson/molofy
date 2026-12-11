@@ -27,6 +27,6 @@ class ProviderService
     {
         return $this->providerRepository
             ->getProviders($filters)
-            ->through(fn(Provider $provider): array => ProviderResource::make($provider)->toArray(request()));
+            ->through(fn (Provider $provider): array => ProviderResource::make($provider)->toArray(request()));
     }
 }

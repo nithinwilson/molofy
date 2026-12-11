@@ -28,7 +28,7 @@ class ProviderRepository
         $query = Provider::with([
             'scanAccess',
             'boats.boatType',
-            'boats.experiences' => fn($experiences) => $experiences->orderBy('sort_order')->orderBy('id'),
+            'boats.experiences' => fn ($experiences) => $experiences->orderBy('sort_order')->orderBy('id'),
         ]);
 
         $this->commonFilter->searchToMultipleFields($query, ['company_name', 'provider_code', 'contact_person', 'email', 'phone'], $filters['search'] ?? '');
