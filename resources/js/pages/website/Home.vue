@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import AboutSection from '@/website/home/AboutSection.vue';
-import ContactSection from '@/website/home/ContactSection.vue';
-import FeaturedBoatsSection from '@/website/home/FeaturedBoatsSection.vue';
-import GallerySection from '@/website/home/GallerySection.vue';
-import HeroSection from '@/website/home/HeroSection.vue';
-import TrustStrip from '@/website/home/TrustStrip.vue';
-import WhySection from '@/website/home/WhySection.vue';
+import AboutSection from '@/website/components/AboutSection.vue';
+import ContactSection from '@/website/components/ContactSection.vue';
+import FeaturedBoatsSection from '@/website/components/FeaturedBoatsSection.vue';
+import GallerySection from '@/website/components/GallerySection.vue';
+import HeroSection from '@/website/components/HeroSection.vue';
+import TrustStrip from '@/website/components/TrustStrip.vue';
+import WhySection from '@/website/components/WhySection.vue';
 </script>
 
 <template>

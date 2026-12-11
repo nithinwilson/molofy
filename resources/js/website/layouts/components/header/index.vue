@@ -8,7 +8,7 @@ import {
     websiteMenu,
     type WebsiteLanguage,
     type WebsiteMenuItem,
-} from './data';
+} from '@/website/data/header';
 
 const page = usePage();
 const path = computed<string>(() => page.url.split(/[?#]/)[0]);
@@ -254,7 +254,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss">
-@use '../../abstracts/variables' as *;
+@use '../../../scss/variables' as *;
 
 .site-header {
     position: relative;

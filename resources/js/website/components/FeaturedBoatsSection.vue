@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BoatCard from './BoatCard.vue';
 import SectionHead from './SectionHead.vue';
-import { featuredBoats } from './data';
+import { featuredBoats } from '@/website/data/home';
 </script>
 
 <template>
@@ -26,7 +26,7 @@ import { featuredBoats } from './data';
 </template>
 
 <style lang="scss">
-@use '../abstracts/variables' as *;
+@use '../scss/variables' as *;
 
 .boats {
     background: linear-gradient(180deg, $cream 0%, $cream-200 100%);

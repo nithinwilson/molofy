@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import GalleryLightbox from './GalleryLightbox.vue';
 import SectionHead from './SectionHead.vue';
-import { galleryItems } from './data';
+import { galleryItems } from '@/website/data/home';
 
 const activeIndex = ref<number | null>(null);
 
@@ -60,7 +60,7 @@ function closeLightbox(): void {
 </template>
 
 <style lang="scss">
-@use '../abstracts/variables' as *;
+@use '../scss/variables' as *;
 
 .gallery-grid {
     display: grid;

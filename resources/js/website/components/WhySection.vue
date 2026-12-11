@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SectionHead from './SectionHead.vue';
-import { howSteps, whyCards } from './data';
+import { howSteps, whyCards } from '@/website/data/home';
 </script>
 
 <template>
@@ -22,7 +22,7 @@ import { howSteps, whyCards } from './data';
                     class="why-card"
                 >
                     <span class="why-card__icon">
-                        <i :class="`icon-${card.icon}`" aria-hidden="true"></i>
+                        <i :class="`icon icon-${card.icon}`" aria-hidden="true"></i>
                     </span>
                     <h3>{{ card.title }}</h3>
                     <p>{{ card.text }}</p>
@@ -43,7 +43,7 @@ import { howSteps, whyCards } from './data';
 </template>
 
 <style lang="scss">
-@use '../abstracts/variables' as *;
+@use '../scss/variables' as *;
 
 .why {
     position: relative;
@@ -131,6 +131,9 @@ import { howSteps, whyCards } from './data';
             color: $navy;
         }
     }
+    .icon{
+        font-size: 24px;
+    }
 
     h3 {
         color: $white;
@@ -190,7 +193,7 @@ import { howSteps, whyCards } from './data';
         border-radius: 50%;
         background: $gold;
         color: $navy;
-        font-family: $font-heading;
+        font-family: $font-body;
         font-size: $text-title-sm;
         font-weight: 700;
     }

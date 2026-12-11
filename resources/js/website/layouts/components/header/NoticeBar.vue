@@ -11,7 +11,7 @@
 </template>
 
 <style lang="scss">
-@use '../../abstracts/variables' as *;
+@use '../../../scss/variables' as *;
 
 .notice-bar {
     background: $navy-950;

@@ -14,7 +14,7 @@ import { privacy, terms } from '@/routes/legal';
 </template>
 
 <style lang="scss">
-@use '../../abstracts/variables' as *;
+@use '../../../scss/variables' as *;
 
 .footer-bottom {
     display: flex;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { trustItems } from './data';
+import { trustItems } from '@/website/data/home';
 </script>
 
 <template>
@@ -19,7 +19,7 @@ import { trustItems } from './data';
 </template>
 
 <style lang="scss">
-@use '../abstracts/variables' as *;
+@use '../scss/variables' as *;
 
 .trust-strip {
     position: relative;

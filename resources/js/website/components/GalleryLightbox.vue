@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { GalleryItem } from './data';
+import type { GalleryItem } from '@/website/data/home';
 
 const props = defineProps<{
     items: GalleryItem[];
@@ -162,7 +162,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss">
-@use '../abstracts/variables' as *;
+@use '../scss/variables' as *;
 
 .gallery-lightbox {
     position: fixed;

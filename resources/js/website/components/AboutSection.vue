@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { index as boatsIndex } from '@/routes/boats';
-import { aboutChecks, aboutStats } from './data';
+import { aboutChecks, aboutStats } from '@/website/data/home';
 </script>
 
 <template>
@@ -72,7 +72,7 @@ import { aboutChecks, aboutStats } from './data';
 </template>
 
 <style lang="scss">
-@use '../abstracts/variables' as *;
+@use '../scss/variables' as *;
 
 .about__grid {
     display: grid;

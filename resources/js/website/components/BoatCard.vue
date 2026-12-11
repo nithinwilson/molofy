@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { show as boatShow } from '@/routes/boats';
-import type { FeaturedBoat } from './data';
+import type { FeaturedBoat } from '@/website/data/home';
 
 defineProps<{
     boat: FeaturedBoat;
@@ -61,7 +61,7 @@ defineProps<{
 </template>
 
 <style lang="scss">
-@use '../abstracts/variables' as *;
+@use '../scss/variables' as *;
 
 .boat-card {
     display: flex;

@@ -4,14 +4,14 @@ import { home } from '@/routes';
 import {
     bookingHref,
     websiteMenu,
-} from '@/website/layouts/header/data';
+} from '@/website/data/header';
 import FooterBottom from './FooterBottom.vue';
 import {
     footerBlurb,
     footerContact,
     footerExperiences,
     footerSocial,
-} from './data';
+} from '@/website/data/footer';
 </script>
 
 <template>
@@ -91,7 +91,7 @@ import {
 </template>
 
 <style lang="scss">
-@use '../../abstracts/variables' as *;
+@use '../../../scss/variables' as *;
 
 .brand {
     display: inline-flex;
