@@ -39,25 +39,9 @@ const { t } = useTranslations();
                     v-bind="SecurityController.update.form()"
                     :options="{ preserveScroll: true }"
                     reset-on-success
-                    :reset-on-error="[
-                        'password',
-                        'password_confirmation',
-                        'current_password',
-                    ]"
+                    :reset-on-error="['password', 'password_confirmation']"
                     #default="{ errors, processing }"
                 >
-                    <div class="mb-3">
-                        <label for="current_password" class="form-label">
-                            {{ t('Current password') }}
-                        </label>
-                        <PasswordInput
-                            id="current_password"
-                            name="current_password"
-                            autocomplete="current-password"
-                        />
-                        <InputError :message="errors.current_password" />
-                    </div>
-
                     <div class="mb-3">
                         <label for="password" class="form-label">{{
                             t('New password')

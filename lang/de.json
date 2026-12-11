@@ -56,6 +56,7 @@
     "User created successfully. A password reset email has been sent.": "Benutzer erfolgreich erstellt. Eine E-Mail zum Zurücksetzen des Passworts wurde gesendet.",
     "User updated successfully.": "Benutzer erfolgreich aktualisiert.",
     "Profile updated successfully.": "Profil erfolgreich aktualisiert.",
+    "Password updated successfully.": "Passwort erfolgreich aktualisiert.",
     "User deleted successfully.": "Benutzer erfolgreich gelöscht.",
     "Search name, email or mobile...": "Name, E-Mail oder Handynummer suchen...",
     "Rows per page": "Zeilen pro Seite",
