@@ -1,22 +1,18 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
-import {
-    BCard,
-    BCardBody,
-    BCardFooter,
-    BCardHeader,
-    BFormInput,
-} from 'bootstrap-vue-next';
-import { ref } from 'vue';
+import { Head, usePage } from '@inertiajs/vue3';
+import { BCard, BCardBody, BCardFooter, BCardHeader } from 'bootstrap-vue-next';
+import { computed, ref } from 'vue';
 import { useProviderFilters } from '@/composables/providers/useProviderFilters';
 import { useProviderRenewal } from '@/composables/providers/useProviderRenewal';
 import { useTranslations } from '@/composables/useTranslations';
-import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
-import TablePagination from '@/theme/components/TablePagination.vue';
-import Icon from '@/theme/components/wrappers/Icon.vue';
 import BoatEditModal from '@/pages/providers/partials/BoatEditModal.vue';
 import ProviderCard from '@/pages/providers/partials/ProviderCard.vue';
 import ProviderViewModal from '@/pages/providers/partials/ProviderViewModal.vue';
+import FilterBar from '@/theme/components/FilterBar.vue';
+import PageBreadcrumb from '@/theme/components/PageBreadcrumb.vue';
+import PerPageSelect from '@/theme/components/PerPageSelect.vue';
+import TablePagination from '@/theme/components/TablePagination.vue';
+import type { FilterField } from '@/types/filter';
 import type {
     ProviderBoat,
     ProviderIndexPageProps,
@@ -30,8 +26,17 @@ const { t } = useTranslations();
 const { filters, perPage, onPageChange, refresh } = useProviderFilters();
 const { renewingId, renew } = useProviderRenewal(refresh);
 
-const perPageOptions = [5, 10, 15, 20];
 const SKELETON_CARDS = 3;
+
+const filterFields = computed<FilterField[]>(() => [
+    {
+        type: 'search',
+        key: 'search',
+        label: t('Search'),
+        placeholder: t('Search operator, code, contact or email...'),
+        cols: { sm: 12, md: 6, lg: 5 },
+    },
+]);
 
 const viewOpen = ref(false);
 const viewProvider = ref<ProviderListItem | null>(null);
@@ -65,6 +70,7 @@ const openEdit = (provider: ProviderListItem, boat: ProviderBoat): void => {
 
 <template>
     <div>
+        <Head :title="t('Operator / Provider')" />
         <PageBreadcrumb
             :title="t('Operator / Provider')"
             :subtitle="
@@ -75,41 +81,13 @@ const openEdit = (provider: ProviderListItem, boat: ProviderBoat): void => {
             :parent="t('Administration')"
         />
 
+        <FilterBar v-model="filters" :fields="filterFields" />
+
         <BCard no-body>
             <BCardHeader
-                class="border-light d-flex flex-wrap align-items-center justify-content-between gap-2"
+                class="border-light d-flex align-items-center justify-content-between gap-2"
             >
-                <h5 class="card-title mb-0">{{ t('Operator / Provider') }}</h5>
-                <div class="d-flex align-items-center gap-2">
-                    <div class="app-search">
-                        <BFormInput
-                            v-model="filters.search"
-                            :debounce="300"
-                            type="search"
-                            :placeholder="
-                                t('Search operator, code, contact or email...')
-                            "
-                        />
-                        <Icon
-                            icon="search-line"
-                            class="app-search-icon text-muted"
-                        />
-                    </div>
-                    <select
-                        v-model="perPage"
-                        class="form-select form-control"
-                        style="width: 5rem"
-                        :aria-label="t('Rows per page')"
-                    >
-                        <option
-                            v-for="size in perPageOptions"
-                            :key="size"
-                            :value="size"
-                        >
-                            {{ size }}
-                        </option>
-                    </select>
-                </div>
+                <PerPageSelect v-model="perPage" />
             </BCardHeader>
 
             <BCardBody>
